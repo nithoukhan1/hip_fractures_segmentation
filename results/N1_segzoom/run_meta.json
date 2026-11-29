@@ -1,0 +1,9 @@
+{
+  "run": "N1_segzoom",
+  "step": "27",
+  "git_commit": "0ed00caf49c13389bedef9232e34792e7d3d308c",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net zoom:convnext_tiny.fb_in22k_ft_in1k --size 1536x1024 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --extra-tests oracle,deletion --out /kaggle/working/results/N1_segzoom",
+  "started_utc": "2026-11-28T19:59:07Z",
+  "runtime_minutes": 213.68,
+  "exit_code": 0
+}

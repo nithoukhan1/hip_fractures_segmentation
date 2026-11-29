@@ -1,0 +1,51 @@
+{
+  "run": "S03_yolo11s_seg_1024",
+  "weights": "/kaggle/input/datasets/nettokhan/hipfx-fracatlas/FracAtlas_kaggle/weights/S03_yolo11s_seg_1024",
+  "n": 148,
+  "n_fractured": 23,
+  "n_images": 82,
+  "n_patient_groups": 63,
+  "threshold": 0.132935,
+  "tp": 22,
+  "fn": 1,
+  "tn": 61,
+  "fp": 64,
+  "accuracy": 0.5608108108108109,
+  "accuracy_ci": [
+    0.4632315929727596,
+    0.65409948542024
+  ],
+  "sensitivity": 0.9565217391304348,
+  "sensitivity_ci": [
+    0.8461538461538461,
+    1.0
+  ],
+  "specificity": 0.488,
+  "specificity_ci": [
+    0.4,
+    0.5797131896236756
+  ],
+  "precision": 0.2558139534883721,
+  "f1": 0.4036697247706422,
+  "auc": {
+    "auc": 0.8862608695652173,
+    "se": 0.035929753497044345,
+    "lo": 0.8158398467376083,
+    "hi": 0.9566818923928263
+  },
+  "dice": {
+    "estimate": 0.47394511353263846,
+    "lo": 0.40743512407513355,
+    "hi": 0.5896464158549414
+  },
+  "iou": 0.3292055151204705,
+  "hd95_median": 127.47409645356757,
+  "hd95_iqr": [
+    85.28625432486656,
+    167.154301738573
+  ],
+  "pointing_game": {
+    "hits": 17,
+    "n": 23
+  }
+}

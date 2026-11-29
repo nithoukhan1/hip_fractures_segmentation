@@ -1,0 +1,9 @@
+{
+  "run": "N_fracatlas_zero_shot",
+  "step": "27",
+  "git_commit": "2fda233eeae58c33f57686d14b02eef5b11ff1f2",
+  "command": "/usr/bin/python3 /tmp/code/scripts/eval_fracatlas.py S01_yolov8s_seg_1024 S03_yolo11s_seg_1024 S04_densenet121 S05_efficientnet_b4 S06_convnext_tiny S07_unet_r34 S08_deeplabv3p_r34 S09_segformer_b2 S10_m0_convnext_unet A6_slgnet --gpus 0 --out /kaggle/working/results/N_fracatlas_zero_shot",
+  "started_utc": "2026-11-29T03:31:28Z",
+  "runtime_minutes": 5.03,
+  "exit_code": 0
+}

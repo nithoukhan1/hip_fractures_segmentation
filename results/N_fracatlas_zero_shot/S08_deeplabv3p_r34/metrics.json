@@ -1,0 +1,51 @@
+{
+  "run": "S08_deeplabv3p_r34",
+  "weights": "/kaggle/input/datasets/nettokhan/hipfx-fracatlas/FracAtlas_kaggle/weights/S08_deeplabv3p_r34",
+  "n": 148,
+  "n_fractured": 23,
+  "n_images": 82,
+  "n_patient_groups": 63,
+  "threshold": 0.95392781,
+  "tp": 18,
+  "fn": 5,
+  "tn": 120,
+  "fp": 5,
+  "accuracy": 0.9324324324324325,
+  "accuracy_ci": [
+    0.8785714285714286,
+    0.977945201803349
+  ],
+  "sensitivity": 0.782608695652174,
+  "sensitivity_ci": [
+    0.5,
+    0.9687959558823527
+  ],
+  "specificity": 0.96,
+  "specificity_ci": [
+    0.9133858267716536,
+    0.9922480620155039
+  ],
+  "precision": 0.782608695652174,
+  "f1": 0.782608695652174,
+  "auc": {
+    "auc": 0.9690434782608695,
+    "se": 0.012857008737119003,
+    "lo": 0.9438442041871994,
+    "hi": 0.9942427523345395
+  },
+  "dice": {
+    "estimate": 0.454427065531729,
+    "lo": 0.32408907707315593,
+    "hi": 0.5489805246874868
+  },
+  "iou": 0.33431902996265483,
+  "hd95_median": 100.32212631300018,
+  "hd95_iqr": [
+    83.76067509413417,
+    122.93471244455422
+  ],
+  "pointing_game": {
+    "hits": 19,
+    "n": 23
+  }
+}

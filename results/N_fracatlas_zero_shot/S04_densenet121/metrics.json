@@ -1,0 +1,36 @@
+{
+  "run": "S04_densenet121",
+  "weights": "/kaggle/input/datasets/nettokhan/hipfx-fracatlas/FracAtlas_kaggle/weights/S04_densenet121",
+  "n": 148,
+  "n_fractured": 23,
+  "n_images": 82,
+  "n_patient_groups": 63,
+  "threshold": 0.11754543,
+  "tp": 22,
+  "fn": 1,
+  "tn": 75,
+  "fp": 50,
+  "accuracy": 0.6554054054054054,
+  "accuracy_ci": [
+    0.562951388888889,
+    0.7457806158987824
+  ],
+  "sensitivity": 0.9565217391304348,
+  "sensitivity_ci": [
+    0.8461538461538461,
+    1.0
+  ],
+  "specificity": 0.6,
+  "specificity_ci": [
+    0.503558394160584,
+    0.7014955464612422
+  ],
+  "precision": 0.3055555555555556,
+  "f1": 0.4631578947368421,
+  "auc": {
+    "auc": 0.9558260869565217,
+    "se": 0.02192091482135656,
+    "lo": 0.9128618833984926,
+    "hi": 0.9987902905145508
+  }
+}

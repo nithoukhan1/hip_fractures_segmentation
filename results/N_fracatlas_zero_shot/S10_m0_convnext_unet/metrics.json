@@ -1,0 +1,51 @@
+{
+  "run": "S10_m0_convnext_unet",
+  "weights": "/kaggle/input/datasets/nettokhan/hipfx-fracatlas/FracAtlas_kaggle/weights/S10_m0_convnext_unet",
+  "n": 148,
+  "n_fractured": 23,
+  "n_images": 82,
+  "n_patient_groups": 63,
+  "threshold": 0.01819924,
+  "tp": 23,
+  "fn": 0,
+  "tn": 71,
+  "fp": 54,
+  "accuracy": 0.6351351351351351,
+  "accuracy_ci": [
+    0.5407258718572587,
+    0.724143457117595
+  ],
+  "sensitivity": 1.0,
+  "sensitivity_ci": [
+    1.0,
+    1.0
+  ],
+  "specificity": 0.568,
+  "specificity_ci": [
+    0.47367416633186016,
+    0.6691743782533256
+  ],
+  "precision": 0.2987012987012987,
+  "f1": 0.45999999999999996,
+  "auc": {
+    "auc": 0.9718260869565217,
+    "se": 0.014503974915486714,
+    "lo": 0.9433988184894954,
+    "hi": 1.0
+  },
+  "dice": {
+    "estimate": 0.4848743849557506,
+    "lo": 0.4012938341514618,
+    "hi": 0.6084598854949581
+  },
+  "iou": 0.34716503020444717,
+  "hd95_median": 120.83045973594572,
+  "hd95_iqr": [
+    78.08727103515724,
+    156.7738423124217
+  ],
+  "pointing_game": {
+    "hits": 16,
+    "n": 23
+  }
+}

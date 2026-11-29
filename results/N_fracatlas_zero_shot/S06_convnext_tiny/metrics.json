@@ -1,0 +1,36 @@
+{
+  "run": "S06_convnext_tiny",
+  "weights": "/kaggle/input/datasets/nettokhan/hipfx-fracatlas/FracAtlas_kaggle/weights/S06_convnext_tiny",
+  "n": 148,
+  "n_fractured": 23,
+  "n_images": 82,
+  "n_patient_groups": 63,
+  "threshold": 0.12280618,
+  "tp": 22,
+  "fn": 1,
+  "tn": 72,
+  "fp": 53,
+  "accuracy": 0.6351351351351351,
+  "accuracy_ci": [
+    0.5428478057889822,
+    0.7222222222222222
+  ],
+  "sensitivity": 0.9565217391304348,
+  "sensitivity_ci": [
+    0.8461538461538461,
+    1.0
+  ],
+  "specificity": 0.576,
+  "specificity_ci": [
+    0.4809086336469614,
+    0.6718884698275861
+  ],
+  "precision": 0.29333333333333333,
+  "f1": 0.44897959183673475,
+  "auc": {
+    "auc": 0.9561739130434782,
+    "se": 0.023827786305222098,
+    "lo": 0.9094723100539261,
+    "hi": 1.0
+  }
+}
