@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-02 · Step 29: Where we stand against the paper goal; the segment-and-zoom FracAtlas run did not start
+
+**Done (you)**
+- Merged PR #27; downloaded the segment-and-zoom weights, uploaded them as the Kaggle dataset `n1-segzoom`, and ran `N_fracatlas_segzoom`.
+
+**Done (me)**
+1. Read the run: it stopped after 2 seconds ("NO FRACATLAS CROPS FOUND"), because only the weights dataset was attached, not the FracAtlas crops. Nothing was filed. The fix is in `Analysis/12` section 6.
+2. Wrote `Analysis/12_Where_We_Stand_Against_the_Paper_Goal.md`: every step so far, each requirement with its status and numbers, why "outperform our own baselines" keeps failing, and three options.
+   - Outperform our own baselines: **not achieved** (the segment-and-zoom network ties with the ConvNeXt U-Net).
+   - Generalise to FracAtlas: **partly** (ranking transfers, AUC .89–.97; thresholds of most models do not).
+   - Explainability: **achieved**. Standard metrics: **achieved**.
+3. Checked on HUSJA-UA only that a decision made from the predicted mask area separates fractured from healthy femurs almost as well as the classifier output (out of fold AUC .991 against .995 for the segment-and-zoom network).
+
+**Next**
+- You: re-run `N_fracatlas_segzoom` with both datasets attached; choose an option in `Analysis/12` section 10 (recommended: a method whose decision transfers to a new hospital).
+
+---
+
 ## 2026-11-29 · Step 28: The 5-fold segment-and-zoom network and the FracAtlas zero-shot test
 
 **Done (you)**
