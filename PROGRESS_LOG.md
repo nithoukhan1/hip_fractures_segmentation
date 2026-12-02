@@ -4,6 +4,29 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-02 · Step 30: New target (segmentation quality): what the article measured, every baseline, the Dice headroom, three candidate methods
+
+**Done (me)**
+1. Checked the base article: it reports Dice (0.77), accuracy (86.2%) and AUC (0.981) as its main results, and chose its final model by validation accuracy. No IoU.
+2. Put all ten baselines in one table (Dice, IoU, accuracy, macro-F1; out of fold and test). ConvNeXt U-Net has the best Dice and IoU in every view, so it is the bar; the new method is still tested against all of them.
+3. Measured the Dice headroom from the per-femur files:
+   - Twenty network variants all sit at .770–.784 out of fold. Capacity does not help.
+   - Per-femur best of six segmenters: .837. The one twice-annotated image: Dice .82.
+   - Smallest provable gain: .008 out of fold, .009 on the test ensemble, .013–.023 on one fold.
+   - Most lost Dice is where the outline ends: .097 + .082 of .223.
+   - Identical retraining changes a femur's Dice by .079 SD.
+4. Literature search (2021–2026) on noisy-label segmentation, boundary-aware supervision, SAM-based refinement and fracture segmentation.
+5. Wrote `Analysis/13_New_Method_Candidates_for_Segmentation_Quality.md` with three candidates:
+   - Recommended: consensus-aware training from single-reader outlines.
+   - Second arm: boundary- and shape-aware supervision.
+   - Fallback: foundation-model refinement.
+   - It also proposes a pass rule (out-of-fold Dice at least +.010, p < .05 against both ConvNeXt U-Net runs) and 5 folds directly, because one fold cannot detect a .01 gain.
+
+**Next**
+- You: pick a candidate (or candidates). Then I write the code with CPU tests, and you run it on Kaggle with Save Version (about 3 h per candidate).
+
+---
+
 ## 2026-12-02 · Step 29: Where we stand against the paper goal; the segment-and-zoom FracAtlas run did not start
 
 **Done (you)**

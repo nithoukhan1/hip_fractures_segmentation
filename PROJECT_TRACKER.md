@@ -54,6 +54,7 @@
 | N step 4 | FracAtlas inclusion and crop rules, femur crops, zero-shot test of every model | **Done for 10 models 2026-11-29 (Step 28):** `N_fracatlas_zero_shot`, `Analysis/11` section 8.5: AUC .89–.97 for every model (ConvNeXt U-Net .972 highest); HUSJA-UA thresholds do not transfer for most models (specificity .30–.74; pixel segmenters .90–.96). Segment-and-zoom: first attempt 2026-12-02 did not start (crops dataset not attached; `Analysis/12` section 6) |
 | N step 5 | Standard-metric tables for every model; explainability (pointing game, deletion) | **Tables done 2026-11-28 (Step 26):** `results/analysis/standard_metrics_all_runs/` (`scripts/run_standard_metrics.py`). Explainability tables later |
 | N step 6 | Where we stand against the paper goal; options | **Done 2026-12-02 (Step 29):** `Analysis/12_Where_We_Stand_Against_the_Paper_Goal.md`. Outperform: not achieved; FracAtlas: partly; explainability and standard metrics: achieved. Next is your choice of option |
+| N step 7 | New target: segmentation quality (Dice, IoU); Dice headroom check; candidate methods | **Proposal 2026-12-02 (Step 30):** `Analysis/13_New_Method_Candidates_for_Segmentation_Quality.md`. Headroom modest but provable (smallest provable gain .008 Dice out of fold). Recommended: consensus-aware training from single-reader outlines, with boundary- and shape-aware supervision as a second arm. Waiting for your pick; nothing trains before it |
 
 ## Milestones
 | ID | Milestone | Target date | Status |

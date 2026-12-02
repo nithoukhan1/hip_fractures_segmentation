@@ -1,0 +1,249 @@
+# Report 13: A new method aimed at segmentation quality: what the article measured, every baseline, the Dice headroom, and three candidates
+
+**Date:** 2026-12-02 · **Status:** proposal. Nothing trains until the person picks a candidate.
+
+**Why this report exists.** Six approaches did not beat our own ConvNeXt U-Net on classification accuracy (SLG-Net, RefFrac, ensembles, segment-and-zoom, higher resolution, a larger encoder). With the person we agreed to change the main target to **segmentation quality** (Dice and IoU of the fracture region). The person asked:
+1. Did the base article also judge its model on Dice, or is that only us?
+2. How many baselines did we train, what are their results, and why compare mainly with ConvNeXt U-Net?
+3. Proceed to a new method, and explain why it was chosen and where it comes from. It must be at SCI JCR Q2/Q3 level and come from deep research.
+
+**Short answers.**
+1. **Not only us.** The article reports Dice as one of its three main results (Dice 0.77 is the first number in its abstract). It chose its final model by classification accuracy, though.
+2. **Ten baselines.** Seven of them produce masks. ConvNeXt U-Net has the best Dice of all of them, so it is the bar. The new method will still be tested against **every** baseline.
+3. **Dice has some room, but not much.** A gain of about 0.01 Dice is the smallest we can prove, and realistic room is about 0.01 to 0.03. Twenty variants of our networks all land between 0.770 and 0.784. More capacity does not help, so the method has to attack **where the outline ends**, not the network size.
+4. **Recommendation:** *consensus-aware training from single-reader outlines*. This is a noise-robust learning method for fracture-region masks, built on CVPR 2022, ICLR 2023, IPMI 2021 and Medical Image Analysis 2025 work. A cheap boundary-aware candidate runs beside it, and a SAM-based refiner is kept as the fallback.
+
+---
+
+## 1. What the base article measured
+
+Source: González et al., *Insights into Imaging* 2025;16:86 (the PDF in the project files), sections "Evaluation", "Results" and Tables 2 and 3.
+
+| Question | What the article does |
+|---|---|
+| Which tasks? | Segmentation **and** classification with one YOLOv8 segmentation network. The class of the drawn region gives the diagnosis (no fracture, or one of five fracture types). The conclusion says they "modeled femoral fracture detection and classification as an image segmentation problem" |
+| Which metrics? | Three: **AUC** for fracture yes/no, **accuracy** (and a confusion matrix) for the 6 classes, and the **Dice coefficient** for the fracture region ("average Dice Similarity Coefficient between annotated fracture regions and the regions automatically detected") |
+| Headline result | Abstract: "a Dice coefficient of 0.77 (95% CI 0.56–0.98) for segmenting fractures, an accuracy of 86.2% … and an AUC of 0.981" |
+| How was the final model chosen? | By **classification accuracy**: "within those parameters, the model that had better validation accuracy". Table 2 shows that Dice and accuracy disagree (Dice was best at 640 px, accuracy at 1024 px), and they went with accuracy |
+| IoU? | Not reported. We add it, because it is a standard segmentation metric |
+| Comparison with other methods | Only on AUC and accuracy (Table 3), because the classifier baselines have no masks |
+
+**So:** the article treats segmentation as its main task and reports Dice as a main result. Making Dice and IoU our primary target follows the article. It is not a change of rules. What is different is that we will choose and judge the method by Dice, while the article chose by accuracy.
+
+Their Dice of 0.77 is not directly comparable with ours. They report one selected model, and the text does not say how missed fractures are counted. We count a missed fracture as 0. Our retraining of their exact model gets 0.725 on the test set (ensemble) and 0.740 out of fold.
+
+---
+
+## 2. Every baseline we trained
+
+All ten were trained on the same 5 folds of the 1,043 training femurs and scored by the same code. *Out of fold* means each femur is predicted by the fold model that never saw it (1,043 femurs, 680 fractured). *Test* means the released 210 femurs (145 fractured), predicted by the ensemble of the 5 fold models. Dice and IoU are computed on fractured femurs, and a missed fracture counts 0. Sources: `results/analysis/standard_metrics_all_runs/standard_metrics.md` and `results/analysis/M1_baseline_table/report.md`.
+
+| # | Baseline | Type | Out of fold: Dice / IoU | Out of fold: accuracy / macro-F1 | Test: Dice / IoU | Test: accuracy / macro-F1 |
+|---|---|---|---|---|---|---|
+| 1 | YOLOv8s-seg (the article's model, our retraining, 1024 px) | segmenter | .740 / .625 | 83.2% / .744 | .725 / .594 | 88.1% / **.845** |
+| 2 | YOLOv8s-seg at 640 px | segmenter | .746 / .630 | 82.6% / .751 | .731 / .599 | 83.8% / .787 |
+| 3 | YOLO11s-seg | segmenter | .743 / .628 | 82.2% / .719 | .730 / .599 | 85.2% / .801 |
+| 4 | DenseNet-121 | classifier (no mask) | – | 86.8% / .802 | – | 85.7% / .760 |
+| 5 | EfficientNet-B4 | classifier (no mask) | – | 84.8% / .755 | – | 81.0% / .744 |
+| 6 | ConvNeXt-T classifier | classifier (no mask) | – | 86.4% / .784 | – | 84.8% / .742 |
+| 7 | ResNet-34 U-Net | segmenter | .748 / .626 | 86.3% / .800 | .711 / .579 | 86.7% / .799 |
+| 8 | ResNet-34 DeepLabV3+ | segmenter | .749 / .629 | 86.2% / .800 | .698 / .573 | 86.2% / .778 |
+| 9 | SegFormer-B2 | segmenter | .766 / .644 | 87.9% / .817 | .737 / .604 | **88.1%** / .804 |
+| 10 | **ConvNeXt U-Net** | segmenter | **.777 / .658** | **88.4% / .825** | **.744 / .611** | 86.7% / .779 |
+
+**Why ConvNeXt U-Net is the one to beat.**
+- It has the best Dice and IoU in every view: out of fold, test ensemble, and test fold models one by one.
+- Out of fold, its Dice is significantly above every other segmenter: +.011 over SegFormer-B2 and +.028 to +.037 over the rest (Holm-corrected p ≤ .0003, the segmenter analysis).
+- So if a new method significantly beats ConvNeXt U-Net, it almost certainly beats the others too. ConvNeXt U-Net is the hardest bar, not the only comparison.
+
+**The new method is still compared with every baseline:**
+- **Segmentation (Dice, IoU, HD95):** against all seven mask-producing baselines, with paired tests and a Holm correction across the seven.
+- **Classification (accuracy, precision, recall, F1, AUC):** against all ten. The three classifiers have no masks, so they appear only in the classification tables.
+- **Classification bar:** the method should not lose to any baseline. On the test set, YOLOv8s-seg's ensemble has the highest macro-F1 (.845) and SegFormer-B2 the highest accuracy. Neither differs significantly from ConvNeXt U-Net.
+
+---
+
+## 3. The key check: how much room is there in Dice?
+
+This check was done before proposing anything. If the Dice gap had also been tiny, this report would say so. Computed from the filed per-femur results (`per_case_oof.csv`, `per_case_test_ensemble.csv`) of the runs listed.
+
+### 3.1 The numbers
+
+| What | Value | What it means |
+|---|---|---|
+| ConvNeXt U-Net, out of fold Dice | .777 (second identical run .778) | The bar |
+| Best of all ~20 networks we trained (baselines, SLG-Net chain, RefFrac variants, segment-and-zoom) | .781 (segment-and-zoom; AASN-style and random-reference models also .781) | Architecture changes moved Dice by at most +.004. **More capacity does not help** |
+| "Oracle": for each femur, the best of the six standard segmenters | .837 | The models disagree femur by femur. Up to +.06 exists in principle, but no real model can pick the best one per femur |
+| The one training image annotated twice (pixel-identical pair 00397/00399) | IoU .70 = Dice .82 | A rough ceiling on how well two outlines of the same fracture agree. ConvNeXt U-Net, at .777, is already close to it (one pair only, so weak evidence) |
+| Retraining ConvNeXt U-Net identically, change in one femur's Dice | SD .079 per femur | The network is unsure **where the outline ends**. Two identical runs draw noticeably different outlines on the same femur |
+| **Smallest Dice gain we can prove** (paired, 80% power) | **.008 out of fold; .009 on the test ensemble; .013–.023 on a single fold** | Much better than classification, where about 2 accuracy points were needed. One fold alone cannot see gains under about .02 |
+
+### 3.2 Where the Dice is lost (ConvNeXt U-Net, out of fold)
+
+| Source of the lost Dice (total loss 1 − .777 = .223) | Share |
+|---|---|
+| Femurs with Dice below .5 (bad outlines, few) | .016 |
+| Femurs with Dice .5 to .8 (outline in the right place, extent wrong) | **.097** |
+| Femurs with Dice of at least .8 (good outlines, border slack) | **.082** |
+| Missed fractures | almost 0 (19 of 680 called "no fracture") |
+
+**By class** (out of fold Dice): Garden I-II **.624** (57 femurs), subtrochanteric **.682** (36), Garden III-IV .773, Evans I-II .766, Evans III-V .852. HD95 is about 60 px at full resolution, so the errors are about **how far the region extends**, not pixel-level edges.
+
+**On the test set.** Neck fractures drop from .745 out of fold to .674, while pertrochanteric ones hold (.817 → .808). Every model draws test neck regions about **1.7 times larger** than the reference outlines. The test outlines were reviewed by a committee, while training outlines were drawn by one radiologist each (article, "Reference standard"). The earlier finding of 35 to 40% smaller test neck masks belongs here.
+
+### 3.3 What this means, honestly
+
+- **There is room, but it is modest.** Realistically +.01 to +.03 out of fold, and more on the test set for neck fractures. It is not the "big room" the classification target lacked, but it is enough, and a gain of about .01 can be proven statistically.
+- **Bigger or different networks will not find it.** Twenty variants sit within .770–.784. A method that gains has to deal with the **uncertainty of the outline itself**: most of the loss comes from where the region ends, and identical runs disagree on it.
+- **The pass bar must be set above noise:** at least +.010 out of fold, with p < .05 (section 6).
+- **Risk, stated plainly:** if the training outlines themselves only agree to about .82, then out of fold (scored against single-reader outlines) is the hardest place to show a gain. The committee-reviewed test set and FracAtlas, with independent annotators, are where a method that learns the "consensus" outline should show the most.
+
+---
+
+## 4. What the literature offers (2021–2026)
+
+The searches covered noisy-label segmentation, boundary and shape-aware supervision, foundation-model (SAM) refinement, and fracture segmentation on radiographs. They ran on 2026-12-02, with full sources in section 9.
+
+| Line of work | Key papers (venue) | What they show | Fit for this dataset |
+|---|---|---|---|
+| **Learning from noisy or inconsistent segmentation labels** | Liu et al., ADELE (CVPR 2022); Yao et al., spatial label correction (ICLR 2023); Islam and Glocker, spatially varying label smoothing (IPMI 2021); Wang et al., GSD-Net (Medical Image Analysis 2025); Qian et al. 2025 and Dong et al. 2024 (arXiv) | Networks fit the consistent part of the labels first and memorise label errors later. Correcting labels near the boundary, or softening boundary targets, gains about +0.3 to +5 Dice points. Those gains were mostly measured with **synthetic** noise (masks eroded or dilated by 3–15 px) on organ, lesion and polyp data, including one X-ray set (Shenzhen lungs) | **High.** Our training outlines are single-reader and boundary-noisy: one duplicate pair at .82 Dice, seed spread .079 per femur. The test outlines are committee-reviewed, which is exactly the clean-test evaluation this literature asks for but rarely has with real data |
+| **Boundary- and shape-aware supervision** | Xue et al., signed distance maps (AAAI 2020); Kervadec et al., boundary loss (Medical Image Analysis 2021); Sun et al., Boundary Difference over Union loss (MICCAI 2023) | About +0.5 to +2 Dice and lower HD95 on organs, usually by sharpening edges | **Medium.** Targets the border slack of good outlines (.082 of our loss), but the methods are well known, so novelty is low |
+| **Foundation-model mask refinement** | Ma et al., MedSAM (Nature Communications 2024); Lin et al., SAMRefiner (ICLR 2025); Ahmed et al. (Eng Appl AI 2026, MedSAM-refined labels for fracture instance segmentation on FracAtlas) | Refining a coarse mask with SAM: mask IoU 81.4 → 86.9 on natural images (DAVIS). For fractures, only Ahmed et al. use it, and only to clean labels offline | **Medium, risky.** SAM follows crisp object edges, but our regions are loose areas around a fracture (already noted in `Analysis/03`). A close competitor exists |
+| **Fracture segmentation on radiographs** | PENGWIN 2024 challenge (pelvic fragments in simulated X-rays, best IoU .77); FracSegmentator (AAAI 2026, trauma-prior contrastive learning); González et al. 2025 | Most work is detection or classification. Fracture **region** segmentation with type and grade exists only in the base article. Nobody else has published on HUSJA-UA (our check of 2026-11-26) | Confirms the gap |
+
+---
+
+## 5. Three candidate methods
+
+None repeats the six earlier approaches. Those changed capacity, resolution, cropping, references or ensembling to raise accuracy. These change **what the network is taught about the outline**.
+
+### Candidate 1 (recommended): consensus-aware training from single-reader outlines
+
+**Idea in one sentence.** Treat the training outline as an uncertain annotation near its border, and let the network correct it as it learns. It should then learn the consistent core of the fracture region that independent readers agree on, instead of memorising one reader's margin.
+
+**Where it comes from.**
+- **ADELE** (Liu et al., CVPR 2022): segmentation networks learn clean labels early and memorise label noise later. Labels are corrected at the point memorisation begins, plus a cross-scale consistency term.
+- **Spatial label correction** (Yao et al., ICLR 2023): segmentation label noise is spatially correlated and sits at the boundary. It is modelled as a Markov process and corrected progressively, with guarantees.
+- **Spatially varying label smoothing** (Islam and Glocker, IPMI 2021): boundary targets are softened in proportion to annotation uncertainty.
+- **GSD-Net** (Wang et al., Medical Image Analysis 2025): distance-aware weighting and label refinement for noisy medical segmentation, including X-ray.
+- **The base article itself:** training outlines by one of two radiologists (3 and 20 years' experience), test outlines reviewed by a committee. Its future work names label quality and "semi-automated labeling".
+
+**What we build** (same ConvNeXt U-Net, same classification head, input 768 × 512, schedule and augmentation; only the training targets and one loss term change):
+1. **Boundary-band soft targets.** Inside a band of ±12 px around the outline (at 768 × 512), the target becomes a smooth function of the signed distance to the outline (temperature 4 px). Outside the band, targets stay hard. Defaults come from the spatially varying label smoothing paper, and nothing is tuned on our data.
+2. **Teacher-guided correction inside the band only.** A weight-averaged teacher (EMA 0.999) of the network runs alongside it. From the early-learning point onward, a band pixel whose teacher probability is confidently against its label (above .8 or below .2) takes the teacher's value. The early-learning point is ADELE's rule, or fixed at 40% of training. Pixels outside the band are never changed, so the method cannot invent or erase a fracture.
+3. **Cross-scale consistency** (from ADELE). The student's masks at scale 1.0 and 0.75 must agree.
+4. **Inference** is a single network (the teacher), at the same cost as ConvNeXt U-Net. No ensembles and no test-time tricks.
+
+**Why it fits this dataset's known weak points.**
+- Most of the lost Dice is about where the region ends (.097 + .082 of the .223). This method works exactly on that band.
+- Identical retraining changes a femur's Dice by .079 SD, a sign the network memorises inconsistent margins. Correction and consistency are designed to reduce this.
+- Small, thin regions (Garden I-II, subtrochanteric) suffer most from a wrong margin, because the margin is a large share of a small region.
+- **Train/test outline difference (neck masks 35–40% smaller in the test set).** The method has **no setting that shrinks masks** and uses nothing from the test set. Its motivation comes from the article's published labelling protocol and from training-set evidence. If it learns the consensus core, the committee-reviewed test set and FracAtlas (whose outlines are tight) should show it. If it does not, they will show that too.
+
+**What is novel against the literature.**
+1. Noise-robust segmentation methods have been tested almost only on **synthetic** noise (eroded or dilated masks) on organs and lesions. HUSJA-UA gives a **real** case: single-reader training outlines and committee-reviewed test outlines. That is, as far as our search found, the first real benchmark of this kind for **fracture regions on radiographs**.
+2. It is the first fracture-region segmentation method that models outline uncertainty, jointly with fracture type and grade classification.
+3. It is evaluated on three label sources: out of fold (single readers), test (committee) and FracAtlas (another hospital and other annotators). This directly answers the article's stated future work on label quality and generalisation.
+
+**Ablation chain for the paper** (each step on 5 folds): ConvNeXt U-Net, then plus soft band, then plus teacher correction, then plus consistency.
+
+**Expected gain** (our estimate, not a measurement). Out of fold +.005 to +.015 Dice. Test +.01 to +.03, mostly neck fractures. FracAtlas Dice up slightly. Classification unchanged (±.01 macro-F1). Literature gains (+0.3 to +5 points) are inflated by synthetic noise, so we expect the low end. **Chance of passing the out-of-fold bar: roughly one in three to one in two.**
+
+**Kaggle cost.** About 1.3 times ConvNeXt U-Net (one extra teacher forward pass). That is about **3 h for 5 folds and the test set** on one T4 x2 session (ConvNeXt U-Net measured 2.3 h).
+
+**Explainability.** The mask itself, as in the article. A per-pixel uncertainty map of the border band (standard: predictive probability). Plus the pointing game and deletion tests we already run.
+
+### Candidate 2: boundary- and shape-aware supervision
+
+**Idea.** Add a second output that predicts the **signed distance to the outline** (Xue et al., AAAI 2020), and train with a boundary-aware loss (Boundary Difference over Union, Sun et al., MICCAI 2023; boundary loss, Kervadec et al., Medical Image Analysis 2021). The network is then penalised for misplacing the outline, not only for wrong pixels.
+
+- **Fits:** the border slack of good outlines (.082 of the lost Dice) and HD95.
+- **Novel:** low on its own. These are well-known losses, so as a stand-alone paper it is closer to Q3/Q4. It is most useful as a cheap second arm. If it helps, it can become one component of Candidate 1.
+- **Expected:** +.005 to +.01 out of fold, lower HD95. **Kaggle cost:** about 2.4 h for 5 folds (almost no extra compute).
+
+### Candidate 3 (fallback): foundation-model refinement of our masks
+
+**Idea.** Keep ConvNeXt U-Net, and refine its mask with a medical Segment Anything model, MedSAM (Nature Communications 2024). Its mask decoder is fine-tuned on our training folds and prompted with the ConvNeXt U-Net box and coarse mask, as in SAMRefiner (ICLR 2025). The image encoder is frozen and its features are cached once. The decoder learns from training outlines made coarse on purpose (random dilation, erosion and warping), so no fold leaks.
+
+- **Fits:** mid-range outlines (.097 of the loss). Foundation features may also travel better to FracAtlas.
+- **Against:** SAM follows crisp object edges, while our regions are loose areas. This was the reason it ranked low in `Analysis/03`. A close competitor (Ahmed et al. 2026) already uses MedSAM for fracture labels, which weakens novelty.
+- **Expected:** 0 to +.02 out of fold, with high uncertainty. **Kaggle cost:** about 3 h (feature cache about 0.5 h, decoder about 0.5 h per fold). New code is needed for the SAM model and the prompts.
+
+### Side by side
+
+| | Candidate 1: consensus-aware training | Candidate 2: boundary- and shape-aware | Candidate 3: foundation-model refinement |
+|---|---|---|---|
+| Attacks | Where the outline ends; seed variance; train/test label quality | Border slack, HD95 | Mid-range outlines, domain shift |
+| Literature level | CVPR 2022, ICLR 2023, IPMI 2021, Medical Image Analysis 2025 | AAAI 2020, MICCAI 2023, Medical Image Analysis 2021 | Nature Communications 2024, ICLR 2025 |
+| Novelty for the paper | **High** (first real single-reader vs committee benchmark for fracture regions) | Low | Medium (close competitor) |
+| Expected out-of-fold Dice gain | +.005 to +.015 | +.005 to +.01 | 0 to +.02 |
+| Expected test and FracAtlas gain | **Largest** (consensus outlines) | Small | Uncertain |
+| Kaggle, 5 folds | ~3 h | ~2.4 h | ~3 h + new code |
+| Risk | Medium | Low risk, low reward | High |
+
+---
+
+## 6. Recommendation and the pass rule (to fix before any run)
+
+**Recommendation.**
+- Build **Candidate 1**, and run **Candidate 2** beside it in a second Kaggle session at the same time.
+- Both reuse our existing ConvNeXt U-Net code, so the change is a few hundred lines with CPU tests here first.
+- Keep **Candidate 3** as the fallback if both fail.
+
+**Why 5 folds directly instead of fold 0 first.**
+- On one fold, the smallest provable Dice gain is .013 to .023.
+- The two identical ConvNeXt U-Net runs already differ by .012 on fold 0. A fold-0 screen therefore cannot tell a real +.01 gain from noise, and that is the size of gain we expect.
+- Both candidates cost about 3 h for 5 folds, which is less than the last screening round took (3 to 5 h for three sessions).
+- We would still stop after this one run if a candidate fails. Nothing else (seeds, FracAtlas, figures) starts until one passes.
+
+**Pass rule** (proposed; fixed in this file before any run once the person agrees):
+1. **Primary:** out-of-fold Dice (fractured femurs, missed = 0) is above ConvNeXt U-Net by **at least .010**, with a paired bootstrap over x-rays p < .05 against **both** filed ConvNeXt U-Net runs. IoU moves the same way.
+2. **Against all baselines:** significantly higher out-of-fold Dice than each of the seven mask baselines (Holm-corrected).
+3. **Classification not worse:** out-of-fold macro-F1 at least .815 (ConvNeXt U-Net .825 minus .010), and accuracy not significantly below any baseline.
+4. **Test set (reported, judged once, nothing tuned on it):** test-ensemble Dice not lower than ConvNeXt U-Net's .744. We expect the larger gain here.
+5. A passing method then gets a second seed, the FracAtlas zero-shot run, and the explainability tables.
+
+**If neither passes**, we will say so plainly and stop to decide with you. We will not move to another idea or reframe the result.
+
+---
+
+## 7. What carries over unchanged
+
+- The ten trained baselines and their tables: no retraining.
+- The FracAtlas external test set and `scripts/eval_fracatlas.py`. The new method only needs its weights uploaded, as with segment-and-zoom.
+- The standard-metric scripts (`scripts/run_standard_metrics.py`, `run_stats.py`, `run_breakdown.py`) and the explainability tests (pointing game, deletion).
+
+## 8. Next steps (after the person picks)
+
+1. Write the code for the chosen candidate(s) in `src/femurseg/`, with CPU tests here. Add the run entries to `kaggle/runs.json` and fix the pass rule in this file.
+2. The person runs one or two Kaggle sessions with Save Version (about 3 h each, in parallel).
+3. Analysis against every baseline with the standard metrics, then the decision.
+
+## 9. Sources
+
+Base article: González G, et al. Classification and segmentation of hip fractures in x-rays: highlighting fracture regions for interpretable diagnosis. *Insights Imaging* 2025;16:86. doi:10.1186/s13244-025-01958-y.
+
+Noisy-label segmentation:
+- Liu S, et al. Adaptive early-learning correction for segmentation from noisy annotations. *CVPR* 2022. https://openaccess.thecvf.com/content/CVPR2022/html/Liu_Adaptive_Early-Learning_Correction_for_Segmentation_From_Noisy_Annotations_CVPR_2022_paper.html (code: https://github.com/Kangningthu/ADELE)
+- Yao J, et al. Learning to segment from noisy annotations: a spatial correction approach. *ICLR* 2023. https://iclr.cc/virtual/2023/poster/11471 · https://arxiv.org/abs/2308.02498
+- Islam M, Glocker B. Spatially varying label smoothing: capturing uncertainty from expert annotations. *IPMI* 2021. https://arxiv.org/abs/2104.05788
+- Wang T, et al. From noisy labels to intrinsic structure: a geometric-structural dual-guided framework for noise-robust medical image segmentation (GSD-Net). *Medical Image Analysis* 2025. https://arxiv.org/abs/2509.02419 (code: https://github.com/ortonwang/GSD-Net)
+- Qian C, et al. Adaptive label correction for robust medical image segmentation with noisy labels. arXiv 2025. https://arxiv.org/abs/2503.12218
+- Dong J, et al. Deep self-cleansing for medical image segmentation with noisy labels. arXiv 2024. https://arxiv.org/abs/2409.05024
+- Mu C, et al. Not all pixels are equal: pixel-wise meta-learning for medical segmentation with noisy labels. arXiv 2025. https://arxiv.org/abs/2511.18894
+
+Boundary and shape-aware supervision:
+- Xue Y, et al. Shape-aware organ segmentation by predicting signed distance maps. *AAAI* 2020. https://arxiv.org/abs/1912.03849
+- Kervadec H, et al. Boundary loss for highly unbalanced segmentation. *Medical Image Analysis* 2021.
+- Sun F, Luo Z, Li S. Boundary difference over union loss for medical image segmentation. *MICCAI* 2023. https://arxiv.org/abs/2308.00220
+
+Foundation-model refinement:
+- Ma J, et al. Segment anything in medical images (MedSAM). *Nature Communications* 2024. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10803759/
+- Lin Y, et al. SAMRefiner: taming Segment Anything Model for universal mask refinement. *ICLR* 2025. https://proceedings.iclr.cc/paper_files/paper/2025/hash/90800f46f84381b7891e1378ee850013-Abstract-Conference.html (code: https://github.com/linyq2117/SAMRefiner)
+- Ahmed et al. Beyond prompt-only segmentation: foundation model-guided trust-region label refinement for single-stage bone fracture instance segmentation. *Eng Appl Artif Intell* 2026;115849. doi:10.1016/j.engappai.2026.115849
+
+Fracture segmentation context:
+- Sang Y, et al. Benchmark of segmentation techniques for pelvic fracture in CT and X-ray: summary of the PENGWIN 2024 challenge. arXiv 2025. https://arxiv.org/abs/2504.02382
+- FracSegmentator: fracture instance segmentation with trauma-prior-guided contrastive learning. *AAAI* 2026. https://ojs.aaai.org/index.php/AAAI/article/view/37675
+
+Our own numbers: `results/analysis/standard_metrics_all_runs/`, `results/analysis/M1_baseline_table/`, `results/analysis/C04_segmenters_vs_yolo/report.md`, and the per-femur files of the runs named in section 3, computed on 2026-12-02.
