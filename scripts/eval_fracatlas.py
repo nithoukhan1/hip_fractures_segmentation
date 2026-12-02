@@ -67,9 +67,14 @@ def find_crops(root: Path) -> Path | None:
 
 
 def find_weights(root: Path, run: str) -> Path | None:
-    """The folder <...>/<run>/ under ``root`` that holds fold0.pt."""
+    """The folder <...>/<run>/ under ``root`` that holds fold0.pt. If there is none, a folder holding fold0.pt whose
+    path names the run in Kaggle's spelling (lower case, "-" for "_"), for a dataset uploaded without its top folder."""
     for p in sorted(root.rglob(f"{run}/fold0.pt")):
         return p.parent
+    slug = run.lower().replace("_", "-")
+    for p in sorted(root.rglob("fold0.pt")):
+        if any(part.lower().replace("_", "-") == slug for part in p.parent.parts):
+            return p.parent
     return None
 
 

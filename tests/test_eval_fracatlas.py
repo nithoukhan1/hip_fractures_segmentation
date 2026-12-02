@@ -120,6 +120,18 @@ def test_summarise_rows() -> None:
     assert abs(m["auc"]["auc"] - 5 / 6) < 1e-12 and m["pointing_game"] == {"hits": 2, "n": 2}
 
 
+def test_find_weights() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "a" / "weights" / "S10_run").mkdir(parents=True)
+        (root / "a" / "weights" / "S10_run" / "fold0.pt").write_bytes(b"x")
+        (root / "n1-segzoom").mkdir()
+        (root / "n1-segzoom" / "fold0.pt").write_bytes(b"x")
+        assert EF.find_weights(root, "S10_run") == root / "a" / "weights" / "S10_run"
+        assert EF.find_weights(root, "N1_segzoom") == root / "n1-segzoom"
+        assert EF.find_weights(root, "N2_other") is None
+
+
 def test_patient_groups() -> None:
     g = EF.patient_groups(["IMG0000010.jpg", "IMG0000012.jpg", "IMG0000015.jpg", "IMG0000016.jpg", "IMG0000100.jpg"])
     assert g == {"IMG0000010.jpg": "IMG0000010.jpg", "IMG0000012.jpg": "IMG0000010.jpg",
@@ -128,6 +140,8 @@ def test_patient_groups() -> None:
 
 
 if __name__ == "__main__":
+    test_find_weights()
+    print("ok  find_weights")
     test_patient_groups()
     print("ok  patient_groups")
     test_summarise_rows()

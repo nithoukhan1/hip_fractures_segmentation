@@ -1337,5 +1337,24 @@
     "expected_minutes": 25,
     "estimate_note": "50 fold models on 148 crops, plus the package installs; not measured yet",
     "about": "FracAtlas external test, zero-shot (Analysis/11 sections 8 and 8.4): every baseline and SLG-Net as trained on HUSJA-UA (ensemble of the 5 fold models, its own HUSJA-UA threshold) on the 148 FracAtlas hips. Needs the private Kaggle dataset made from the PC folder FracAtlas_kaggle (crops/ and weights/<RUN>/fold<k>.pt) added as an input of the launcher. Launch from main (BRANCH = \"main\") after the pull request that adds it."
+  },
+  "N_fracatlas_segzoom": {
+    "step": "28",
+    "script": "scripts/eval_fracatlas.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "ultralytics==8.4.219"
+    ],
+    "gpu": "one T4 (T4 x2 is fine; the first GPU is used)",
+    "track": "New method",
+    "args": [
+      "N1_segzoom",
+      "--gpus",
+      "0",
+      "--batch",
+      "4"
+    ],
+    "expected_minutes": 10,
+    "about": "FracAtlas external test, zero-shot, of the segment-and-zoom network (N1_segzoom), exactly as N_fracatlas_zero_shot (Analysis/11 sections 8.4 and 8.5). Needs two inputs besides the HUSJA-UA dataset: the FracAtlas dataset made from FracAtlas_kaggle (crops) and a second private dataset holding N1_segzoom/fold0.pt-fold4.pt (made from the PC folder FracAtlas_kaggle_segzoom). Launch from main (BRANCH = \"main\") after the pull request that adds it."
   }
 }

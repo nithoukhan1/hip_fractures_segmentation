@@ -256,6 +256,29 @@ Pass mark: mean macro-F1 ≥ .837 and mean Dice ≥ .745.
 
 **What the rule says now:** "If no candidate passes, we stop and report that to the person before any further runs." The next step is the person's decision (PROGRESS_LOG, Step 27).
 
+### 7.6 The segment-and-zoom network on 5 folds (2026-11-29): no gain over the ConvNeXt U-Net
+
+The person chose to run the segment-and-zoom network on 5 folds and the test set, although it had missed the screening mark. This is a stated departure from the screening rule (`N1_segzoom`, 213 min on T4 x2). It is judged by the out-of-fold rule of section 4.2, step 4 (`results/analysis/N1_segzoom_vs_baselines/`; standard metrics in `results/analysis/standard_metrics_all_runs/`).
+
+| | Segment-and-zoom network | ConvNeXt U-Net | Difference, p |
+|---|---|---|---|
+| Out of fold, accuracy (1,043 femurs) | 923 = .885 | 922 = .884 | +1 femur, McNemar p = 1.00 |
+| Out of fold, macro-F1 | .833 | .825 | +.007, p = .53 |
+| Out of fold, Dice of fractured femurs | .781 | .777 | +.005, p = .40 |
+| Out of fold, fracture AUC | .995 | .995 | 0 |
+| Test set, accuracy (210 femurs) | 178 = .848 | 182 = .867 | −4 femurs, p = .29 |
+| Test set, macro-F1 | .764 | .779 | −.015, p = .56 |
+| Test set, Dice | .743 | .744 | 0 |
+
+**Result: the claim "outperforms our baselines" fails.** Out of fold the segment-and-zoom network ties with the ConvNeXt U-Net: the gains are small and far from significant. On the test set it is slightly worse, though not significantly. Against the second ConvNeXt U-Net run the picture is the same (out of fold +.007 macro-F1, p = .60).
+
+Against YOLOv8s-seg (the published method, our retraining), it is significantly better out of fold on every endpoint: accuracy +.053, macro-F1 +.088, AUC +.020 and Dice +.041, all p < .001. On the test set it is not: macro-F1 −.081 (p = .054) and accuracy −.033 (p = .23). The ConvNeXt U-Net shows the same pattern.
+
+**Explainability is the one clear strength:**
+- **Pointing game.** The zoom crop holds the centre of the released mask in 680 of 680 fractured femurs out of fold. On the test set it does so for 99.9% of fold-model predictions.
+- **Deletion test.** Blurring the predicted region drops out-of-fold accuracy from 88.5% to 60.0%. 55.4% of the correct fractured femurs become wrong. Blurring a region of the same shape elsewhere changes almost nothing (88.3%). The ConvNeXt U-Net loses less (88.3% to 63.8%, with 48.8% becoming wrong), and SLG-Net loses more (87.0% to 55.2%, with 64.7%).
+- **Oracle test.** Giving the network the released mask as the crop centre changes almost nothing (88.5% to 88.7%). Its own crop is therefore already as good as the true one.
+
 ## 8. FracAtlas external test: inclusion and crop rules (fixed 2026-11-28, before any model sees a FracAtlas image)
 
 ### 8.1 Which images and which hips
@@ -325,3 +348,27 @@ The script is `scripts/make_fracatlas_crops.py`. Images, crops and masks stay on
 - **Models (Kaggle run `N_fracatlas_zero_shot`, about 25 min):** YOLOv8s-seg, YOLO11s-seg, DenseNet-121, EfficientNet-B4, ConvNeXt-T classifier, ResNet-34 U-Net, ResNet-34 DeepLabV3+, SegFormer-B2, ConvNeXt U-Net and SLG-Net. RefFrac and its variants are left out, because they need HUSJA-UA reference femurs at test time. A new method is added when it exists.
 - **Metrics:** accuracy, sensitivity, specificity, precision and F1 of "fractured"; fracture AUC (DeLong); Dice and IoU of the fractured hips (a missed fracture counts 0); HD95; the pointing game (the peak of the probability map inside the outline; YOLO: the centre of its mask). The intervals use the patient groups above. Classifiers have no mask, so they get no segmentation metrics and no pointing game.
 - **Inputs on Kaggle:** a private Kaggle dataset made from the PC folder `FracAtlas_kaggle\` (not in the repository): `crops\` (the 148 crops, their masks and `cases.csv`) and `weights\<run>\fold0.pt`–`fold4.pt` (the final weights of each run, taken from its Kaggle output zip; 3.8 GB).
+
+### 8.5 Results of the zero-shot test (2026-11-29)
+
+Run `N_fracatlas_zero_shot` (5 min on one T4), `results/N_fracatlas_zero_shot/summary.md`. There are 148 hips, 23 of them fractured. Each model uses its own HUSJA-UA threshold, and nothing is fitted on FracAtlas.
+
+| Model | Fracture AUC (95% CI) | Sensitivity | Specificity | Accuracy | F1 | Dice | Pointing game | HUSJA-UA threshold |
+|---|---|---|---|---|---|---|---|---|
+| ConvNeXt U-Net | **.972** (.943–1.000) | 23/23 | 71/125 = .568 | .635 | .460 | .485 | 16/23 | .018 |
+| SLG-Net | .967 (.926–1.000) | 23/23 | 37/125 = .296 | .405 | .343 | .494 | 17/23 | .016 |
+| SegFormer-B2 | .967 (.941–.994) | 22/23 | 112/125 = .896 | .905 | .759 | **.518** | 19/23 | .873 |
+| ResNet-34 DeepLabV3+ | .969 (.944–.994) | 18/23 | 120/125 = .960 | **.932** | .783 | .454 | 19/23 | .954 |
+| ResNet-34 U-Net | .964 (.932–.996) | 19/23 | 119/125 = .952 | **.932** | **.792** | .441 | 13/23 | .700 |
+| EfficientNet-B4 | .959 (.904–1.000) | 22/23 | 93/125 = .744 | .777 | .571 | – | – | .449 |
+| DenseNet-121 | .956 (.913–.999) | 22/23 | 75/125 = .600 | .655 | .463 | – | – | .118 |
+| ConvNeXt-T classifier | .956 (.909–1.000) | 22/23 | 72/125 = .576 | .635 | .449 | – | – | .123 |
+| YOLOv8s-seg (published method) | .922 (.873–.972) | 23/23 | 65/125 = .520 | .595 | .434 | .471 | 17/23 | .127 |
+| YOLO11s-seg | .886 (.816–.957) | 22/23 | 61/125 = .488 | .561 | .404 | .474 | 17/23 | .133 |
+
+**What it shows:**
+1. **Every model generalises in ranking.** Without any retraining, the fracture AUC on FracAtlas is .89–.97. The ConvNeXt U-Net has the highest AUC (.972), and YOLOv8s-seg, the published method, has one of the lowest (.922). With only 23 fractured hips in about 10 patient groups, the intervals overlap.
+2. **The HUSJA-UA threshold does not transfer for most models.** Models whose HUSJA-UA threshold sits very low lose much of their specificity on FracAtlas: ConvNeXt U-Net .568, SLG-Net .296, the classifiers .58–.74, the YOLO models about .50. They call many healthy FracAtlas hips fractured. The three pixel segmenters, whose thresholds sit high (.70–.95), keep specificity at .90–.96. This is a calibration shift under a new domain, not a failure to find fractures.
+3. **The masks transfer partly.** Dice is .44–.52 against the FracAtlas outlines. These outlines are drawn in a different style, and section 8.3 expected this.
+4. **The segment-and-zoom network is not in this table yet.** The zip holds its results but not its weights. The weights are in that Kaggle version's output (`work/N1_segzoom/weights/`).
+

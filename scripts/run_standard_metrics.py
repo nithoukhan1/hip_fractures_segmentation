@@ -63,6 +63,7 @@ NAMES = {
     "R6a_no_align": "No-alignment model",
     "R6b_affine": "Affine-alignment model",
     "R7_partner": "Own-hip model",
+    "N1_segzoom": "Segment-and-zoom network",
 }
 # the fold-0 screening runs of the new method candidates (Analysis/11 section 7); not in the default all-runs table
 SCREENING = {
@@ -76,6 +77,7 @@ SCREENING = {
 GROUPS = [("Baselines", [k for k in NAMES if k.startswith("S")] + ["A1_m0_deletion"]),
           ("SLG-Net and its ablation chain", [k for k in NAMES if k.startswith("A") and k != "A1_m0_deletion"]),
           ("RefFrac and its variants", [k for k in NAMES if k.startswith("R")]),
+          ("New method", ["N1_segzoom"]),
           ("New method candidates (fold-0 screening)", list(SCREENING))]
 NAMES = {**NAMES, **SCREENING}
 SCOPE_TITLE = {"oof": "Out of fold (1,043 femurs)", "test_ensemble": "Test set (210 femurs, ensemble of the 5 fold models)"}

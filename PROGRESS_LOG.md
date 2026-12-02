@@ -4,6 +4,35 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-11-29 · Step 28: The 5-fold segment-and-zoom network and the FracAtlas zero-shot test
+
+**Done (you)**
+- Merged PRs #25 and #26; ran `N1_segzoom` (5 folds and the test set, 214 min) and `N_fracatlas_zero_shot` (5 min); put both zips in the inbox.
+
+**Done (me)**
+1. Filed both runs (register lines 46 and 47) with their NOTES.md.
+2. **Segment-and-zoom network against our baselines** (`Analysis/11` section 7.6, `results/analysis/N1_segzoom_vs_baselines/`):
+
+   | | Segment-and-zoom | ConvNeXt U-Net | p |
+   |---|---|---|---|
+   | Out of fold: accuracy | 923/1043 | 922/1043 | 1.00 |
+   | Out of fold: macro-F1 | .833 | .825 | .53 |
+   | Out of fold: Dice | .781 | .777 | .40 |
+   | Test set: accuracy | 178/210 | 182/210 | .29 |
+   | Test set: macro-F1 | .764 | .779 | .56 |
+
+   - **The claim "outperforms our baselines" fails**: it ties with the ConvNeXt U-Net.
+   - It is significantly better than YOLOv8s-seg (the published method) out of fold on every endpoint (p < .001), but not on the test set.
+   - Its explanation is reliable: the crop holds the fracture in 680 of 680 fractured femurs, and blurring the predicted region drops accuracy from 88.5% to 60.0% (control 88.3%).
+3. **FracAtlas zero-shot test** (`Analysis/11` section 8.5): fracture AUC .89–.97 for all 10 models (ConvNeXt U-Net .972 highest; YOLOv8s-seg .922). With their HUSJA-UA thresholds most models call many healthy FracAtlas hips fractured (specificity .30–.74); the three pixel segmenters keep .90–.96. Dice .44–.52.
+4. The standard-metric tables now include the segment-and-zoom network (`results/analysis/standard_metrics_all_runs/`).
+5. Run `N_fracatlas_segzoom` defined, for the segment-and-zoom network's FracAtlas test (needs its weights).
+
+**Next**
+- You: decide how the paper goes on (decision card); download the segment-and-zoom weights for its FracAtlas test.
+
+---
+
 ## 2026-11-28 · Step 27: Fold-0 screening results: no candidate passes
 
 **Done (you)**
