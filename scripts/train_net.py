@@ -15,6 +15,10 @@ Networks (--net, see src/femurseg/nets.py):
                              encoded by the same encoder, aligned to the target and fused at 1/16 and 1/32.
                              --extra-tests self,random,fractured,retrieved,blind predicts the held-out fold and the test
                              set again with other references (Analysis/08 §2.6).
+  bgc:<timm model>:<variant> Boundary-Guided Consensus Network (src/femurseg/bgcnet.py; Analysis/13 sections 11-12):
+                             the ConvNeXt U-Net with frequency-aware skip fusion, edge-guided attention and boundary
+                             and signed-distance heads, trained with consensus-aware targets and a mean teacher (the
+                             saved and tested model); variants full, train, arch, nofreq, noedge, nocouple.
 
 Protocol (the rules of S01/S02, Analysis/04 §3.4):
   * one model per fold, fixed training length (--epochs) and FINAL weights; the held-out fold is never used
@@ -87,13 +91,15 @@ from femurseg.nets import TOPK, build_net, make_loss, param_groups, parse_net, p
 from femurseg.runner import argv_without, file_md5, git_commit, run_folds  # noqa: E402
 from femurseg.slg import priors_from_counts  # noqa: E402
 from femurseg import zoomnet as ZN  # noqa: E402
+from femurseg import bgcnet as BG  # noqa: E402
 from femurseg.torchdata import Cache, FemurDataset, RefFemurDataset, build_cache, normalize, worker_init_fn  # noqa: E402
 
 PLAIN_TAU = 0.5
 EXTRA_TESTS = {"slg": ("oracle", "deletion"),       # SLG-Net; "deletion" also writes "deletion_control"
                "m0": ("deletion",),                 # M0: deletion only (its head never sees the mask, so no oracle)
                "ref": tuple(RN.TEST_POLICY),         # RefFrac: self, random, fractured, retrieved, blind
-               "zoom": ("oracle", "deletion")}      # segment-and-zoom: oracle = crop at the released mask
+               "zoom": ("oracle", "deletion"),      # segment-and-zoom: oracle = crop at the released mask
+               "bgc": ("deletion",)}                # Boundary-Guided Consensus Network: deletion (head never sees the mask)
 TEST_MODES = {"oracle": ("oracle",), "deletion": ("deletion", "deletion_control"), **{t: (t,) for t in RN.TEST_POLICY}}
 REF_TABLES = REPO / "results" / "R00_reference_bank_r2"  # the fixed reference table of step B-1 (Analysis/07 §9)
 REF_COLS = ["file", "split", "fold", "model", "cls6_true", "mode", "source", "refs", "diff_hit", "diff_chance",
@@ -312,6 +318,15 @@ def run_fold(args) -> None:
                         ref_margin=rcfg.get("margin", 0.0))
     tf_steps = args.tf_epochs * len(dl)  # teacher forcing (SLG-Net): micro-steps until the heads see only own masks
     curve, micro_step, tf_prob = [], 0, 0.0
+    bgc = None
+    if spec.kind == "bgc":  # Boundary-Guided Consensus Network: targets, mean teacher, correction onset
+        bcfg = BG.parse_variant(spec.variant)
+        bgc = {"cfg": bcfg, "targets": BG.ConsensusTargets(bcfg), "loss": BG.make_bgc_loss(spec.variant, args.seg_weight),
+               "teacher": BG.Teacher(model) if bcfg["consensus"] else None, "onset": int(round(BG.ONSET * total)),
+               "opt_steps": 0}
+        model.cons_active = False  # the consistency pass starts with the correction (ONSET)
+        print(f"[fold {k}] Boundary-Guided Consensus Network {spec.variant}: {bcfg}; correction from optimizer step "
+              f"{bgc['onset']} of {total}", flush=True)
     for epoch in range(1, args.epochs + 1):
         model.train()
         te, sums, n = time.time(), defaultdict(float), 0
@@ -324,9 +339,12 @@ def run_fold(args) -> None:
             tf_prob = max(0.0, 1.0 - micro_step / tf_steps) if tf_steps > 0 else 0.0
             extra = model_inputs(spec, (m > 0).unsqueeze(1).float(), tf_prob, refs)
             micro_step += 1
-            with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp):
-                out = model(x, **extra)
-            loss, parts = loss_fn(out, m, y)
+            if bgc is not None:
+                loss, parts = bgc_step(model, bgc, x, m, y, dev, amp)
+            else:
+                with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp):
+                    out = model(x, **extra)
+                loss, parts = loss_fn(out, m, y)
             scaler.scale(loss / accum).backward()
             if (i + 1) % accum == 0:
                 scaler.unscale_(opt)
@@ -335,6 +353,10 @@ def run_fold(args) -> None:
                 scaler.update()
                 opt.zero_grad(set_to_none=True)
                 sched.step()
+                if bgc is not None:
+                    bgc["opt_steps"] += 1
+                    if bgc["teacher"] is not None:
+                        bgc["teacher"].update(model)
             sums["loss"] += float(loss.detach())
             for name, v in parts.items():
                 sums[name] += v
@@ -349,12 +371,14 @@ def run_fold(args) -> None:
         if not math.isfinite(row["loss"]):
             raise RuntimeError(f"fold {k}: the training loss is {row['loss']} in epoch {epoch}")
     t_train = time.time() - t0
-    with open(fold_out / "train_curve.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(curve[0]))
+    with open(fold_out / "train_curve.csv", "w", newline="") as f:  # columns of every epoch (a loss part can start late)
+        w = csv.DictWriter(f, fieldnames=list(dict.fromkeys(c for r in curve for c in r)))
         w.writeheader()
         w.writerows(curve)
     wdir = args.work / "weights"
     wdir.mkdir(parents=True, exist_ok=True)
+    if bgc is not None and bgc["teacher"] is not None:
+        model = bgc["teacher"].model  # the mean teacher is the model that is saved and tested
     torch.save(model.state_dict(), wdir / f"fold{k}.pt")
 
     parts = [("oof", held)] + ([] if args.no_test else [("test", test)])
@@ -397,6 +421,10 @@ def run_fold(args) -> None:
     if spec.kind == "zoom":
         slg_meta = {"tf_epochs": args.tf_epochs, "window": args.zoom_window, "zoom_input": args.zoom_input,
                     "jitter": ZN.JITTER, "aux_weight": ZN.AUX_WEIGHT, "extra_tests": args.test_list}
+    if spec.kind == "bgc":
+        slg_meta = {"variant": spec.variant, **bgc["cfg"], "settings": BG.settings(),
+                    "correction_onset_step": bgc["onset"], "saved_model": "teacher" if bgc["teacher"] else "student",
+                    "extra_tests": args.test_list}
     meta = {"fold": k, "net": spec.text, "device": str(dev), **slg_meta,
             "gpu": torch.cuda.get_device_name(dev) if dev.type == "cuda" else "cpu",
             "n_train": len(train), "n_held_out": len(held), "n_test": 0 if args.no_test else len(test),
@@ -407,6 +435,27 @@ def run_fold(args) -> None:
             "peak_gpu_memory_gb": round(torch.cuda.max_memory_allocated(dev) / 1e9, 2) if dev.type == "cuda" else None}
     (fold_out / "fold_meta.json").write_text(json.dumps(meta, indent=2))
     print(f"[fold {k}] done in {meta['total_minutes']} min", flush=True)
+
+
+def bgc_step(model, bgc: dict, x, m, y, dev, amp: bool):
+    """One micro-step of the Boundary-Guided Consensus Network (bgcnet.py): build the targets (after the onset, with
+    the mean teacher's correction of the border band), forward the student (with the cross-scale pass after the
+    onset), and return its loss."""
+    import torch
+
+    corrected = bgc["cfg"]["consensus"] and bgc["opt_steps"] >= bgc["onset"]
+    model.cons_active = corrected
+    mask_bin = (m > 0).unsqueeze(1).float()
+    tp = None
+    if corrected:
+        with torch.no_grad(), torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp):
+            tp = torch.sigmoid(bgc["teacher"].model(x)["seg"].float())
+    tg = bgc["targets"](mask_bin, tp, corrected)
+    with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp):
+        out = model(x)
+    loss, parts = bgc["loss"](out, tg, y)
+    parts["corrected_share"] = tg["n_changed"] / max(1.0, float(tg["band"].sum()))  # of the band pixels
+    return loss, parts
 
 
 def predict_cases(model, spec, cache: Cache, recs, args, dev, k: int, map_dir: Path | None,
@@ -1003,6 +1052,10 @@ def write_summary(args, res: dict) -> None:
         + " and 1/".join(str(v) for v in args.slg_scale_list)
         + (", mask detached from the decision losses" if args.slg_detach else "")
         + (f", logit adjustment tau {args.la_tau:g}" if spec.variant == "A6" else "") + ".")
+    if spec.kind == "bgc":
+        slg_text = (f" Boundary-Guided Consensus Network {spec.variant}: "
+                    + ", ".join(n for n, on in BG.parse_variant(spec.variant).items() if on)
+                    + f"; settings {BG.settings()}.")
     if spec.kind == "zoom":
         slg_text = (f" Segment-and-zoom: crop {args.zoom_window} x {args.zoom_window} input pixels around the "
                     f"predicted mask, resampled to {args.zoom_input} x {args.zoom_input}; "

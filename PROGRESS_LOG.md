@@ -4,6 +4,28 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-03 · Step 31: The Boundary-Guided Consensus Network is built; two decision runs ready
+
+**Done (you)**
+- Approved the plan of `Analysis/13` section 12 ("Proceed").
+
+**Done (me)**
+1. Explained the three methods step by step (`Analysis/13` section 10), researched multi-component methods (section 11), and wrote the complete guide (section 12).
+2. Built the Boundary-Guided Consensus Network (`src/femurseg/bgcnet.py`, wired into `scripts/train_net.py`):
+   - the ConvNeXt U-Net plus frequency-aware skip fusion, edge-guided attention, and boundary and signed-distance heads;
+   - consensus-aware targets with a mean teacher that corrects the border band;
+   - border supervision coupled to the teacher;
+   - six variants, so the later ablations need no new code.
+3. Tests: 7 new unit tests and an end-to-end CPU training run pass, and all 111 older tests still pass. At the start of training the network computes exactly the ConvNeXt U-Net's output.
+4. Added the decision runs `N2_bgc_full` (the method) and `N2_bgc_train` (the training changes only) to `kaggle/runs.json`.
+5. Fixed the settings and the pass rule in `Analysis/13` section 13, before any run.
+
+**Next**
+- You: merge the pull request, then start `N2_bgc_full` and `N2_bgc_train` in two Kaggle sessions with Save Version (about 5.5 h and 4.7 h, at the same time).
+- Me: file both zips and judge them by the pass rule.
+
+---
+
 ## 2026-12-02 · Step 30: New target (segmentation quality): what the article measured, every baseline, the Dice headroom, three candidate methods
 
 **Done (me)**

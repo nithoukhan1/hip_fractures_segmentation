@@ -611,3 +611,77 @@ If neither passes, we stop and decide together, and we do not reframe the result
 10. Ablation bar chart.
 
 **Stage F, manuscript.** Introduction (the base article and its future work), method, experiments, results, discussion (including the honest limits), and submission to a Q2/Q3 journal whose quartile is checked in the current JCR.
+
+---
+
+## 13. As built, and the pass rule (fixed 2026-12-03, before any run)
+
+The person approved the plan of section 12 on 2026-12-03 ("Proceed"). This section records the method as coded and the pass rule. Both were fixed before either decision run started, and nothing here will be changed after seeing a result.
+
+### 13.1 The code
+
+| File | What it holds |
+|---|---|
+| `src/femurseg/bgcnet.py` | The network, the consensus targets, the mean teacher and the losses |
+| `src/femurseg/nets.py` | The new network name `bgc:<encoder>:<variant>` |
+| `scripts/train_net.py` | The training step with the teacher and its correction; the teacher is saved and tested |
+| `tests/test_bgcnet.py` | 7 unit tests |
+| `tests/smoke_train_bgcnet.py` | An end-to-end CPU training run |
+
+**What the tests check.** At the start of training, every added part is switched off: its gates start at zero and its offsets are zero. So the new network starts out computing exactly what the ConvNeXt U-Net computes (tested to 0.0 difference). Any change therefore comes from training, not from a different starting point.
+
+The tests also check:
+- that the distance function is within 2 px of the exact Euclidean distance;
+- that the teacher's correction changes only pixels inside the border band;
+- that the coupling makes the border targets follow the corrected mask;
+- the teacher's running average;
+- that the full training script runs end to end, and that the saved teacher loads back as the FracAtlas script will load it.
+
+All 111 older tests still pass.
+
+**Variants.** The network name ends in one of six variants, fixed now so that the later ablations need no new code:
+- `full`, the proposed method;
+- `train`, the training changes only;
+- `arch`, the architecture only;
+- `nofreq`, `noedge` and `nocouple`, the full method without one part each.
+
+### 13.2 Settings (published defaults or chosen now; nothing tuned on our data)
+
+| Setting | Value | Source or reason |
+|---|---|---|
+| Soft border band | ±12 px at 768 × 512, softness 4 px | Spatially varying label smoothing (IPMI 2021); about 0.8 mm at full resolution, the scale of the border disagreement |
+| Teacher | Running average, decay 0.995 per optimizer step | Mean teacher uses 0.99–0.999. With about 3,100 steps in 60 epochs, 0.995 keeps the teacher about 4 epochs behind; 0.999 (named in section 12) would lag about 20 epochs, a third of training |
+| Correction starts | After 40% of training (epoch 24 of 60) | The early-learning point of ADELE (CVPR 2022), fixed in advance instead of fitted per run |
+| Correction threshold | Teacher probability above 0.8 or below 0.2, inside the band only | ADELE and spatial label correction (ICLR 2023) |
+| Cross-scale consistency | Scale 0.75, mean squared difference, from the start of correction | ADELE |
+| Distance target | Clipped at ±32 px, scaled to ±1, L1 loss | Signed distance maps (AAAI 2020) |
+| Border targets | Pixels within 2 px of the (corrected) border; class-balanced cross-entropy plus Dice | ET-Net (MICCAI 2019), MEGANet (WACV 2024) |
+| Boundary DoU loss | The authors' reference formula | Sun et al. (MICCAI 2023) |
+| Loss weights | Mask 1, classification 1, level masks 0.5, borders 0.5, distance 1, Boundary DoU 0.5, consistency 1 | Usual values in these papers; not tuned |
+| Frequency-aware fusion | Our compact re-implementation of FreqFusion's three parts (low-pass kernel, offset, high-pass kernel) with 3 × 3 kernels | Chen et al. (IEEE TPAMI 2024). The original needs special operators that do not install on Kaggle; we state this as a simplification in the paper |
+| Everything else | As the ConvNeXt U-Net: input 768 × 512, 60 epochs, batch 16, AdamW 2e-4, seed 2026, the same 5 folds, the same threshold rule | So that only the method differs |
+
+### 13.3 The two decision runs (Stage A)
+
+| Run | Variant | Estimated time on Kaggle T4 x2 |
+|---|---|---|
+| `N2_bgc_full` | The Boundary-Guided Consensus Network, with the region-deletion test | About 5.5 h |
+| `N2_bgc_train` | The training changes only (Methods 1 and 2) | About 4.7 h |
+
+The times in section 12 (about 3 to 4 h) were too low. They left out the teacher's pass and the 0.75-scale pass, which run from 40% of training on. Both runs stay well under Kaggle's 12-hour limit and run at the same time in two sessions.
+
+### 13.4 The pass rule
+
+A run **passes** only if **all** of these hold:
+1. **Out-of-fold Dice gain.** Out-of-fold Dice on the 680 fractured femurs (missed = 0) is at least **.010 higher** than each of the two filed ConvNeXt U-Net runs (`S10_m0_convnext_unet`, .777; `A1_m0_deletion`, .778). The paired bootstrap over x-rays must give **p < .05 against both**.
+2. **IoU agrees.** Out-of-fold IoU is higher than both ConvNeXt U-Net runs.
+3. **Beats every mask baseline.** Out-of-fold Dice is significantly higher than each of the seven mask-producing baselines (paired bootstrap, Holm correction across the seven).
+4. **Classification holds.** Out-of-fold macro-F1 is at least .815, and accuracy is not significantly lower than any of the ten baselines (McNemar, Holm).
+5. **Test set holds.** Test-ensemble Dice is at least .744 (the ConvNeXt U-Net's).
+
+**What happens next:**
+- If both runs pass, the full method is the proposed method, provided it is not worse than the training-only run. If it is worse, the training-only run becomes the method and the architecture is reported as not helping.
+- If only one passes, that one is the method.
+- **If neither passes, we stop and decide together. We do not reframe the result.**
+
+FracAtlas, the ablations of Stage B and the figures start only after a pass.
