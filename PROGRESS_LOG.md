@@ -4,6 +4,28 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-03 · Step 33: Research for a new direction (no training)
+
+**Done (you)**
+- Chose "Research a new direction first" after the Boundary-Guided Consensus Network failed its pass rule.
+
+**Done (me)**
+1. Label-limit check on our own predictions (`scripts/label_limit_check.py`, `results/analysis/label_limit/report.txt`):
+   - Across all 24 mask networks, the femur explains 78.5% of the spread in out-of-fold Dice and the network 0.3%.
+   - Test outlines of neck fractures are 35–39% smaller than the training outlines.
+   - On FracAtlas, our models draw outlines 2.2–3.3 times larger than the FracAtlas ones, but specificity differs between models from .30 to .96.
+2. Literature search: networks copy their readers' outline style; single-source domain generalisation methods report +8 to +14 Dice on unseen domains; no second public adult hip fracture set was confirmed.
+3. Report `Analysis/14_New_Direction_Research_After_the_Dice_Attempt.md`. Four directions with odds and costs:
+   - recommended: a robust hip fracture network for unseen hospitals, judged on FracAtlas detection with in-domain non-inferiority;
+   - a foundation-encoder arm;
+   - few-shot outline-style adaptation;
+   - writing the paper with what we have.
+
+**Next**
+- You: pick a direction. Nothing is trained until you do.
+
+---
+
 ## 2026-12-03 · Step 32: Both decision runs of the Boundary-Guided Consensus Network fail the pass rule
 
 **Done (you)**

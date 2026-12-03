@@ -1,0 +1,46 @@
+== Part 1: out of fold, 24 mask runs: A1_m0_deletion, A2_region, A3_geometry, A4_hierarchy, A5_shared_grade, A6_slgnet, N1_segzoom, N2_bgc_full, N2_bgc_train, R1_aasn, R2_random_ref, R3_nearest_ref, R4_refrac, R5_concat, R6a_no_align, R6b_affine, R7_partner, S01_yolov8s_seg_1024, S02_yolov8s_seg_640, S03_yolo11s_seg_1024, S07_unet_r34, S08_deeplabv3p_r34, S09_segformer_b2, S10_m0_convnext_unet
+femurs with an outline from every run: 680 of 680
+variance share: femur 0.785  run 0.003  residual 0.212
+corr ConvNeXt U-Net vs its identical retrain: 0.891
+corr ConvNeXt U-Net vs S09_segformer_b2         0.754
+corr ConvNeXt U-Net vs S07_unet_r34             0.769
+corr ConvNeXt U-Net vs S01_yolov8s_seg_1024     0.629
+corr ConvNeXt U-Net vs N2_bgc_full              0.909
+corr ConvNeXt U-Net vs N1_segzoom               0.860
+corr ConvNeXt U-Net vs A6_slgnet                0.878
+corr ConvNeXt U-Net vs R4_refrac                0.857
+mean over runs of mean Dice(outlined): 0.774; per-femur best run: 0.853; per-femur median run: 0.779
+femurs with mean Dice over all runs <.6: 54 (7.9%), >=.85: 214
+Garden I-II    n  57  mean 0.622  sd across femurs 0.233  mean sd across runs 0.102
+Garden III-IV  n 254  mean 0.766  sd across femurs 0.132  mean sd across runs 0.049
+Evans I-II     n 134  mean 0.769  sd across femurs 0.143  mean sd across runs 0.059
+Evans III-V    n 199  mean 0.845  sd across femurs 0.072  mean sd across runs 0.027
+Subtroch       n  36  mean 0.696  sd across femurs 0.192  mean sd across runs 0.067
+corr femur-mean Dice vs log reference area: 0.358
+
+== Part 2: reference and predicted outline size by class (pixels of 1024 x 1536)
+Garden I-II    reference train 46.0k test 29.8k (test/train 0.65); ConvNeXt U-Net predicted on test 50.0k
+Garden III-IV  reference train 75.6k test 45.8k (test/train 0.61); ConvNeXt U-Net predicted on test 78.5k
+Evans I-II     reference train 85.5k test 88.8k (test/train 1.04); ConvNeXt U-Net predicted on test 86.7k
+Evans III-V    reference train 135.3k test 120.1k (test/train 0.89); ConvNeXt U-Net predicted on test 136.6k
+Subtroch       reference train 126.2k test 150.0k (test/train 1.19); ConvNeXt U-Net predicted on test 122.3k
+
+== Part 3: FracAtlas (results/N_fracatlas_zero_shot)
+variance share: femur 0.675  run 0.013  residual 0.312 (23 fractured hips)
+  S01_yolov8s_seg_1024   outline Dice 0.471, predicted/reference area 3.14
+  S03_yolo11s_seg_1024   outline Dice 0.474, predicted/reference area 3.27
+  S07_unet_r34           outline Dice 0.441, predicted/reference area 2.46
+  S08_deeplabv3p_r34     outline Dice 0.480, predicted/reference area 2.20
+  S09_segformer_b2       outline Dice 0.528, predicted/reference area 3.00
+  S10_m0_convnext_unet   outline Dice 0.485, predicted/reference area 2.87
+  A6_slgnet              outline Dice 0.494, predicted/reference area 2.91
+  S01_yolov8s_seg_1024   specificity 0.520 (125 healthy)  sensitivity 1.000 (23 fractured)
+  S03_yolo11s_seg_1024   specificity 0.488 (125 healthy)  sensitivity 0.957 (23 fractured)
+  S07_unet_r34           specificity 0.952 (125 healthy)  sensitivity 0.826 (23 fractured)
+  S08_deeplabv3p_r34     specificity 0.960 (125 healthy)  sensitivity 0.783 (23 fractured)
+  S09_segformer_b2       specificity 0.896 (125 healthy)  sensitivity 0.957 (23 fractured)
+  S10_m0_convnext_unet   specificity 0.568 (125 healthy)  sensitivity 1.000 (23 fractured)
+  A6_slgnet              specificity 0.296 (125 healthy)  sensitivity 1.000 (23 fractured)
+  S04_densenet121        specificity 0.600 (125 healthy)  sensitivity 0.957 (23 fractured)
+  S05_efficientnet_b4    specificity 0.744 (125 healthy)  sensitivity 0.957 (23 fractured)
+  S06_convnext_tiny      specificity 0.576 (125 healthy)  sensitivity 0.957 (23 fractured)
