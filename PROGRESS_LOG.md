@@ -4,6 +4,28 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-03 · Step 32: Both decision runs of the Boundary-Guided Consensus Network fail the pass rule
+
+**Done (you)**
+- Ran `N2_bgc_full` and `N2_bgc_train` on Kaggle (Save Version, at the same time) and put both zips on the PC.
+
+**Done (me)**
+1. Filed both runs (register lines 48 and 49, `results/N2_bgc_full/`, `results/N2_bgc_train/`, with notes).
+2. Compared them with the two ConvNeXt U-Net runs and all ten baselines: `results/analysis/N2_bgc_vs_mask_baselines/`, `results/analysis/N2_bgc_vs_classifiers/`, and two new rows in `results/analysis/standard_metrics_all_runs/`. The paired bootstrap of the pass rule is `scripts/check_pass_rule_bgc.py`.
+3. Judged both against the pass rule fixed in `Analysis/13` section 13.4. Results and reasons are in section 14.
+   - Full method: out-of-fold Dice .781 against .777 and .778 (+.005 and +.003, required +.010; p = .061 and .364). Test Dice .728 against .744, so it fails.
+   - Training changes only: Dice .776 out of fold and .746 on the test set. It ties the ConvNeXt U-Net, so it fails.
+4. Diagnosis:
+   - The teacher's correction worked, but the outlines did not get better. Dice on detected fractures is .795 against .799.
+   - The small out-of-fold gain comes from 7 fewer missed fractures.
+   - The test loss is in neck fractures, where the test outlines are drawn smaller.
+   - This is the seventh approach to tie the ConvNeXt U-Net on Dice.
+
+**Next**
+- You: decide how the project goes on. As agreed, FracAtlas, the ablations and the figures do not start after a failed pass rule.
+
+---
+
 ## 2026-12-03 · Step 31: The Boundary-Guided Consensus Network is built; two decision runs ready
 
 **Done (you)**

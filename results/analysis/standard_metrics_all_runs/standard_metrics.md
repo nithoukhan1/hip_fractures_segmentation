@@ -84,12 +84,16 @@ Classification: accuracy, macro precision, macro recall and macro-F1 over the 6 
 | Model | Accuracy | Macro precision | Macro recall | Macro-F1 | Sensitivity | Specificity | Fracture AUC | 6-class AUC |
 |---|---|---|---|---|---|---|---|---|
 | Segment-and-zoom network | 923/1043 = 0.885 (0.865–0.903) | 0.856 | 0.815 | 0.833 (0.799–0.862) | 0.972 | 0.986 | 0.995 (0.992–0.999) | 0.970 |
+| Boundary-Guided Consensus Network | 923/1043 = 0.885 (0.865–0.903) | 0.847 | 0.822 | 0.833 (0.800–0.860) | 0.982 | 0.983 | 0.996 (0.992–0.999) | 0.974 |
+| Boundary-Guided Consensus Network, training changes only | 917/1043 = 0.879 (0.858–0.898) | 0.843 | 0.806 | 0.821 (0.785–0.851) | 0.976 | 0.983 | 0.994 (0.990–0.998) | 0.968 |
 
 ### New method: segmentation
 
 | Model | Dice | IoU | HD95, px: median (IQR) | Fractures missed |
 |---|---|---|---|---|
 | Segment-and-zoom network | 0.781 (0.769–0.793) | 0.663 | 59 (45–80) | 19 of 680 |
+| Boundary-Guided Consensus Network | 0.781 (0.768–0.793) | 0.664 | 60 (44–81) | 12 of 680 |
+| Boundary-Guided Consensus Network, training changes only | 0.776 (0.763–0.789) | 0.659 | 59 (45–80) | 16 of 680 |
 
 ### Per class: precision / recall / F1 (out of fold)
 
@@ -120,6 +124,8 @@ Classification: accuracy, macro precision, macro recall and macro-F1 over the 6 
 | Affine-alignment model | 0.95 / 0.99 / 0.97 | 0.68 / 0.56 / 0.62 | 0.91 / 0.91 / 0.91 | 0.71 / 0.81 / 0.76 | 0.88 / 0.80 / 0.84 | 0.90 / 0.72 / 0.80 |
 | Own-hip model | 0.95 / 0.99 / 0.97 | 0.68 / 0.63 / 0.65 | 0.91 / 0.88 / 0.89 | 0.72 / 0.80 / 0.76 | 0.88 / 0.81 / 0.84 | 0.84 / 0.75 / 0.79 |
 | Segment-and-zoom network | 0.95 / 0.99 / 0.97 | 0.70 / 0.58 / 0.63 | 0.90 / 0.90 / 0.90 | 0.74 / 0.81 / 0.77 | 0.88 / 0.84 / 0.86 | 0.97 / 0.78 / 0.86 |
+| Boundary-Guided Consensus Network | 0.97 / 0.98 / 0.98 | 0.71 / 0.61 / 0.66 | 0.90 / 0.91 / 0.91 | 0.71 / 0.79 / 0.75 | 0.88 / 0.82 / 0.85 | 0.91 / 0.81 / 0.85 |
+| Boundary-Guided Consensus Network, training changes only | 0.96 / 0.98 / 0.97 | 0.76 / 0.60 / 0.67 | 0.90 / 0.90 / 0.90 | 0.70 / 0.83 / 0.76 | 0.88 / 0.81 / 0.84 | 0.87 / 0.72 / 0.79 |
 
 ## Test set (210 femurs, ensemble of the 5 fold models)
 
@@ -203,12 +209,16 @@ Classification: accuracy, macro precision, macro recall and macro-F1 over the 6 
 | Model | Accuracy | Macro precision | Macro recall | Macro-F1 | Sensitivity | Specificity | Fracture AUC | 6-class AUC |
 |---|---|---|---|---|---|---|---|---|
 | Segment-and-zoom network | 178/210 = 0.848 (0.794–0.895) | 0.883 | 0.742 | 0.764 (0.676–0.835) | 0.986 | 0.985 | 0.999 (0.998–1.000) | 0.977 |
+| Boundary-Guided Consensus Network | 179/210 = 0.852 (0.803–0.897) | 0.866 | 0.751 | 0.768 (0.680–0.835) | 1.000 | 0.954 | 0.999 (0.998–1.000) | 0.982 |
+| Boundary-Guided Consensus Network, training changes only | 182/210 = 0.867 (0.818–0.910) | 0.876 | 0.765 | 0.787 (0.702–0.852) | 0.993 | 0.985 | 1.000 (0.999–1.000) | 0.979 |
 
 ### New method: segmentation
 
 | Model | Dice | IoU | HD95, px: median (IQR) | Fractures missed |
 |---|---|---|---|---|
 | Segment-and-zoom network | 0.743 (0.719–0.766) | 0.611 | 66 (52–82) | 2 of 145 |
+| Boundary-Guided Consensus Network | 0.728 (0.698–0.756) | 0.599 | 66 (52–87) | 0 of 145 |
+| Boundary-Guided Consensus Network, training changes only | 0.746 (0.721–0.768) | 0.614 | 65 (51–87) | 1 of 145 |
 
 ### Per class: precision / recall / F1 (test set)
 
@@ -239,6 +249,8 @@ Classification: accuracy, macro precision, macro recall and macro-F1 over the 6 
 | Affine-alignment model | 0.97 / 0.95 / 0.96 | 0.71 / 0.31 / 0.43 | 0.80 / 1.00 / 0.89 | 0.75 / 0.97 / 0.85 | 0.89 / 0.76 / 0.82 | 1.00 / 0.67 / 0.80 |
 | Own-hip model | 0.97 / 0.98 / 0.98 | 0.86 / 0.38 / 0.52 | 0.82 / 1.00 / 0.90 | 0.72 / 1.00 / 0.84 | 0.91 / 0.71 / 0.80 | 1.00 / 0.58 / 0.74 |
 | Segment-and-zoom network | 0.97 / 0.98 / 0.98 | 1.00 / 0.31 / 0.48 | 0.79 / 1.00 / 0.88 | 0.73 / 0.94 / 0.82 | 0.81 / 0.71 / 0.76 | 1.00 / 0.50 / 0.67 |
+| Boundary-Guided Consensus Network | 1.00 / 0.95 / 0.98 | 0.83 / 0.31 / 0.45 | 0.75 / 1.00 / 0.85 | 0.76 / 1.00 / 0.86 | 0.86 / 0.74 / 0.79 | 1.00 / 0.50 / 0.67 |
+| Boundary-Guided Consensus Network, training changes only | 0.98 / 0.98 / 0.98 | 0.86 / 0.38 / 0.52 | 0.80 / 1.00 / 0.89 | 0.77 / 0.97 / 0.86 | 0.84 / 0.76 / 0.80 | 1.00 / 0.50 / 0.67 |
 
 ## Confusion matrices
 

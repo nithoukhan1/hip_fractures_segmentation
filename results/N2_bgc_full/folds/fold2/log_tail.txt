@@ -1,0 +1,60 @@
+[fold 2] epoch 2/60 lr 0.0002 loss 5.32635 ce 1.29838 seg_bce 0.34667 seg_dice 0.84673 sdm 0.69379 bnd 1.03192 bdou 0.93463 aux_seg 1.34696 aux_bnd 0.96806 corrected_share 0.0 seconds 106.7
+[fold 2] epoch 3/60 lr 0.00019985 loss 4.07564 ce 0.84801 seg_bce 0.18153 seg_dice 0.74921 sdm 0.35264 bnd 1.01959 bdou 0.81948 aux_seg 1.11696 aux_bnd 0.93247 corrected_share 0.0 seconds 107.4
+[fold 2] epoch 4/60 lr 0.00019941 loss 3.33118 ce 0.54168 seg_bce 0.11723 seg_dice 0.68339 sdm 0.167 bnd 1.00677 bdou 0.73592 aux_seg 0.99257 aux_bnd 0.90851 corrected_share 0.0 seconds 106.8
+[fold 2] epoch 5/60 lr 0.00019868 loss 2.93968 ce 0.41643 seg_bce 0.0833 seg_dice 0.62704 sdm 0.1005 bnd 0.99509 bdou 0.64729 aux_seg 0.90046 aux_bnd 0.88199 corrected_share 0.0 seconds 106.6
+[fold 2] epoch 6/60 lr 0.00019766 loss 2.72759 ce 0.34448 seg_bce 0.07151 seg_dice 0.59026 sdm 0.07342 bnd 0.98101 bdou 0.6231 aux_seg 0.84125 aux_bnd 0.85048 corrected_share 0.0 seconds 106.6
+[fold 2] epoch 7/60 lr 0.00019635 loss 2.56633 ce 0.29948 seg_bce 0.06231 seg_dice 0.56548 sdm 0.05949 bnd 0.96485 bdou 0.60483 aux_seg 0.79114 aux_bnd 0.7983 corrected_share 0.0 seconds 106.8
+[fold 2] epoch 8/60 lr 0.00019477 loss 2.4113 ce 0.21894 seg_bce 0.05787 seg_dice 0.55022 sdm 0.05322 bnd 0.94652 bdou 0.59137 aux_seg 0.75195 aux_bnd 0.77225 corrected_share 0.0 seconds 106.7
+[fold 2] epoch 9/60 lr 0.0001929 loss 2.28874 ce 0.18004 seg_bce 0.0519 seg_dice 0.53701 sdm 0.04594 bnd 0.93213 bdou 0.5525 aux_seg 0.7091 aux_bnd 0.75397 corrected_share 0.0 seconds 106.6
+[fold 2] epoch 10/60 lr 0.00019076 loss 2.17522 ce 0.1192 seg_bce 0.04985 seg_dice 0.52617 sdm 0.04238 bnd 0.91951 bdou 0.55353 aux_seg 0.65752 aux_bnd 0.7447 corrected_share 0.0 seconds 106.6
+[fold 2] epoch 11/60 lr 0.00018835 loss 2.09959 ce 0.11706 seg_bce 0.04723 seg_dice 0.51728 sdm 0.03891 bnd 0.91222 bdou 0.53269 aux_seg 0.60895 aux_bnd 0.70437 corrected_share 0.0 seconds 106.7
+[fold 2] epoch 12/60 lr 0.00018569 loss 2.05879 ce 0.1318 seg_bce 0.04485 seg_dice 0.51252 sdm 0.03628 bnd 0.90824 bdou 0.51897 aux_seg 0.57695 aux_bnd 0.66252 corrected_share 0.0 seconds 106.6
+[fold 2] epoch 13/60 lr 0.00018277 loss 1.93998 ce 0.0514 seg_bce 0.04349 seg_dice 0.50431 sdm 0.03454 bnd 0.90011 bdou 0.51341 aux_seg 0.55395 aux_bnd 0.64502 corrected_share 0.0 seconds 106.5
+[fold 2] epoch 14/60 lr 0.00017961 loss 1.87076 ce 0.03755 seg_bce 0.0407 seg_dice 0.49509 sdm 0.0321 bnd 0.89359 bdou 0.48475 aux_seg 0.52504 aux_bnd 0.62728 corrected_share 0.0 seconds 106.6
+[fold 2] epoch 15/60 lr 0.00017622 loss 1.85966 ce 0.03696 seg_bce 0.04029 seg_dice 0.4947 sdm 0.03119 bnd 0.89115 bdou 0.48588 aux_seg 0.51219 aux_bnd 0.62382 corrected_share 0.0 seconds 106.5
+[fold 2] epoch 16/60 lr 0.0001726 loss 1.78464 ce 0.0201 seg_bce 0.03638 seg_dice 0.48673 sdm 0.02866 bnd 0.88262 bdou 0.44527 aux_seg 0.49031 aux_bnd 0.60735 corrected_share 0.0 seconds 106.5
+[fold 2] epoch 17/60 lr 0.00016877 loss 1.74564 ce 0.03434 seg_bce 0.03494 seg_dice 0.47848 sdm 0.02685 bnd 0.87098 bdou 0.42269 aux_seg 0.45992 aux_bnd 0.58845 corrected_share 0.0 seconds 106.5
+[fold 2] epoch 18/60 lr 0.00016474 loss 1.64606 ce 0.0137 seg_bce 0.0319 seg_dice 0.47164 sdm 0.02478 bnd 0.85928 bdou 0.38771 aux_seg 0.40656 aux_bnd 0.55452 corrected_share 0.0 seconds 106.5
+[fold 2] epoch 19/60 lr 0.00016052 loss 1.57198 ce 0.01241 seg_bce 0.02887 seg_dice 0.46644 sdm 0.02305 bnd 0.84511 bdou 0.35099 aux_seg 0.37608 aux_bnd 0.51025 corrected_share 0.0 seconds 106.5
+[fold 2] epoch 20/60 lr 0.00015612 loss 1.47344 ce 0.02606 seg_bce 0.03031 seg_dice 0.46507 sdm 0.02688 bnd 0.63996 bdou 0.35983 aux_seg 0.36245 aux_bnd 0.48798 corrected_share 0.0 seconds 106.6
+[fold 2] epoch 21/60 lr 0.00015156 loss 1.28638 ce 0.01092 seg_bce 0.02745 seg_dice 0.37631 sdm 0.02641 bnd 0.55195 bdou 0.32867 aux_seg 0.3471 aux_bnd 0.46288 corrected_share 0.0 seconds 106.7
+[fold 2] epoch 22/60 lr 0.00014684 loss 1.12784 ce 0.02315 seg_bce 0.02811 seg_dice 0.24352 sdm 0.02587 bnd 0.51801 bdou 0.30822 aux_seg 0.34057 aux_bnd 0.44756 corrected_share 0.0 seconds 106.7
+[fold 2] epoch 23/60 lr 0.00014199 loss 1.01469 ce 0.0038 seg_bce 0.02588 seg_dice 0.18268 sdm 0.02334 bnd 0.50143 bdou 0.28806 aux_seg 0.33136 aux_bnd 0.43716 corrected_share 0.0 seconds 106.6
+[fold 2] epoch 24/60 lr 0.00013701 loss 0.94002 ce 0.00513 seg_bce 0.02494 seg_dice 0.15286 sdm 0.02068 bnd 0.47562 bdou 0.25289 aux_seg 0.32352 aux_bnd 0.4208 corrected_share 0.0 seconds 106.6
+[fold 2] epoch 25/60 lr 0.00013193 loss 0.83829 ce 0.00656 seg_bce 0.02163 seg_dice 0.11968 sdm 0.01543 bnd 0.42878 bdou 0.24009 aux_seg 0.30708 aux_bnd 0.36839 cons 0.00283 corrected_share 0.08501 seconds 202.0
+[fold 2] epoch 26/60 lr 0.00012675 loss 0.78568 ce 0.0008 seg_bce 0.02006 seg_dice 0.11137 sdm 0.01452 bnd 0.40763 bdou 0.21411 aux_seg 0.29987 aux_bnd 0.35111 cons 0.00257 corrected_share 0.08613 seconds 194.8
+[fold 2] epoch 27/60 lr 0.0001215 loss 0.77255 ce 0.00054 seg_bce 0.01991 seg_dice 0.10313 sdm 0.0136 bnd 0.41006 bdou 0.21202 aux_seg 0.29751 aux_bnd 0.3464 cons 0.00237 corrected_share 0.06982 seconds 194.4
+[fold 2] epoch 28/60 lr 0.00011618 loss 0.76314 ce 0.00154 seg_bce 0.01949 seg_dice 0.10202 sdm 0.01299 bnd 0.40852 bdou 0.20113 aux_seg 0.29547 aux_bnd 0.34448 cons 0.00231 corrected_share 0.0618 seconds 194.0
+[fold 2] epoch 29/60 lr 0.00011081 loss 0.72405 ce 0.00075 seg_bce 0.01905 seg_dice 0.0919 sdm 0.01238 bnd 0.39099 bdou 0.18117 aux_seg 0.29026 aux_bnd 0.33297 cons 0.00227 corrected_share 0.06559 seconds 194.0
+[fold 2] epoch 30/60 lr 0.00010541 loss 0.73568 ce 0.01274 seg_bce 0.02038 seg_dice 0.09086 sdm 0.01228 bnd 0.39066 bdou 0.18092 aux_seg 0.2903 aux_bnd 0.33246 cons 0.00226 corrected_share 0.05908 seconds 194.0
+[fold 2] epoch 31/60 lr 0.0001 loss 0.67787 ce 0.00169 seg_bce 0.01803 seg_dice 0.08407 sdm 0.01127 bnd 0.36809 bdou 0.15794 aux_seg 0.28381 aux_bnd 0.31132 cons 0.00223 corrected_share 0.06359 seconds 194.0
+[fold 2] epoch 32/60 lr 9.459e-05 loss 0.67104 ce 0.01912 seg_bce 0.01861 seg_dice 0.08018 sdm 0.01108 bnd 0.34646 bdou 0.15479 aux_seg 0.28169 aux_bnd 0.29645 cons 0.00234 corrected_share 0.07568 seconds 194.1
+[fold 2] epoch 33/60 lr 8.919e-05 loss 0.66708 ce 0.01259 seg_bce 0.01778 seg_dice 0.08649 sdm 0.01074 bnd 0.3455 bdou 0.15531 aux_seg 0.28134 aux_bnd 0.29245 cons 0.00219 corrected_share 0.07215 seconds 193.9
+[fold 2] epoch 34/60 lr 8.382e-05 loss 0.65027 ce 0.00082 seg_bce 0.01791 seg_dice 0.08613 sdm 0.01052 bnd 0.34123 bdou 0.15331 aux_seg 0.28159 aux_bnd 0.2892 cons 0.00223 corrected_share 0.07028 seconds 194.0
+[fold 2] epoch 35/60 lr 7.85e-05 loss 0.65615 ce 0.01308 seg_bce 0.01721 seg_dice 0.09158 sdm 0.00987 bnd 0.33291 bdou 0.15306 aux_seg 0.27973 aux_bnd 0.27871 cons 0.00221 corrected_share 0.06776 seconds 194.1
+[fold 2] epoch 36/60 lr 7.325e-05 loss 0.60077 ce 0.00042 seg_bce 0.01648 seg_dice 0.08055 sdm 0.00934 bnd 0.31213 bdou 0.12853 aux_seg 0.27536 aux_bnd 0.2675 cons 0.00223 corrected_share 0.06555 seconds 194.1
+[fold 2] epoch 37/60 lr 6.807e-05 loss 0.5929 ce 0.00022 seg_bce 0.01635 seg_dice 0.08058 sdm 0.00898 bnd 0.30541 bdou 0.12953 aux_seg 0.27299 aux_bnd 0.26115 cons 0.00224 corrected_share 0.06743 seconds 194.1
+[fold 2] epoch 38/60 lr 6.299e-05 loss 0.61193 ce 0.00019 seg_bce 0.0162 seg_dice 0.08894 sdm 0.00906 bnd 0.31036 bdou 0.14535 aux_seg 0.27472 aux_bnd 0.26045 cons 0.00211 corrected_share 0.06018 seconds 193.8
+[fold 2] epoch 39/60 lr 5.801e-05 loss 0.5906 ce 0.00023 seg_bce 0.0163 seg_dice 0.07956 sdm 0.00872 bnd 0.31235 bdou 0.11835 aux_seg 0.27288 aux_bnd 0.26403 cons 0.00198 corrected_share 0.05389 seconds 193.9
+[fold 2] epoch 40/60 lr 5.316e-05 loss 0.59353 ce 0.00533 seg_bce 0.01644 seg_dice 0.08029 sdm 0.00873 bnd 0.30694 bdou 0.11841 aux_seg 0.27407 aux_bnd 0.26183 cons 0.00212 corrected_share 0.05389 seconds 193.9
+[fold 2] epoch 41/60 lr 4.844e-05 loss 0.57809 ce 0.00069 seg_bce 0.01593 seg_dice 0.08154 sdm 0.00831 bnd 0.29461 bdou 0.12125 aux_seg 0.27207 aux_bnd 0.25118 cons 0.00207 corrected_share 0.05057 seconds 193.6
+[fold 2] epoch 42/60 lr 4.388e-05 loss 0.56187 ce 0.00023 seg_bce 0.01573 seg_dice 0.07938 sdm 0.00787 bnd 0.28596 bdou 0.11029 aux_seg 0.2706 aux_bnd 0.24631 cons 0.00207 corrected_share 0.04821 seconds 193.4
+[fold 2] epoch 43/60 lr 3.948e-05 loss 0.56804 ce 0.00669 seg_bce 0.01561 seg_dice 0.08202 sdm 0.0077 bnd 0.28667 bdou 0.10404 aux_seg 0.2712 aux_bnd 0.24622 cons 0.00195 corrected_share 0.03812 seconds 193.2
+[fold 2] epoch 44/60 lr 3.526e-05 loss 0.55577 ce 0.00087 seg_bce 0.01542 seg_dice 0.07906 sdm 0.00755 bnd 0.28435 bdou 0.10238 aux_seg 0.2709 aux_bnd 0.24422 cons 0.00196 corrected_share 0.03737 seconds 193.9
+[fold 2] epoch 45/60 lr 3.123e-05 loss 0.55403 ce 0.00096 seg_bce 0.01544 seg_dice 0.08186 sdm 0.00744 bnd 0.27889 bdou 0.10239 aux_seg 0.27069 aux_bnd 0.24081 cons 0.00193 corrected_share 0.03953 seconds 193.6
+[fold 2] epoch 46/60 lr 2.74e-05 loss 0.52876 ce 0.00015 seg_bce 0.01526 seg_dice 0.07584 sdm 0.00724 bnd 0.2678 bdou 0.08598 aux_seg 0.26849 aux_bnd 0.23454 cons 0.00187 corrected_share 0.03441 seconds 193.5
+[fold 2] epoch 47/60 lr 2.378e-05 loss 0.54021 ce 0.00013 seg_bce 0.01526 seg_dice 0.0776 sdm 0.00727 bnd 0.27822 bdou 0.08901 aux_seg 0.2689 aux_bnd 0.24004 cons 0.00187 corrected_share 0.03073 seconds 193.4
+[fold 2] epoch 48/60 lr 2.039e-05 loss 0.53208 ce 0.00011 seg_bce 0.01519 seg_dice 0.07792 sdm 0.00712 bnd 0.27045 bdou 0.0862 aux_seg 0.2686 aux_bnd 0.23467 cons 0.00178 corrected_share 0.03066 seconds 193.8
+[fold 2] epoch 49/60 lr 1.723e-05 loss 0.53995 ce 0.0001 seg_bce 0.01514 seg_dice 0.08046 sdm 0.0069 bnd 0.27175 bdou 0.09534 aux_seg 0.26857 aux_bnd 0.23537 cons 0.00184 corrected_share 0.02893 seconds 194.1
+[fold 2] epoch 50/60 lr 1.431e-05 loss 0.52739 ce 0.00016 seg_bce 0.01504 seg_dice 0.0758 sdm 0.00695 bnd 0.27167 bdou 0.0802 aux_seg 0.26811 aux_bnd 0.23537 cons 0.00177 corrected_share 0.02623 seconds 194.2
+[fold 2] epoch 51/60 lr 1.165e-05 loss 0.53827 ce 0.00023 seg_bce 0.01507 seg_dice 0.08208 sdm 0.00703 bnd 0.27365 bdou 0.08412 aux_seg 0.26902 aux_bnd 0.2372 cons 0.00188 corrected_share 0.02461 seconds 193.9
+[fold 2] epoch 52/60 lr 9.24e-06 loss 0.52343 ce 8e-05 seg_bce 0.01501 seg_dice 0.07589 sdm 0.00688 bnd 0.27057 bdou 0.07422 aux_seg 0.26752 aux_bnd 0.23531 cons 0.00176 corrected_share 0.02113 seconds 193.2
+[fold 2] epoch 53/60 lr 7.1e-06 loss 0.52676 ce 0.00011 seg_bce 0.01499 seg_dice 0.07733 sdm 0.0068 bnd 0.27092 bdou 0.07779 aux_seg 0.2677 aux_bnd 0.2352 cons 0.00172 corrected_share 0.01966 seconds 193.1
+[fold 2] epoch 54/60 lr 5.23e-06 loss 0.5485 ce 9e-05 seg_bce 0.01505 seg_dice 0.08422 sdm 0.00681 bnd 0.27873 bdou 0.09354 aux_seg 0.26878 aux_bnd 0.24003 cons 0.00179 corrected_share 0.02069 seconds 192.5
+[fold 2] epoch 55/60 lr 3.65e-06 loss 0.54599 ce 0.0002 seg_bce 0.01502 seg_dice 0.08397 sdm 0.00682 bnd 0.27823 bdou 0.09153 aux_seg 0.26806 aux_bnd 0.23864 cons 0.00174 corrected_share 0.01831 seconds 192.6
+[fold 2] epoch 56/60 lr 2.34e-06 loss 0.53244 ce 0.00248 seg_bce 0.01511 seg_dice 0.07728 sdm 0.00696 bnd 0.27818 bdou 0.07214 aux_seg 0.26785 aux_bnd 0.23944 cons 0.0018 corrected_share 0.01771 seconds 192.6
+[fold 2] epoch 57/60 lr 1.32e-06 loss 0.5277 ce 0.00011 seg_bce 0.01492 seg_dice 0.07791 sdm 0.00674 bnd 0.27487 bdou 0.0741 aux_seg 0.26729 aux_bnd 0.23622 cons 0.00179 corrected_share 0.01536 seconds 192.3
+[fold 2] epoch 58/60 lr 5.9e-07 loss 0.52723 ce 0.00022 seg_bce 0.01496 seg_dice 0.0767 sdm 0.00681 bnd 0.27837 bdou 0.06759 aux_seg 0.2684 aux_bnd 0.23922 cons 0.00175 corrected_share 0.01513 seconds 192.3
+[fold 2] epoch 59/60 lr 1.5e-07 loss 0.54478 ce 0.00198 seg_bce 0.01495 seg_dice 0.08222 sdm 0.00675 bnd 0.27978 bdou 0.08558 aux_seg 0.26878 aux_bnd 0.24008 cons 0.00177 corrected_share 0.01592 seconds 192.2
+[fold 2] epoch 60/60 lr 0.0 loss 0.5387 ce 0.00581 seg_bce 0.01532 seg_dice 0.0772 sdm 0.00697 bnd 0.28024 bdou 0.07339 aux_seg 0.26839 aux_bnd 0.24114 cons 0.00181 corrected_share 0.01797 seconds 192.6
+[fold 2] done in 161.04 min

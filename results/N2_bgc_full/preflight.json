@@ -1,0 +1,32 @@
+{
+  "net": "bgc:convnext_tiny.fb_in22k_ft_in1k:full",
+  "ok": true,
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "pretrained": true,
+  "build_seconds": 5.3,
+  "params_m": 32.9,
+  "tried": [
+    {
+      "micro_batch": 16,
+      "oom": true
+    },
+    {
+      "micro_batch": 8,
+      "oom": true
+    },
+    {
+      "micro_batch": 4,
+      "s_per_step": 0.7161,
+      "peak_gb": 12.18
+    }
+  ],
+  "micro_batch": 4,
+  "accumulation": 4,
+  "s_per_micro_step": 0.7161,
+  "peak_gb": 12.18,
+  "gpu_total_gb": 15.6,
+  "s_per_image_inference": 0.0344,
+  "est_fold_min": 166.6,
+  "log_tail": []
+}
