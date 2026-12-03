@@ -4,6 +4,47 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-02 · Step 30: New target (segmentation quality): what the article measured, every baseline, the Dice headroom, three candidate methods
+
+**Done (me)**
+1. Checked the base article: it reports Dice (0.77), accuracy (86.2%) and AUC (0.981) as its main results, and chose its final model by validation accuracy. No IoU.
+2. Put all ten baselines in one table (Dice, IoU, accuracy, macro-F1; out of fold and test). ConvNeXt U-Net has the best Dice and IoU in every view, so it is the bar; the new method is still tested against all of them.
+3. Measured the Dice headroom from the per-femur files:
+   - Twenty network variants all sit at .770–.784 out of fold. Capacity does not help.
+   - Per-femur best of six segmenters: .837. The one twice-annotated image: Dice .82.
+   - Smallest provable gain: .008 out of fold, .009 on the test ensemble, .013–.023 on one fold.
+   - Most lost Dice is where the outline ends: .097 + .082 of .223.
+   - Identical retraining changes a femur's Dice by .079 SD.
+4. Literature search (2021–2026) on noisy-label segmentation, boundary-aware supervision, SAM-based refinement and fracture segmentation.
+5. Wrote `Analysis/13_New_Method_Candidates_for_Segmentation_Quality.md` with three candidates:
+   - Recommended: consensus-aware training from single-reader outlines.
+   - Second arm: boundary- and shape-aware supervision.
+   - Fallback: foundation-model refinement.
+   - It also proposes a pass rule (out-of-fold Dice at least +.010, p < .05 against both ConvNeXt U-Net runs) and 5 folds directly, because one fold cannot detect a .01 gain.
+
+**Next**
+- You: pick a candidate (or candidates). Then I write the code with CPU tests, and you run it on Kaggle with Save Version (about 3 h per candidate).
+
+---
+
+## 2026-12-02 · Step 29: Where we stand against the paper goal; the segment-and-zoom FracAtlas run did not start
+
+**Done (you)**
+- Merged PR #27; downloaded the segment-and-zoom weights, uploaded them as the Kaggle dataset `n1-segzoom`, and ran `N_fracatlas_segzoom`.
+
+**Done (me)**
+1. Read the run: it stopped after 2 seconds ("NO FRACATLAS CROPS FOUND"), because only the weights dataset was attached, not the FracAtlas crops. Nothing was filed. The fix is in `Analysis/12` section 6.
+2. Wrote `Analysis/12_Where_We_Stand_Against_the_Paper_Goal.md`: every step so far, each requirement with its status and numbers, why "outperform our own baselines" keeps failing, and three options.
+   - Outperform our own baselines: **not achieved** (the segment-and-zoom network ties with the ConvNeXt U-Net).
+   - Generalise to FracAtlas: **partly** (ranking transfers, AUC .89–.97; thresholds of most models do not).
+   - Explainability: **achieved**. Standard metrics: **achieved**.
+3. Checked on HUSJA-UA only that a decision made from the predicted mask area separates fractured from healthy femurs almost as well as the classifier output (out of fold AUC .991 against .995 for the segment-and-zoom network).
+
+**Next**
+- You: re-run `N_fracatlas_segzoom` with both datasets attached; choose an option in `Analysis/12` section 10 (recommended: a method whose decision transfers to a new hospital).
+
+---
+
 ## 2026-11-29 · Step 28: The 5-fold segment-and-zoom network and the FracAtlas zero-shot test
 
 **Done (you)**
