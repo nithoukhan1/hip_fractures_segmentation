@@ -247,3 +247,123 @@ Fracture segmentation context:
 - FracSegmentator: fracture instance segmentation with trauma-prior-guided contrastive learning. *AAAI* 2026. https://ojs.aaai.org/index.php/AAAI/article/view/37675
 
 Our own numbers: `results/analysis/standard_metrics_all_runs/`, `results/analysis/M1_baseline_table/`, `results/analysis/C04_segmenters_vs_yolo/report.md`, and the per-femur files of the runs named in section 3, computed on 2026-12-02.
+
+---
+
+## 10. The three methods explained step by step, judged against the paper goal (added 2026-12-03 at the person's request)
+
+**The paper goal, restated.** The proposed method must:
+1. beat **all** our trained baselines on segmentation (Dice and IoU), with a significant difference, and not lose on classification;
+2. generalise to **FracAtlas**, the external dataset;
+3. be **explainable**;
+4. use **standard metrics only**.
+
+It must also be novel enough for an SCI JCR Q2 or Q3 journal.
+
+### 10.1 First method: consensus-aware training from single-reader outlines (recommended)
+
+**The problem it solves, in plain words.**
+- Each training outline was drawn by one radiologist. Where a fracture region "ends" is a judgement call, so two readers draw different borders.
+- The one image in the training set that was annotated twice shows this: the two outlines agree only to Dice .82.
+- A normal network is told that every border pixel is certain. It learns each reader's personal border, and so it is unsure where to stop on a new femur. Retraining the same network changes a femur's Dice by .079 on average.
+- Most of our lost Dice (.179 of .223) is exactly this border and extent error.
+
+**Inspiration (where it comes from).**
+1. *The base article.* Training outlines were drawn by single radiologists; test outlines were reviewed by a committee. Its future work names label quality.
+2. *Adaptive early-learning correction* (Liu et al., CVPR 2022). A segmentation network first learns what is consistent across many labels, and only later memorises the errors. If you correct the labels at that turning point, the network keeps the consistent part.
+3. *Spatial label correction* (Yao et al., ICLR 2023). Annotation errors in segmentation are not random pixels; they sit along the border and are spatially connected. Correction should therefore work on the border.
+4. *Spatially varying label smoothing* (Islam and Glocker, IPMI 2021). Border pixels should get soft targets (for example 0.7 instead of 1), because readers disagree there.
+5. *GSD-Net* (Wang et al., Medical Image Analysis 2025). Distance-aware weighting and label refinement for noisy medical segmentation, including X-ray data.
+
+**Framework (what happens during training).**
+1. The X-ray crop (768 × 512) goes into the same ConvNeXt U-Net, with the same mask output and the same classification head as our best baseline.
+2. *Soft border.* For each training mask, the distance of every pixel to the drawn border is computed once. Pixels deep inside stay "fracture = 1", pixels far outside stay "0". Pixels within 12 px of the border get a soft value between 0 and 1 that depends on their distance.
+3. *Teacher.* A slow-moving copy of the network (its weights are a running average of the student's weights) gives a steadier prediction.
+4. *Correction, border band only.* Once the network passes its early-learning point, a border pixel whose teacher prediction is confidently opposite to the drawn label takes the teacher's value. Pixels outside the band never change, so a fracture can never be invented or deleted.
+5. *Consistency.* The student must give the same mask on the image at full size and at 75% size.
+6. The classification loss is unchanged.
+
+**At test time** only one network runs, the teacher. The cost and speed are the same as ConvNeXt U-Net.
+
+**Implementation, step by step.**
+1. Add a border-distance function and the soft target to `src/femurseg/` (about 60 lines), with CPU tests on a few training masks.
+2. Add the teacher, the correction rule and the consistency loss to the ConvNeXt U-Net training script as options (about 200 lines). Default settings come from the papers above; nothing is tuned on our data.
+3. Add one run entry per ablation step to `kaggle/runs.json`. The ablation steps are: soft border only; plus correction; plus consistency (the full method).
+4. You run it on Kaggle with Save Version: one session, about 3 h for 5 folds and the test set.
+5. We score it with our existing scripts against all ten baselines, then on FracAtlas.
+
+**Can it achieve the goal?**
+
+| Goal | Can it? | How |
+|---|---|---|
+| Beat all baselines on Dice and IoU | **Possible, not certain** (about one in three to one in two) | It works on the border errors, which hold most of the lost Dice. It must reach at least +.010 out-of-fold Dice with p < .05. Only ConvNeXt U-Net is close, so beating it means beating the other six mask baselines too |
+| Classification not worse | Likely | The classification part is unchanged |
+| Generalise to FracAtlas | **The best of the three** | FracAtlas outlines come from other annotators and are tight. A network that learns the shared core rather than one reader's border should transfer better. The committee-reviewed HUSJA-UA test set is a second check of the same thing |
+| Explainable | Yes | The mask shows where the fracture is (as in the article), plus a border-uncertainty map. Measured with the pointing game and deletion tests we already run |
+| Standard metrics only | Yes | Dice, IoU, HD95, accuracy, precision, recall, F1, AUC |
+
+**Is it Q2/Q3 level?** **Yes, if it passes the bar.** The paper would offer:
+1. a method for a real, published problem (single-reader training labels against committee-reviewed test labels);
+2. the first test of noise-robust segmentation on real, not simulated, fracture annotations;
+3. a full baseline comparison on a dataset nobody else has used;
+4. external validation on FracAtlas.
+
+This is the level of papers in, for example, *Computers in Biology and Medicine*, *Biomedical Signal Processing and Control*, *Journal of Imaging Informatics in Medicine* or *BMC Medical Imaging*. The quartile of the chosen journal must be checked in the current JCR before submission. **If it does not pass**, it is not a Q2/Q3 method paper, and we will say so.
+
+### 10.2 Second method: boundary- and shape-aware supervision
+
+**The problem it solves.** Even good outlines (Dice .8 or more) lose .082 of Dice through a loose border, and the border distance error (HD95) is about 60 px. The usual Dice and cross-entropy losses do not care how far a wrong pixel lies from the true border.
+
+**Inspiration.**
+- *Signed distance maps* (Xue et al., AAAI 2020): a second output predicts, for every pixel, its distance to the border, which teaches the network the region's shape.
+- *Boundary loss* (Kervadec et al., Medical Image Analysis 2021) and *Boundary Difference over Union loss* (Sun et al., MICCAI 2023): these losses punish border errors in proportion to how far off they are.
+- Our own finding about border slack.
+
+**Framework.**
+1. Same ConvNeXt U-Net and classification head.
+2. A second small output layer predicts the signed distance to the border.
+3. The training loss = the existing loss + distance-map loss + boundary loss.
+4. At test time only the mask output is used.
+
+**Implementation.** A distance-map target (shared with the first method), one extra output layer, and two loss terms (about 120 lines with tests). Then one Kaggle session of about 2.4 h.
+
+**Can it achieve the goal?**
+- *Beat all baselines on Dice and IoU:* **less likely** (about one in four). Typical gains in the literature are +.005 to +.01, which sits at our pass bar of +.010.
+- *FracAtlas:* little expected change.
+- *Explainability and standard metrics:* yes; the distance map can be shown as a figure.
+
+**Is it Q2/Q3 level?** **Alone, no; it is more Q3/Q4.** These losses are well known, and a reviewer would call it engineering. It is useful as a cheap second arm. If it helps, it joins the first method as one component, and that makes the first method stronger.
+
+### 10.3 Third method: foundation-model refinement (fallback)
+
+**The problem it solves.** In about a third of the fractured femurs, the outline is in the right place but its extent is wrong (Dice .5 to .8). A model trained on millions of medical images might know where tissue boundaries are better than a network trained on 680 fractures.
+
+**Inspiration.**
+- *MedSAM* (Ma et al., Nature Communications 2024): the Segment Anything model retrained on about 1.5 million medical image–mask pairs. Given a box or a rough mask, it draws an outline.
+- *SAMRefiner* (Lin et al., ICLR 2025): uses SAM to improve the rough masks of any other model.
+- *Ahmed et al.* (Engineering Applications of Artificial Intelligence 2026): used MedSAM to clean fracture labels on FracAtlas. That is a close competitor, but they clean labels offline instead of refining predictions.
+
+**Framework.**
+1. ConvNeXt U-Net predicts a rough mask and its box, as now.
+2. The MedSAM image encoder (frozen) turns the X-ray into features. These are computed once and stored.
+3. The MedSAM mask decoder takes the features plus the box and rough mask, and draws the refined outline.
+4. Only the decoder is trained on our training folds. The rough masks it learns from are made by distorting the true outlines on purpose (growing, shrinking, warping), so no fold's answers leak.
+
+**Implementation.** New code: download the MedSAM weights, store the features, train the decoder with the distorted masks, and refine at test time (about 400 lines). Then one Kaggle session of about 3 h, after a short check that MedSAM's weights load on Kaggle.
+
+**Can it achieve the goal?**
+- *Beat all baselines on Dice and IoU:* **uncertain** (about one in five). SAM is built to follow sharp object edges, such as the edge of a bone. A fracture region is a loose area around a fracture line, often without a sharp edge, so SAM may snap to the wrong edge.
+- *FracAtlas:* possibly helps, because its features come from many hospitals.
+- *Explainability and standard metrics:* yes, the before and after masks can be shown side by side.
+
+**Is it Q2/Q3 level?** **Possible if it works**, because foundation models are a popular topic. However, novelty is weaker because Ahmed et al. 2026 already use MedSAM for fractures, and "SAM applied to dataset X" papers are common. It is the riskiest of the three.
+
+### 10.4 Why the first method is recommended
+
+1. **It aims where the Dice is lost.** 80% of the lost Dice is border and extent error, and this method changes exactly how the border is learned. The earlier six approaches changed network capacity, cropping or references, and all tied.
+2. **It is the only one with a strong, clear novelty.** The dataset itself creates the problem it solves (single readers for training, a committee for test), and no fracture paper has addressed it.
+3. **It serves the FracAtlas requirement directly.** Learning the shared core of a fracture region, instead of one reader's habit, is the reason it should transfer to new annotators and a new hospital.
+4. **It is fair and cheap.** It uses the same network as the best baseline, so any gain comes from the idea, not from a bigger model. It costs about 3 h on Kaggle and needs no new model downloads.
+5. **It has an honest weakness.** Out of fold, we score against single-reader outlines, which is the hardest place to show the gain. That is why the second method runs beside it at the same time, and why the pass bar was fixed before any run.
+
+**Plan if you agree:** build the first and second methods together, run them in two Kaggle sessions in parallel (about 3 h each), and judge both by the pass rule in section 6. If neither passes, we stop and decide together. We will not reframe the result.
