@@ -486,3 +486,128 @@ If neither passes, we stop and decide together, and we do not reframe the result
 - Deng L, et al. Cascade refinement extraction network with active boundary loss for segmentation of concrete cracks from high-resolution images. *Automation in Construction* 2024;162:105410.
 - Hassan R, et al. UDBRNet: a novel uncertainty driven boundary refined network for organ at risk segmentation. *PLoS ONE* 2024;19(6):e0304771. https://pmc.ncbi.nlm.nih.gov/articles/PMC11182520/
 - Liu Y, et al. Pelvic fracture segmentation using a multi-scale distance-weighted neural network (FracSegNet). *MICCAI* 2023. https://github.com/YzzLiu/FracSegNet
+
+---
+
+## 12. The complete guide, step by step (added 2026-12-03; this section replaces the earlier options as the plan)
+
+**The goal this plan serves:** a new, literature-verified method on the HUSJA-UA dataset that **beats all ten of our trained baselines on Dice and IoU** (and does not lose on classification), **generalises to FracAtlas**, is **explainable**, uses **standard metrics only**, and is publishable in an **SCI JCR Q2 or Q3** journal.
+
+### 12.1 The decision
+
+1. **Yes, build the new method.** It is called the **Boundary-Guided Consensus Network**. It is the option with the best chance of beating all baselines (about 1 in 2, our estimate) and the strongest novelty.
+2. **Yes, also run Methods 1 and 2 alone (the training changes only) at the same time.** It is not a separate idea. It is part of the same experiment, for three reasons:
+   - every reviewer will ask whether the gain comes from the new architecture or the new training, and this run answers it;
+   - if the decoder modules do not add anything, this run is a second chance to pass;
+   - it costs about 3 h and runs in parallel, so it adds no waiting time.
+3. **Method 3 (Segment Anything refiner) is set aside** as a fallback only.
+
+### 12.2 Is it really new? What is borrowed and what is new
+
+| Borrowed (published, cited) | New in our method |
+|---|---|
+| ConvNeXt U-Net (our strongest baseline) | **Consensus-guided boundary supervision:** the boundary head and the distance head learn the border *after* the consensus correction, not the raw single-reader border. Border pixels the teacher trusts get full weight in the edge attention; uncertain ones get less. This coupling is the core technical novelty |
+| Frequency-aware feature fusion (FreqFusion, IEEE TPAMI 2024) | The first segmentation method for **graded hip-fracture regions** that sharpens borders and learns from inconsistent single-reader outlines at the same time |
+| Edge-guided attention with a boundary head (ET-Net, MICCAI 2019; MEGANet, WACV 2024) | The first evaluation of a noise-robust segmentation method on **real** single-reader training labels against **committee-reviewed** test labels (HUSJA-UA gives this setting; most papers simulate noise) |
+| Signed distance and boundary losses (AAAI 2020; Medical Image Analysis 2021; MICCAI 2023) | External validation on FracAtlas, and the first full benchmark of ten models on HUSJA-UA (nobody else has published on it, checked 2026-11-26) |
+| Learning from noisy outlines (CVPR 2022; ICLR 2023; IPMI 2021; Medical Image Analysis 2025) | |
+
+**Novelty check against the literature (2026-12-03).**
+- *Edge-guidance networks* (ET-Net 2019, MEGANet 2024, Phi-SegNet 2026 preprint) have a boundary branch but **assume the labels are correct**.
+- *Noisy-label methods* (ADELE 2022, spatial correction 2023, Huang et al. Medical Image Analysis 2023 pseudo-label correction, GSD-Net 2025) correct labels but have **no boundary branch**, and their noise is simulated or comes from a model, not from real readers.
+- We found **no paper that couples the two, and none on fracture regions**.
+- Two possibly related papers could not be opened: INA-Net (Expert Systems with Applications 2024) and "Learning a single network for robust medical image segmentation with noisy labels" (2024). They must be read before the manuscript is written.
+- Each module alone is published. The coupling, its design around measured weaknesses, and the evaluation setting are new. This is the usual novelty level of Q2/Q3 method papers.
+
+### 12.3 The components: what each does, its inspiration, and the weakness it targets
+
+| # | Component | What it does, simply | Inspiration | Weakness in our data it targets (measured) |
+|---|---|---|---|---|
+| 1 | ConvNeXt-T encoder (kept) | Reads the X-ray and makes features at four scales | Our strongest baseline; nnU-Net Revisited (MICCAI 2024): strong CNN U-Nets are hard to beat | Only 1,043 femurs; a larger encoder and higher resolution tied |
+| 2 | Frequency-aware skip fusion | When the decoder enlarges features, it smooths inside the region and restores sharp detail at the border | FreqFusion (IEEE TPAMI 2024) | Most lost Dice is border and extent (.179 of .223); blurred borders after upsampling |
+| 3 | Edge-guided attention with boundary heads (every decoder level) | Each level predicts the fracture border and uses it to focus on border pixels; each level is also supervised (deep supervision) | ET-Net (MICCAI 2019), MEGANet (WACV 2024), crack boundary guidance (2023–2024) | Weak, low-contrast fracture borders; small regions (Garden I-II Dice .624, subtrochanteric .682) |
+| 4 | Signed-distance head and boundary loss | Learns how far each pixel is from the border, and punishes border errors by distance | Xue (AAAI 2020), Kervadec (Medical Image Analysis 2021), Boundary DoU (MICCAI 2023), FracSegNet (MICCAI 2023) | Loose borders of good outlines (.082 of lost Dice); HD95 about 60 px |
+| 5 | Consensus module (training only) | Softens labels near the drawn border; a slow "teacher" copy corrects border pixels it confidently disagrees with; masks must agree at two image sizes | ADELE (CVPR 2022), spatial correction (ICLR 2023), spatially varying label smoothing (IPMI 2021), GSD-Net (Medical Image Analysis 2025) | Single-reader outlines (twice-annotated image agrees only to Dice .82); retraining changes a femur's Dice by .079; committee-reviewed test set; different annotators in FracAtlas |
+| 6 | Consensus-guided boundary supervision (the coupling) | Components 3 and 4 learn the corrected border from component 5, weighted by how much the teacher trusts each border pixel | New | Without it, sharper borders would copy each reader's personal border more faithfully |
+| 7 | Classification head (unchanged) | Gives the 6-class diagnosis (no fracture, 5 fracture types) | Our mask-task analysis | Classification must not get worse than any baseline |
+
+### 12.4 The framework: how data flows
+
+**Training:**
+1. **Input:** the femur crop, grey-scale, 768 × 512, with the same preprocessing and augmentation as every baseline.
+2. **Encoder** (component 1): features at 1/4, 1/8, 1/16 and 1/32 of the image size.
+3. **Decoder**, three steps up. At each step:
+   - frequency-aware fusion (component 2) joins the enlarged deep features with the skip features;
+   - edge-guided attention (component 3) predicts this level's border and strengthens border features.
+4. **Outputs:**
+   - the fracture mask;
+   - the border maps (one per level);
+   - the signed-distance map;
+   - the 6-class diagnosis.
+5. **Targets** come from the consensus module (component 5): a soft border band, then, after the early-learning point, teacher corrections inside the band. The border and distance targets are made from these corrected targets, weighted by teacher trust (component 6).
+6. **Losses:**
+   - Dice + cross-entropy on the mask;
+   - border loss at each level;
+   - distance and boundary loss;
+   - cross-scale consistency;
+   - classification cross-entropy (unchanged).
+7. The **teacher** is updated as a running average of the network after each step.
+
+**Testing:**
+1. One pass of the teacher network.
+2. It gives the mask, the class, the border map and the border-uncertainty band.
+3. The same speed class as ConvNeXt U-Net. There is no ensembling trick and no test-time tuning.
+
+### 12.5 Implementation steps
+
+| Step | Who | What | Time |
+|---|---|---|---|
+| 1 | Me | Code the components in `src/femurseg/`: consensus targets, frequency-aware fusion, edge-guided attention and boundary heads, distance head, losses, teacher. All are options of the existing training script, with settings at the published defaults (no tuning on our test set) | About 1 day |
+| 2 | Me | CPU tests here: shapes, target building on real training masks, losses, a 2-step training smoke test; then a pull request with the two run entries in `kaggle/runs.json` | Same day |
+| 3 | You | Merge the pull request; start two Kaggle sessions with Save Version: the full method, and training changes only | About 4 h of background running |
+| 4 | Me | File both runs and judge them by the pass rule (section 6) | A few hours |
+
+### 12.6 Experiment plan
+
+**Stage A, decision runs (5 folds and the test set each, in parallel):**
+- *Run 1:* the full Boundary-Guided Consensus Network.
+- *Run 2:* training changes only (Methods 1 and 2).
+- *Pass rule* (fixed before the runs):
+  - out-of-fold Dice at least +.010 over ConvNeXt U-Net, with p < .05 against both of its filed runs;
+  - IoU moves the same way;
+  - significantly above all seven mask baselines (Holm-corrected);
+  - macro-F1 at least .815;
+  - test-ensemble Dice at least .744.
+- **If neither passes, we stop and decide together. We do not reframe the result.**
+
+**Stage B, only if Stage A passes (ablations and robustness, about 5 runs, 2–3 days of Kaggle in two parallel sessions):**
+1. Architecture only (components 2–4 without the consensus module).
+2. Full method without frequency-aware fusion.
+3. Full method without edge-guided attention.
+4. Full method without the coupling (border heads learn the raw drawn border).
+5. A second seed of the full method.
+
+**Stage C, comparison with all ten baselines** (out of fold and test, with scripts we already have):
+- *Segmentation:* Dice, IoU and HD95, overall and per class.
+- *Classification:* accuracy, precision, recall, F1 (per class and macro), specificity, AUC, confusion matrix.
+- *Statistics:* 95% bootstrap intervals over x-rays; paired bootstrap and Wilcoxon for Dice and IoU; McNemar for accuracy; DeLong for AUC; Holm correction across baselines.
+- The article's own published numbers are quoted for reference.
+
+**Stage D, FracAtlas external test** (the 148 hips already built, the existing script; the ten baselines are already scored):
+- fracture AUC, sensitivity and specificity;
+- Dice and IoU on the 23 fractured hips;
+- the same table for all ten baselines.
+
+**Stage E, explainability and figures:**
+1. Framework diagram.
+2. Example grid per fracture class: X-ray, reference outline, YOLOv8s-seg (the article's model), SegFormer-B2, ConvNeXt U-Net, and our method.
+3. Border map and border-uncertainty band overlays.
+4. Edge-attention maps at each decoder level.
+5. Pointing game and deletion curves (standard explainability tests).
+6. Per-class Dice box plots against all baselines.
+7. Predicted against reference region area on the training folds and on the committee-reviewed test set.
+8. FracAtlas examples.
+9. Confusion matrices.
+10. Ablation bar chart.
+
+**Stage F, manuscript.** Introduction (the base article and its future work), method, experiments, results, discussion (including the honest limits), and submission to a Q2/Q3 journal whose quartile is checked in the current JCR.
