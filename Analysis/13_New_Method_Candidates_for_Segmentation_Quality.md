@@ -367,3 +367,122 @@ This is the level of papers in, for example, *Computers in Biology and Medicine*
 5. **It has an honest weakness.** Out of fold, we score against single-reader outlines, which is the hardest place to show the gain. That is why the second method runs beside it at the same time, and why the pass bar was fixed before any run.
 
 **Plan if you agree:** build the first and second methods together, run them in two Kaggle sessions in parallel (about 3 h each), and judge both by the pass rule in section 6. If neither passes, we stop and decide together. We will not reframe the result.
+
+---
+
+## 11. One training change, or a multi-component method? (added 2026-12-03 at the person's request)
+
+**The person's point.** Published methods usually combine several targeted changes to an architecture. A single training change rarely beats strong baselines on its own. No other paper uses this dataset, so we should borrow from other segmentation work that targets our weaknesses.
+
+**Short answer.**
+- **Yes:** the earlier recommendation was Method 1 and Method 2 built and run together, to be merged into one method if both help.
+- **After this research, the recommendation changes to a stronger, multi-component method.** It keeps the training changes from Methods 1 and 2 and adds two decoder modules aimed at the border. Methods 1 and 2 together without the new modules become this method's own ablation run, so no work is wasted.
+- Method 3 (foundation-model refinement) stays the fallback.
+
+### 11.1 What the research says (2023–2026)
+
+| Paper (venue) | What it adds | Reported gain | Lesson for us |
+|---|---|---|---|
+| Isensee et al., nnU-Net Revisited (MICCAI 2024) | A rigorous re-test of new architectures | Many claimed gains over U-Net vanish under strong baselines and proper validation; well-tuned CNN U-Nets (ResNet or ConvNeXt) remain state of the art | Our ConvNeXt U-Net is exactly such a strong baseline. A new **encoder** is unlikely to win (we saw this with ConvNeXt-S and with higher resolution). Modules must target a specific measured error |
+| Bui et al., MEGANet (WACV 2024) | Edge-guided attention at every decoder level: a high-frequency (Laplacian) edge map plus boundary attention, with a prediction at every level | Dice +1.1 to +1.6 on most polyp sets; +7.3 on the hardest (ETIS), where borders are weakest | Fracture regions have weak, low-contrast borders, the same problem |
+| Chen et al., FreqFusion (IEEE TPAMI 2024) | Replaces plain upsample-and-add in the decoder: a low-pass filter smooths inside the region, a high-pass filter restores border detail from the skip features, and an offset step fixes inconsistent border features | +2.0 to +2.8 mIoU on ADE20K over SegFormer and SegNeXt | Our errors are about where the region ends. This module was built to fix blurred, inconsistent borders after upsampling |
+| He et al., boundary guidance for crack segmentation (2023 preprint) and Deng et al., cascade refinement with active boundary loss (Automation in Construction 2024) | A separate boundary branch with high-frequency enhancement, crossed with the region branch; boundary loss | Removing the boundary branch costs 2.8 Dice | Thin and loose structures benefit from an explicit boundary branch |
+| Xue et al., signed distance maps (AAAI 2020); Kervadec et al., boundary loss (Medical Image Analysis 2021); Sun et al., Boundary Difference over Union loss (MICCAI 2023); Liu et al., distance-weighted fracture segmentation (FracSegNet, MICCAI 2023) | Supervise the distance to the border, and weight errors near fracture surfaces | +0.5 to +2 Dice, lower HD95 | Method 2 |
+| Hassan et al., uncertainty-driven boundary refinement (UDBRNet, PLoS ONE 2024) | Auxiliary decoders give an uncertainty map, used to refine the border | +0.01 to +0.04 Dice per organ | Supports using border uncertainty explicitly; we take the uncertainty idea through Method 1 instead of extra decoders |
+| Liu et al. (CVPR 2022), Yao et al. (ICLR 2023), Islam and Glocker (IPMI 2021), Wang et al. (Medical Image Analysis 2025) | Learning from noisy or inconsistent outlines | +0.3 to +5 Dice (mostly synthetic noise) | Method 1 |
+
+Fracture-specific X-ray segmentation papers found in this search (2024–2025) are mostly attention-added U-Nets or YOLO variants. They are tested against weak baselines and in lower-tier venues, so they offer no module that targets borders better than the ones above.
+
+### 11.2 The new method: a boundary-guided, consensus-aware ConvNeXt U-Net
+
+Each component answers a weakness we **measured** on this dataset. Nothing is added just to be added.
+
+| # | Component | Where | Weakness it targets (our evidence) | Literature support |
+|---|---|---|---|---|
+| 1 | **ConvNeXt-T encoder, kept** | Encoder | Few images (1,043 femurs). Larger encoders and higher resolution tied | nnU-Net Revisited (MICCAI 2024); our own screening |
+| 2 | **Frequency-aware skip fusion** at the three highest-resolution decoder steps | Decoder | Borders blur when the decoder upsamples. Most lost Dice is extent and border (.179 of .223) | FreqFusion (TPAMI 2024) |
+| 3 | **Edge-guided attention with a boundary head** at each decoder level, supervised by the outline's edge, plus deep supervision | Decoder | Weak, low-contrast fracture borders; small regions (Garden I-II Dice .624, subtrochanteric .682) | MEGANet (WACV 2024); crack boundary-guidance work (2023–2024) |
+| 4 | **Signed-distance head and boundary loss** | Training | Border slack in good outlines (.082 of lost Dice); HD95 about 60 px | Xue (AAAI 2020), Kervadec (Medical Image Analysis 2021), Boundary DoU (MICCAI 2023), FracSegNet (MICCAI 2023) |
+| 5 | **Consensus-aware targets:** soft border band, teacher correction inside the band only, cross-scale consistency | Training | Single-reader outlines (twice-annotated image Dice .82; seed spread .079 per femur); committee-reviewed test set; FracAtlas annotators | ADELE (CVPR 2022), Yao (ICLR 2023), spatially varying label smoothing (IPMI 2021), GSD-Net (Medical Image Analysis 2025) |
+| 6 | **Classification head, unchanged** | Output | Classification must not get worse | Our mask-task analysis |
+
+**How the pieces work together.**
+- The boundary head (component 3) and the distance head (component 4) tell the decoder *where* the border is.
+- Frequency-aware fusion (component 2) keeps that border sharp while upsampling.
+- Consensus-aware training (component 5) tells the network which part of each drawn border to trust.
+- So the architecture sharpens the border, and the training decides which border to sharpen toward. Without component 5, the sharper decoder would copy each reader's personal border more faithfully.
+
+**Explainability comes built in:**
+- the fracture mask;
+- the predicted boundary map, showing where the network places the fracture edge;
+- the border-uncertainty band.
+
+These are checked with the standard pointing-game and deletion tests.
+
+**Novelty claim for the paper.**
+1. The first segmentation method for graded hip fracture regions that combines boundary-guided decoding with learning from single-reader outlines.
+2. The first evaluation of such a method on real single-reader training labels against committee-reviewed test labels.
+3. External validation on FracAtlas, and a full baseline comparison on a dataset no one else has published on.
+
+The individual modules are published. The combination, its fit to measured weaknesses, and its evaluation setting are new. This is the usual novelty level of Q2/Q3 method papers.
+
+### 11.3 Implementation, step by step
+
+1. **Code (here, with CPU tests).**
+   - The border-distance and soft-target functions.
+   - The frequency-aware fusion block (port of the published code, MIT-style license to be checked).
+   - The edge-guided attention block and boundary head.
+   - The signed-distance head and boundary losses.
+   - The teacher, correction rule and consistency loss.
+   - All as options of the existing ConvNeXt U-Net training script. About 600 lines.
+2. **Main run (one Kaggle session, about 4 h):** the full method, 5 folds and the test set.
+3. **Parallel run (second session, about 3 h):** training components only (Methods 1 and 2 together). This is both the "training only" ablation and a second chance if the modules do not add.
+4. **Judgement** by the pass rule in section 6, against all ten baselines.
+5. **If it passes:**
+   - The remaining ablations: architecture modules only; without frequency-aware fusion; without edge attention. About 3 to 4 h each.
+   - A second seed.
+   - FracAtlas.
+   - The explainability figures.
+
+### 11.4 Comparison: which option has the better chance?
+
+The chances are our estimates, not measurements. They are based on literature gains, which are usually measured against weaker baselines, and on the fact that six earlier approaches tied.
+
+| | Option A: Methods 1 + 2 combined (training only) | **Option B: boundary-guided, consensus-aware ConvNeXt U-Net (recommended)** | Option C: foundation-model refinement |
+|---|---|---|---|
+| Targets border errors (80% of lost Dice) | From the training side only | **From both the architecture and the training side** | From a separate refiner |
+| Targets the single-reader / committee label difference | Yes | **Yes** | No |
+| Expected out-of-fold Dice gain | +.005 to +.015 | **+.01 to +.025** | 0 to +.02 |
+| Chance of beating all baselines on Dice and IoU (+.010, p < .05) | About 1 in 3 | **About 1 in 2** | About 1 in 5 |
+| FracAtlas | Good | **Good** (same training idea) | Uncertain |
+| Explainability | Mask and uncertainty band | **Mask, boundary map and uncertainty band** | Masks before and after |
+| Q2/Q3 level if it passes | Q3, Q2 possible | **Q2/Q3: a clear architecture-plus-training contribution with ablations** | Q3, weaker novelty (close competitor) |
+| Kaggle cost to the first decision | About 3 h | **About 4 h** (plus 3 h for Option A in parallel) | About 3 h plus new model setup |
+
+**Why Option B has better chances, and why not much better.**
+- *Better:* it attacks the same 80% of the loss from two sides. Its modules each reported +1 to +3 Dice on weak-border problems, and the gains are partly additive because they act on different things (feature fusion, attention, targets).
+- *Not much better:*
+  - nnU-Net Revisited shows that module gains often shrink against a strong CNN U-Net, and ours is strong.
+  - SLG-Net also had several modules and tied, although its modules aimed at classification, not the border.
+  - So about 1 in 2 is honest, not a promise.
+
+**Why not something entirely new?**
+- The research did not find a better-supported direction for our measured errors.
+- A new encoder or a transformer is what nnU-Net Revisited warns against, and what tied in our own screening.
+- Option B is the strongest version of the current direction, built from parts that each have literature support, and every part is tested in its ablation.
+
+**Recommendation:**
+1. Build **Option B** as the proposed method.
+2. Run it together with Option A (its training-only ablation) in two parallel Kaggle sessions.
+3. Judge both by the fixed pass rule.
+
+If neither passes, we stop and decide together, and we do not reframe the result.
+
+**Additional sources for this section:**
+- Isensee F, et al. nnU-Net Revisited: a call for rigorous validation in 3D medical image segmentation. *MICCAI* 2024. https://arxiv.org/abs/2404.09556
+- Bui N-T, et al. MEGANet: multi-scale edge-guided attention network for weak boundary polyp segmentation. *WACV* 2024. https://openaccess.thecvf.com/content/WACV2024/html/Bui_MEGANet_Multi-Scale_Edge-Guided_Attention_Network_for_Weak_Boundary_Polyp_Segmentation_WACV_2024_paper.html (code: https://github.com/UARK-AICV/MEGANet)
+- Chen L, et al. Frequency-aware feature fusion for dense image prediction (FreqFusion). *IEEE TPAMI* 2024. https://arxiv.org/abs/2408.12879 (code: https://github.com/Linwei-Chen/FreqFusion)
+- He Z, et al. Infrastructure crack segmentation: boundary guidance method and benchmark dataset. arXiv 2023. https://arxiv.org/abs/2306.09196
+- Deng L, et al. Cascade refinement extraction network with active boundary loss for segmentation of concrete cracks from high-resolution images. *Automation in Construction* 2024;162:105410.
+- Hassan R, et al. UDBRNet: a novel uncertainty driven boundary refined network for organ at risk segmentation. *PLoS ONE* 2024;19(6):e0304771. https://pmc.ncbi.nlm.nih.gov/articles/PMC11182520/
+- Liu Y, et al. Pelvic fracture segmentation using a multi-scale distance-weighted neural network (FracSegNet). *MICCAI* 2023. https://github.com/YzzLiu/FracSegNet
