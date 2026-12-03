@@ -1356,5 +1356,59 @@
     ],
     "expected_minutes": 10,
     "about": "FracAtlas external test, zero-shot, of the segment-and-zoom network (N1_segzoom), exactly as N_fracatlas_zero_shot (Analysis/11 sections 8.4 and 8.5). Needs two inputs besides the HUSJA-UA dataset: the FracAtlas dataset made from FracAtlas_kaggle (crops) and a second private dataset holding N1_segzoom/fold0.pt-fold4.pt (made from the PC folder FracAtlas_kaggle_segzoom). Launch from main (BRANCH = \"main\") after the pull request that adds it."
+  },
+  "N2_bgc_full": {
+    "step": "31",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "bgc:convnext_tiny.fb_in22k_ft_in1k:full",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion"
+    ],
+    "expected_minutes": 330,
+    "estimate_note": "the ConvNeXt U-Net took 140 min (register line 8); this network adds frequency-aware fusion and edge attention, a teacher forward pass and a 0.75-scale pass from 40% of training on (about 1.9 times the ConvNeXt U-Net's step on average), plus the deletion test (about 30 min)",
+    "about": "Boundary-Guided Consensus Network, the proposed method (Analysis/13 sections 11-12; decision run 1 of Stage A): the ConvNeXt U-Net with frequency-aware skip fusion, edge-guided attention and boundary and signed-distance heads, trained with consensus-aware targets, a mean teacher (the saved and tested model) and teacher-coupled border supervision. 5 folds and the test set, seed 2026 as the ConvNeXt U-Net, with the region-deletion test. Judged by the pass rule of Analysis/13 section 13, fixed before the run. Launch from main (BRANCH = \"main\") after the pull request that adds it."
+  },
+  "N2_bgc_train": {
+    "step": "31",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "bgc:convnext_tiny.fb_in22k_ft_in1k:train",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1"
+    ],
+    "expected_minutes": 280,
+    "estimate_note": "the ConvNeXt U-Net's decoder with the signed-distance and boundary heads; the teacher forward pass and the 0.75-scale pass from 40% of training on (about 1.7 times the ConvNeXt U-Net's step on average)",
+    "about": "The training changes alone (Methods 1 and 2 of Analysis/13; decision run 2 of Stage A, and the training-only ablation of the Boundary-Guided Consensus Network): the ConvNeXt U-Net unchanged plus signed-distance and boundary heads, consensus-aware targets, the mean teacher and teacher-coupled border supervision; no frequency-aware fusion, no edge attention. 5 folds and the test set, seed 2026. Judged by the same pass rule. Launch from main (BRANCH = \"main\") after the pull request that adds it, in a second session at the same time as N2_bgc_full."
   }
 }

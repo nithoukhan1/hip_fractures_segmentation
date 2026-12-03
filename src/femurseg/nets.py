@@ -18,6 +18,11 @@ A network is named by a ``--net`` string:
   ref:<timm model>:<variant>  RefFrac of Paper B (src/femurseg/refnet.py): M0 plus healthy reference femurs encoded by
                               the same encoder, aligned and fused into M0's decoder and head; variant R1..R7
                               (Analysis/08). Its outputs are M0's, so the M0 rule below applies unchanged.
+  bgc:<timm model>:<variant> Boundary-Guided Consensus Network (src/femurseg/bgcnet.py, Analysis/13 sections 11-12):
+                              the ConvNeXt U-Net with frequency-aware skip fusion, edge-guided attention, boundary and
+                              signed-distance heads, trained with consensus-aware targets and a mean teacher; variant
+                              full, train, arch, nofreq, noedge, nocouple. Its "seg" and "cls" are the ConvNeXt U-Net's,
+                              so the M0 rule below applies unchanged.
   zoom:<timm model>           segment-and-zoom network (src/femurseg/zoomnet.py, Analysis/11): M0 on the image at half
                               resolution finds the fracture; a second encoder of the same timm model grades it from a
                               full-resolution crop around the predicted mask. Input at full resolution (--size
@@ -43,14 +48,14 @@ TOPK = 500  # pixels at 768 x 512; the smallest released fracture mask has 1,722
 
 @dataclass(frozen=True)
 class NetSpec:
-    kind: str          # cls | seg | m0 | slg | ref | zoom
+    kind: str          # cls | seg | m0 | slg | ref | zoom | bgc
     arch: str          # timm model name (cls, m0, slg, ref) or smp architecture (seg)
     encoder: str       # smp encoder (seg); "" otherwise
-    variant: str = ""  # SLG-Net variant A2..A6 (slg) or RefFrac variant R1..R7 (ref); "" otherwise
+    variant: str = ""  # SLG-Net variant A2..A6 (slg), RefFrac variant R1..R7 (ref), bgc variant; "" otherwise
 
     @property
     def has_mask(self) -> bool:
-        return self.kind in ("seg", "m0", "slg", "ref", "zoom")
+        return self.kind in ("seg", "m0", "slg", "ref", "zoom", "bgc")
 
     @property
     def text(self) -> str:
@@ -76,8 +81,15 @@ def parse_net(text: str) -> NetSpec:
         if parts[2] not in REF_VARIANTS:
             raise ValueError(f"--net '{text}': RefFrac variant must be one of {', '.join(REF_VARIANTS)}")
         return NetSpec("ref", parts[1], "", parts[2])
+    if parts[0] == "bgc" and len(parts) == 3:
+        from .bgcnet import VARIANTS as BGC_VARIANTS
+
+        if parts[2] not in BGC_VARIANTS:
+            raise ValueError(f"--net '{text}': Boundary-Guided Consensus Network variant must be one of "
+                             f"{', '.join(BGC_VARIANTS)}")
+        return NetSpec("bgc", parts[1], "", parts[2])
     raise ValueError(f"--net '{text}': expected cls:<timm model>, m0:<timm model>, seg:<smp arch>:<encoder>, "
-                     "slg:<timm model>:<A2..A6>, ref:<timm model>:<R1..R7> or zoom:<timm model>")
+                     "slg:<timm model>:<A2..A6>, ref:<timm model>:<R1..R7>, zoom:<timm model> or bgc:<timm model>:<variant>")
 
 
 def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, slg_scales=(16, 32),
@@ -90,6 +102,10 @@ def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, sl
     (zoomnet.build_zoomnet)."""
     import torch.nn as nn
 
+    if spec.kind == "bgc":
+        from .bgcnet import build_bgcnet
+
+        return build_bgcnet(spec.arch, spec.variant, pretrained=pretrained, drop_rate=drop_rate)
     if spec.kind == "zoom":
         from .zoomnet import build_zoomnet
 
@@ -151,6 +167,10 @@ def make_loss(spec: NetSpec, seg_weight: float = 1.0, priors: dict | None = None
     import torch.nn.functional as F
     from segmentation_models_pytorch.losses import DiceLoss
 
+    if spec.kind == "bgc":
+        from .bgcnet import make_plain_bgc_loss
+
+        return make_plain_bgc_loss(spec.variant, seg_weight=seg_weight)
     if spec.kind == "zoom":
         from .zoomnet import make_zoom_loss
 
@@ -193,11 +213,11 @@ def postprocess(spec: NetSpec, out: dict, topk: int = TOPK) -> dict:
     and fmap (B, H, W) = fracture probability per pixel (None for classifiers)."""
     import torch
 
-    if spec.kind in ("cls", "m0", "slg", "ref", "zoom"):
+    if spec.kind in ("cls", "m0", "slg", "ref", "zoom", "bgc"):
         p = torch.softmax(out["cls"].float(), dim=1)  # SLG-Net A4-A6: "cls" = log-probabilities, softmax returns them
         conf = p[:, 1:]
         res = {"conf": conf, "score": conf.sum(dim=1), "top_cls6": conf.argmax(dim=1) + 1, "fmap": None}
-        if spec.kind in ("m0", "slg", "ref", "zoom"):
+        if spec.kind in ("m0", "slg", "ref", "zoom", "bgc"):
             res["fmap"] = torch.sigmoid(out["seg"].float()[:, 0])
         if spec.kind == "ref":
             res["diff16"] = out.get("diff16")  # RefFrac: |T - R~| at 1/16, for the pointing game
