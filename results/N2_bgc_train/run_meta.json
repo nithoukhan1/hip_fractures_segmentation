@@ -1,0 +1,9 @@
+{
+  "run": "N2_bgc_train",
+  "step": "31",
+  "git_commit": "20b83550a2818024385d909ace8ea7a42549111c",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net bgc:convnext_tiny.fb_in22k_ft_in1k:train --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --out /kaggle/working/results/N2_bgc_train",
+  "started_utc": "2026-12-03T06:13:46Z",
+  "runtime_minutes": 285.24,
+  "exit_code": 0
+}

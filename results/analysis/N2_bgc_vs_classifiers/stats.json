@@ -1,0 +1,1522 @@
+{
+  "runs": [
+    "N2_bgc_full",
+    "N2_bgc_train",
+    "S04_densenet121",
+    "S05_efficientnet_b4",
+    "S06_convnext_tiny"
+  ],
+  "n_boot": 2000,
+  "n_perm": 5000,
+  "seed": 2026,
+  "intervals": {
+    "N2_bgc_full": {
+      "threshold": 0.00100626,
+      "oof": {
+        "auc_fracture": {
+          "estimate": 0.9955396208070005,
+          "lo": 0.9919469988169803,
+          "hi": 0.9982649270154654,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 0.9823529411764705,
+          "lo": 0.9719350073855244,
+          "hi": 0.9911894273127754,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.9834710743801653,
+          "lo": 0.9685822540644805,
+          "hi": 0.9945945945945946,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8849472674976031,
+          "lo": 0.8650483844551005,
+          "hi": 0.9029826016024557,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.8326015658015026,
+          "lo": 0.7998597353911773,
+          "hi": 0.8603543082426497,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.8219354872601917,
+          "lo": 0.7859121283480216,
+          "hi": 0.8550888499665613,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.848749244712991,
+          "lo": 0.8231550114331656,
+          "hi": 0.8725036862458369,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": 0.7813951382352942,
+          "lo": 0.7680244606684569,
+          "hi": 0.7932375812348026,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": 0.7954321766467066,
+          "lo": 0.784907188010679,
+          "hi": 0.805418804264706,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.6140350877192983,
+          "lo": 0.4838709677419355,
+          "hi": 0.7377049180327869,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.9955396208070004,
+          "se": 0.0015647376420775659,
+          "lo": 0.9924727913832743,
+          "hi": 0.9986064502307266,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8849472674976031,
+          "lo": 0.8640081058215177,
+          "hi": 0.9036838884455751,
+          "method": "Clopper-Pearson",
+          "correct": 923,
+          "n": 1043
+        },
+        "n_femurs": 1043,
+        "n_xrays": 701
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "estimate": 0.9992572944297082,
+          "lo": 0.9974384236453202,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.9538461538461539,
+          "lo": 0.8955027494108405,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8523809523809524,
+          "lo": 0.8029538887836302,
+          "hi": 0.8972082156053032,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.7678980048628957,
+          "lo": 0.6800898322943503,
+          "hi": 0.8350136301221212,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.750740231990232,
+          "lo": 0.6835964241072936,
+          "hi": 0.8157519717098521,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.8118768964022539,
+          "lo": 0.7502237166239991,
+          "hi": 0.8686301571729299,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": 0.72847786955419,
+          "lo": 0.697572168596197,
+          "hi": 0.7555647134095089,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": 0.72847786955419,
+          "lo": 0.697572168596197,
+          "hi": 0.7555647134095089,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.3125,
+          "lo": 0.08333333333333333,
+          "hi": 0.5555555555555556,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.999257294429708,
+          "se": 0.0006306207604255287,
+          "lo": 0.9980213004513707,
+          "hi": 1.0,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8523809523809524,
+          "lo": 0.7970570790364719,
+          "hi": 0.8974441390039275,
+          "method": "Clopper-Pearson",
+          "correct": 179,
+          "n": 210
+        },
+        "n_femurs": 210,
+        "n_xrays": 146
+      }
+    },
+    "N2_bgc_train": {
+      "threshold": 0.00078979,
+      "oof": {
+        "auc_fracture": {
+          "estimate": 0.993817857721601,
+          "lo": 0.9889163367683772,
+          "hi": 0.9975169075507264,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 0.9764705882352941,
+          "lo": 0.9646017699115044,
+          "hi": 0.986822840409956,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.9834710743801653,
+          "lo": 0.9693593314763231,
+          "hi": 0.994579945799458,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8791946308724832,
+          "lo": 0.8584062327984079,
+          "hi": 0.8980956873315363,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.8207789253802407,
+          "lo": 0.785359490156062,
+          "hi": 0.8513231815820931,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.8062042925056718,
+          "lo": 0.7675267353346111,
+          "hi": 0.8414347860271892,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.8410560944340968,
+          "lo": 0.8138558904854603,
+          "hi": 0.8655892534556955,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": 0.7764066220588235,
+          "lo": 0.7627752957893068,
+          "hi": 0.7889061844978165,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": 0.7951152153614458,
+          "lo": 0.7850817525731625,
+          "hi": 0.8048574936484824,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.5964912280701754,
+          "lo": 0.46153846153846156,
+          "hi": 0.7258431085043986,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.993817857721601,
+          "se": 0.002158639658258467,
+          "lo": 0.9895870017358146,
+          "hi": 0.9980487137073875,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8791946308724832,
+          "lo": 0.8578603631232644,
+          "hi": 0.8983606710821115,
+          "method": "Clopper-Pearson",
+          "correct": 917,
+          "n": 1043
+        },
+        "n_femurs": 1043,
+        "n_xrays": 701
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "estimate": 0.9997877984084881,
+          "lo": 0.998929794520548,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 0.993103448275862,
+          "lo": 0.9791630244755244,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.9846153846153847,
+          "lo": 0.9491525423728814,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8666666666666667,
+          "lo": 0.817723332701781,
+          "hi": 0.9095238095238095,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.7869113977809631,
+          "lo": 0.7019372953644483,
+          "hi": 0.8524219898442481,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.7653513969690441,
+          "lo": 0.6971878107922624,
+          "hi": 0.8307634719219456,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.8297724509293035,
+          "lo": 0.7686233744414424,
+          "hi": 0.8828818123836246,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": 0.745564071864045,
+          "lo": 0.7205932435937054,
+          "hi": 0.7679042686047707,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": 0.7507416001408787,
+          "lo": 0.7280488434722936,
+          "hi": 0.7722200803449253,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.375,
+          "lo": 0.13333333333333333,
+          "hi": 0.6153846153846154,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.999787798408488,
+          "se": 0.0002595918347639823,
+          "lo": 0.9992790077616699,
+          "hi": 1.0,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8666666666666667,
+          "lo": 0.8130913405213076,
+          "hi": 0.9095387595709948,
+          "method": "Clopper-Pearson",
+          "correct": 182,
+          "n": 210
+        },
+        "n_femurs": 210,
+        "n_xrays": 146
+      }
+    },
+    "S04_densenet121": {
+      "threshold": 0.11754543,
+      "oof": {
+        "auc_fracture": {
+          "estimate": 0.9916018473505105,
+          "lo": 0.9869085935702336,
+          "hi": 0.9955539863521484,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 0.961764705882353,
+          "lo": 0.9469788992140967,
+          "hi": 0.9750367107195301,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.9834710743801653,
+          "lo": 0.9686587301587302,
+          "hi": 0.9946236559139785,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8676893576222435,
+          "lo": 0.8463730973004793,
+          "hi": 0.8863646944303368,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.802120887335308,
+          "lo": 0.7661578659875293,
+          "hi": 0.8326187203137567,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.786981841397127,
+          "lo": 0.7483217996458024,
+          "hi": 0.8221153019570284,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.8253874476073784,
+          "lo": 0.7975711183267962,
+          "hi": 0.8499805186288795,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.5789473684210527,
+          "lo": 0.44642857142857145,
+          "hi": 0.7068965517241379,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.9916018473505106,
+          "se": 0.00231387812997847,
+          "lo": 0.987066729551138,
+          "hi": 0.9961369651498833,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8676893576222435,
+          "lo": 0.8456071597879373,
+          "hi": 0.8876715397403224,
+          "method": "Clopper-Pearson",
+          "correct": 905,
+          "n": 1043
+        },
+        "n_femurs": 1043,
+        "n_xrays": 701
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "estimate": 0.9993633952254642,
+          "lo": 0.9977748335044636,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 0.9862068965517241,
+          "lo": 0.9655172413793104,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.9692307692307692,
+          "lo": 0.9242376294591484,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8571428571428571,
+          "lo": 0.803921568627451,
+          "hi": 0.9056603773584906,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.7595664437308657,
+          "lo": 0.6695175127040527,
+          "hi": 0.8317391299240833,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.7439580147255901,
+          "lo": 0.6765812096580149,
+          "hi": 0.8125620751119703,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.8171952528799002,
+          "lo": 0.7508207256603802,
+          "hi": 0.8777459496493163,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.25,
+          "lo": 0.0625,
+          "hi": 0.5,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.999363395225464,
+          "se": 0.0005762748271193749,
+          "lo": 0.998233917319113,
+          "hi": 1.0,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8571428571428571,
+          "lo": 0.8023844096509587,
+          "hi": 0.9014937952796883,
+          "method": "Clopper-Pearson",
+          "correct": 180,
+          "n": 210
+        },
+        "n_femurs": 210,
+        "n_xrays": 146
+      }
+    },
+    "S05_efficientnet_b4": {
+      "threshold": 0.44859734,
+      "oof": {
+        "auc_fracture": {
+          "estimate": 0.990291281801977,
+          "lo": 0.9849972467760606,
+          "hi": 0.9948953517692165,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 0.9544117647058824,
+          "lo": 0.9377754698318497,
+          "hi": 0.9690265486725663,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.9752066115702479,
+          "lo": 0.958445867959372,
+          "hi": 0.9893354497354496,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8475551294343241,
+          "lo": 0.8257493431060711,
+          "hi": 0.8680706739271655,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.7553601612368044,
+          "lo": 0.7169593278700169,
+          "hi": 0.7893400564838552,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.740035347090347,
+          "lo": 0.701014126344844,
+          "hi": 0.776605879221691,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.7980363477822447,
+          "lo": 0.7694424602562038,
+          "hi": 0.8246678771277718,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.38596491228070173,
+          "lo": 0.26785714285714285,
+          "hi": 0.5172413793103449,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.9902912818019769,
+          "se": 0.00256600704831594,
+          "lo": 0.9852620004032018,
+          "hi": 0.995320563200752,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8475551294343241,
+          "lo": 0.8242843084729379,
+          "hi": 0.8688442499466462,
+          "method": "Clopper-Pearson",
+          "correct": 884,
+          "n": 1043
+        },
+        "n_femurs": 1043,
+        "n_xrays": 701
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "estimate": 0.9936339522546419,
+          "lo": 0.9841672379353954,
+          "hi": 0.999279642216977,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 0.9241379310344827,
+          "lo": 0.8767123287671232,
+          "hi": 0.9655172413793104,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.9846153846153847,
+          "lo": 0.9508196721311475,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8095238095238095,
+          "lo": 0.7546100427350427,
+          "hi": 0.8640820629969687,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.743984805725241,
+          "lo": 0.658052807818912,
+          "hi": 0.8144443226211643,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.7197271513358313,
+          "lo": 0.648326335854608,
+          "hi": 0.7912237072055566,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.7545868879280122,
+          "lo": 0.6844918590705186,
+          "hi": 0.8229745570366115,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.3125,
+          "lo": 0.08333333333333333,
+          "hi": 0.5625,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.9936339522546418,
+          "se": 0.003222687350770574,
+          "lo": 0.9873176011136987,
+          "hi": 0.9999503033955849,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8095238095238095,
+          "lo": 0.7497887388088891,
+          "hi": 0.8602962928882164,
+          "method": "Clopper-Pearson",
+          "correct": 170,
+          "n": 210
+        },
+        "n_femurs": 210,
+        "n_xrays": 146
+      }
+    },
+    "S06_convnext_tiny": {
+      "threshold": 0.12280618,
+      "oof": {
+        "auc_fracture": {
+          "estimate": 0.9901211310970669,
+          "lo": 0.9837865225157127,
+          "hi": 0.9950595537913445,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 0.9661764705882353,
+          "lo": 0.9513274336283186,
+          "hi": 0.9780066701588215,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.977961432506887,
+          "lo": 0.9615384615384616,
+          "hi": 0.9917361048042866,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8638542665388304,
+          "lo": 0.8430056749329476,
+          "hi": 0.8835877862595419,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.7835277218448023,
+          "lo": 0.745776164349806,
+          "hi": 0.8163603121475572,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.7628347507991725,
+          "lo": 0.7250089545357353,
+          "hi": 0.7995706896397273,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.8199791908751015,
+          "lo": 0.7928997753595689,
+          "hi": 0.8453557274754947,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.47368421052631576,
+          "lo": 0.3392857142857143,
+          "hi": 0.6052724240177909,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.990121131097067,
+          "se": 0.0027529907875548515,
+          "lo": 0.984725368303689,
+          "hi": 0.9955168938904451,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8638542665388304,
+          "lo": 0.8415344242897652,
+          "hi": 0.8840967232985419,
+          "method": "Clopper-Pearson",
+          "correct": 901,
+          "n": 1043
+        },
+        "n_femurs": 1043,
+        "n_xrays": 701
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "estimate": 0.9997877984084881,
+          "lo": 0.9989916060510226,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_sensitivity": {
+          "estimate": 0.993103448275862,
+          "lo": 0.9791630244755244,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "fracture_specificity": {
+          "estimate": 0.9692307692307692,
+          "lo": 0.9193548387096774,
+          "hi": 1.0,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "accuracy_6class": {
+          "estimate": 0.8476190476190476,
+          "lo": 0.7962918015102481,
+          "hi": 0.8955325184034578,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "macro_f1": {
+          "estimate": 0.7416641867751976,
+          "lo": 0.6511787518267765,
+          "hi": 0.8155482208662675,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "balanced_accuracy": {
+          "estimate": 0.7271313653666596,
+          "lo": 0.6606163131235062,
+          "hi": 0.7961617196217358,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "kappa": {
+          "estimate": 0.8051948051948052,
+          "lo": 0.7412724371796634,
+          "hi": 0.865263398624977,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_fractured_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "dice_detected_mean": {
+          "estimate": NaN,
+          "lo": NaN,
+          "hi": NaN,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "garden12_recall": {
+          "estimate": 0.25,
+          "lo": 0.049940476190476195,
+          "hi": 0.5,
+          "method": "cluster bootstrap (x-ray)"
+        },
+        "auc_fracture_delong": {
+          "auc": 0.999787798408488,
+          "se": 0.00025921512315241484,
+          "lo": 0.9992797461028611,
+          "hi": 1.0,
+          "method": "DeLong"
+        },
+        "accuracy_6class_exact": {
+          "estimate": 0.8476190476190476,
+          "lo": 0.7917462635033357,
+          "hi": 0.8933773453812179,
+          "method": "Clopper-Pearson",
+          "correct": 178,
+          "n": 210
+        },
+        "n_femurs": 210,
+        "n_xrays": 146
+      }
+    }
+  },
+  "comparisons": {
+    "N2_bgc_full vs S04_densenet121": {
+      "oof": {
+        "auc_fracture": {
+          "auc_a": 0.9955396208070004,
+          "auc_b": 0.9916018473505106,
+          "diff": 0.003937773456489824,
+          "se": 0.001850697325761118,
+          "z": 2.127724183569766,
+          "p": 0.03335995860389392,
+          "diff_lo": 0.0003104733517134404,
+          "diff_hi": 0.007565073561266207,
+          "test": "DeLong",
+          "p_holm": 0.09838032393521295
+        },
+        "accuracy_6class": {
+          "b": 48,
+          "c": 30,
+          "p": 0.053544392168502264,
+          "p_midp": 0.042165443994951105,
+          "test": "McNemar",
+          "diff": 0.01725790987535958,
+          "p_holm": 0.09838032393521295
+        },
+        "fracture_detection": {
+          "b": 21,
+          "c": 7,
+          "p": 0.012540951371192932,
+          "p_midp": 0.008130058646202091,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.01342281879194629,
+          "p_holm": 0.05016380548477173
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.03048067846619462,
+          "p": 0.03279344131173765,
+          "diff_lo": 0.004296227239704176,
+          "diff_hi": 0.05761550412080168,
+          "p_holm": 0.09838032393521295
+        }
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "auc_a": 0.999257294429708,
+          "auc_b": 0.999363395225464,
+          "diff": -0.0001061007957560145,
+          "se": 0.0004776172886319891,
+          "z": -0.22214605350638106,
+          "p": 0.8242001878715594,
+          "diff_lo": -0.0010422134798683848,
+          "diff_hi": 0.0008300118883563559,
+          "test": "DeLong",
+          "p_holm": 1.0
+        },
+        "accuracy_6class": {
+          "b": 9,
+          "c": 10,
+          "p": 1.0,
+          "p_midp": 0.8238029479980469,
+          "test": "McNemar",
+          "diff": -0.004761904761904745,
+          "p_holm": 1.0
+        },
+        "fracture_detection": {
+          "b": 4,
+          "c": 3,
+          "p": 1.0,
+          "p_midp": 0.7265625000000001,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.004761904761904856,
+          "p_holm": 1.0
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.008331561132030041,
+          "p": 0.8168366326734653,
+          "diff_lo": -0.06548147049235929,
+          "diff_hi": 0.08540484887911663,
+          "p_holm": 1.0
+        }
+      }
+    },
+    "N2_bgc_full vs S05_efficientnet_b4": {
+      "oof": {
+        "auc_fracture": {
+          "auc_a": 0.9955396208070004,
+          "auc_b": 0.9902912818019769,
+          "diff": 0.005248339005023528,
+          "se": 0.002244098372115473,
+          "z": 2.338729473822491,
+          "p": 0.01934943875695396,
+          "diff_lo": 0.0008499870179122368,
+          "diff_hi": 0.009646690992134818,
+          "test": "DeLong",
+          "p_holm": 0.01934943875695396
+        },
+        "accuracy_6class": {
+          "b": 68,
+          "c": 29,
+          "p": 9.340687100229208e-05,
+          "p_midp": 6.572240952992266e-05,
+          "test": "McNemar",
+          "diff": 0.03739213806327901,
+          "p_holm": 0.0003736274840091683
+        },
+        "fracture_detection": {
+          "b": 30,
+          "c": 8,
+          "p": 0.0004719867429230362,
+          "p_midp": 0.00029407687543425676,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.021093000958772756,
+          "p_holm": 0.0009439734858460724
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.07724140456469819,
+          "p": 0.0001999600079984003,
+          "diff_lo": 0.046484252295169226,
+          "diff_hi": 0.10804982137565651,
+          "p_holm": 0.0005998800239952009
+        }
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "auc_a": 0.999257294429708,
+          "auc_b": 0.9936339522546418,
+          "diff": 0.005623342175066215,
+          "se": 0.0031581452337598064,
+          "z": 1.7805837790339885,
+          "p": 0.07498047164361835,
+          "diff_lo": -0.0005665087410498355,
+          "diff_hi": 0.011813193091182266,
+          "test": "DeLong",
+          "p_holm": 0.22494141493085504
+        },
+        "accuracy_6class": {
+          "b": 21,
+          "c": 12,
+          "p": 0.16275565745308995,
+          "p_midp": 0.1214494849555194,
+          "test": "McNemar",
+          "diff": 0.042857142857142816,
+          "p_holm": 0.3255113149061799
+        },
+        "fracture_detection": {
+          "b": 12,
+          "c": 3,
+          "p": 0.03515625,
+          "p_midp": 0.02127075195312501,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.04285714285714293,
+          "p_holm": 0.140625
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.023913199137654773,
+          "p": 0.5804839032193562,
+          "diff_lo": -0.07064988451504432,
+          "diff_hi": 0.11211110543435819,
+          "p_holm": 0.5804839032193562
+        }
+      }
+    },
+    "N2_bgc_full vs S06_convnext_tiny": {
+      "oof": {
+        "auc_fracture": {
+          "auc_a": 0.9955396208070004,
+          "auc_b": 0.990121131097067,
+          "diff": 0.005418489709933416,
+          "se": 0.0021112936680786946,
+          "z": 2.566431090026578,
+          "p": 0.010275103929313703,
+          "diff_lo": 0.0012804301597117117,
+          "diff_hi": 0.00955654926015512,
+          "test": "DeLong",
+          "p_holm": 0.027631469083663738
+        },
+        "accuracy_6class": {
+          "b": 44,
+          "c": 22,
+          "p": 0.00921048969455458,
+          "p_midp": 0.006741447363103125,
+          "test": "McNemar",
+          "diff": 0.021093000958772756,
+          "p_holm": 0.027631469083663738
+        },
+        "fracture_detection": {
+          "b": 19,
+          "c": 6,
+          "p": 0.01463329792022705,
+          "p_midp": 0.009355306625366211,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.012464046021092967,
+          "p_holm": 0.027631469083663738
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.049073843956700225,
+          "p": 0.0011997600479904018,
+          "diff_lo": 0.019979419596166347,
+          "diff_hi": 0.07865970906333442,
+          "p_holm": 0.004799040191961607
+        }
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "auc_a": 0.999257294429708,
+          "auc_b": 0.999787798408488,
+          "diff": -0.0005305039787799615,
+          "se": 0.0004944655671699543,
+          "z": -1.0728835615718826,
+          "p": 0.2833233624391527,
+          "diff_lo": -0.0014996386820282427,
+          "diff_hi": 0.00043863072446831983,
+          "test": "DeLong",
+          "p_holm": 1.0
+        },
+        "accuracy_6class": {
+          "b": 7,
+          "c": 6,
+          "p": 1.0,
+          "p_midp": 0.7905273437499998,
+          "test": "McNemar",
+          "diff": 0.004761904761904745,
+          "p_holm": 1.0
+        },
+        "fracture_detection": {
+          "b": 2,
+          "c": 2,
+          "p": 1.0,
+          "p_midp": 0.625,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.0,
+          "p_holm": 1.0
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.02623381808769809,
+          "p": 0.41111777644471104,
+          "diff_lo": -0.030921865709289835,
+          "diff_hi": 0.09008430174602294,
+          "p_holm": 1.0
+        }
+      }
+    },
+    "N2_bgc_train vs S04_densenet121": {
+      "oof": {
+        "auc_fracture": {
+          "auc_a": 0.993817857721601,
+          "auc_b": 0.9916018473505106,
+          "diff": 0.0022160103710904266,
+          "se": 0.001993640774063452,
+          "z": 1.1115394507977179,
+          "p": 0.2663362187304221,
+          "diff_lo": -0.0016914537441844943,
+          "diff_hi": 0.006123474486365348,
+          "test": "DeLong",
+          "p_holm": 0.5842831433713257
+        },
+        "accuracy_6class": {
+          "b": 45,
+          "c": 33,
+          "p": 0.21268281985080573,
+          "p_midp": 0.17661055306016404,
+          "test": "McNemar",
+          "diff": 0.011505273250239645,
+          "p_holm": 0.5842831433713257
+        },
+        "fracture_detection": {
+          "b": 16,
+          "c": 6,
+          "p": 0.052478790283203125,
+          "p_midp": 0.03468966484069824,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.009587727708533111,
+          "p_holm": 0.2099151611328125
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.018658038044932712,
+          "p": 0.1947610477904419,
+          "diff_lo": -0.007823020541788791,
+          "diff_hi": 0.04670509272263675,
+          "p_holm": 0.5842831433713257
+        }
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "auc_a": 0.999787798408488,
+          "auc_b": 0.999363395225464,
+          "diff": 0.00042440318302394697,
+          "se": 0.000422001752918893,
+          "z": 1.0056905690283129,
+          "p": 0.3145644412346026,
+          "diff_lo": -0.0004027050541098539,
+          "diff_hi": 0.0012515114201577479,
+          "test": "DeLong",
+          "p_holm": 1.0
+        },
+        "accuracy_6class": {
+          "b": 8,
+          "c": 6,
+          "p": 0.79052734375,
+          "p_midp": 0.6072387695312499,
+          "test": "McNemar",
+          "diff": 0.009523809523809601,
+          "p_holm": 1.0
+        },
+        "fracture_detection": {
+          "b": 3,
+          "c": 1,
+          "p": 0.625,
+          "p_midp": 0.375,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.009523809523809601,
+          "p_holm": 1.0
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.027344954050097403,
+          "p": 0.43071385722855426,
+          "diff_lo": -0.033354275443375596,
+          "diff_hi": 0.09507658278696997,
+          "p_holm": 1.0
+        }
+      }
+    },
+    "N2_bgc_train vs S05_efficientnet_b4": {
+      "oof": {
+        "auc_fracture": {
+          "auc_a": 0.993817857721601,
+          "auc_b": 0.9902912818019769,
+          "diff": 0.003526575919624131,
+          "se": 0.0023484210792863664,
+          "z": 1.501679554288356,
+          "p": 0.13317988665028652,
+          "diff_lo": -0.0010762448163118303,
+          "diff_hi": 0.008129396655560093,
+          "test": "DeLong",
+          "p_holm": 0.13317988665028652
+        },
+        "accuracy_6class": {
+          "b": 64,
+          "c": 31,
+          "p": 0.0009246444117719317,
+          "p_midp": 0.0006747185703333397,
+          "test": "McNemar",
+          "diff": 0.03163950143815908,
+          "p_holm": 0.002773933235315795
+        },
+        "fracture_detection": {
+          "b": 25,
+          "c": 7,
+          "p": 0.0021024015732109547,
+          "p_midp": 0.0013187271542847152,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.01725790987535958,
+          "p_holm": 0.004204803146421909
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.06541876414343628,
+          "p": 0.0001999600079984003,
+          "diff_lo": 0.034037869597904336,
+          "diff_hi": 0.09733510929171992,
+          "p_holm": 0.0007998400319936012
+        }
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "auc_a": 0.999787798408488,
+          "auc_b": 0.9936339522546418,
+          "diff": 0.006153846153846176,
+          "se": 0.003214331735565424,
+          "z": 1.9145025031971912,
+          "p": 0.05555597959445888,
+          "diff_lo": -0.00014612828222617964,
+          "diff_hi": 0.012453820589918532,
+          "test": "DeLong",
+          "p_holm": 0.1283218357712031
+        },
+        "accuracy_6class": {
+          "b": 21,
+          "c": 9,
+          "p": 0.042773945257067694,
+          "p_midp": 0.029449373483657837,
+          "test": "McNemar",
+          "diff": 0.05714285714285716,
+          "p_holm": 0.1283218357712031
+        },
+        "fracture_detection": {
+          "b": 11,
+          "c": 1,
+          "p": 0.00634765625,
+          "p_midp": 0.0034179687499999996,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.04761904761904767,
+          "p_holm": 0.025390625
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.042926592055722135,
+          "p": 0.3041391721655669,
+          "diff_lo": -0.040840775098148006,
+          "diff_hi": 0.12287254648511621,
+          "p_holm": 0.3041391721655669
+        }
+      }
+    },
+    "N2_bgc_train vs S06_convnext_tiny": {
+      "oof": {
+        "auc_fracture": {
+          "auc_a": 0.993817857721601,
+          "auc_b": 0.990121131097067,
+          "diff": 0.003696726624534019,
+          "se": 0.0019642317291234173,
+          "z": 1.8820216422141631,
+          "p": 0.059833077217083364,
+          "diff_lo": -0.00015309682183871397,
+          "diff_hi": 0.007546550070906752,
+          "test": "DeLong",
+          "p_holm": 0.1794992316512501
+        },
+        "accuracy_6class": {
+          "b": 40,
+          "c": 24,
+          "p": 0.05994118956699923,
+          "p_midp": 0.0463534743329112,
+          "test": "McNemar",
+          "diff": 0.015340364333652823,
+          "p_holm": 0.1794992316512501
+        },
+        "fracture_detection": {
+          "b": 18,
+          "c": 9,
+          "p": 0.12207812070846558,
+          "p_midp": 0.08715855330228804,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.00862895493767979,
+          "p_holm": 0.1794992316512501
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.037251203535438315,
+          "p": 0.006798640271945611,
+          "diff_lo": 0.011045519499408853,
+          "diff_hi": 0.06442266781592232,
+          "p_holm": 0.027194561087782444
+        }
+      },
+      "test_ensemble": {
+        "auc_fracture": {
+          "auc_a": 0.999787798408488,
+          "auc_b": 0.999787798408488,
+          "diff": 0.0,
+          "se": 0.0002133955505949993,
+          "z": 0.0,
+          "p": 1.0,
+          "diff_lo": -0.00041824759362729354,
+          "diff_hi": 0.00041824759362729354,
+          "test": "DeLong",
+          "p_holm": 1.0
+        },
+        "accuracy_6class": {
+          "b": 7,
+          "c": 3,
+          "p": 0.34375,
+          "p_midp": 0.2265625,
+          "test": "McNemar",
+          "diff": 0.01904761904761909,
+          "p_holm": 1.0
+        },
+        "fracture_detection": {
+          "b": 1,
+          "c": 0,
+          "p": 1.0,
+          "p_midp": 0.4999999999999999,
+          "test": "McNemar (binary fracture decision)",
+          "diff": 0.004761904761904745,
+          "p_holm": 1.0
+        },
+        "macro_f1": {
+          "test": "randomisation (swap per x-ray)",
+          "diff": 0.04524721100576545,
+          "p": 0.09498100379924015,
+          "diff_lo": -0.00042212737451118856,
+          "diff_hi": 0.102368132036132,
+          "p_holm": 0.3799240151969606
+        }
+      }
+    }
+  },
+  "folds": "all",
+  "calibration": {
+    "N2_bgc_full": {
+      "temperature": 2.8194804548840553,
+      "fitted_on": "1043 OOF femurs",
+      "oof": {
+        "n": 1043,
+        "ece_before": 0.10287507447859526,
+        "brier_before": 0.218918274634044,
+        "nll_before": 0.8271310220326523,
+        "ece_after": 0.028527681494620385,
+        "brier_after": 0.1900696009703076,
+        "nll_after": 0.4131293101338988
+      },
+      "test_ensemble": {
+        "n": 210,
+        "ece_before": 0.10180818854751314,
+        "brier_before": 0.22855418282599727,
+        "nll_before": 0.5794962311898294,
+        "ece_after": 0.058196674568601434,
+        "brier_after": 0.19802573554841071,
+        "nll_after": 0.39380030331605204
+      },
+      "test_models": {
+        "n_models": 5,
+        "mean": {
+          "ece_before": 0.13754438175131217,
+          "brier_before": 0.27830969975837716,
+          "nll_before": 0.9473133605574713,
+          "ece_after": 0.07263994145457084,
+          "brier_after": 0.22813906085543928,
+          "nll_after": 0.46545168157073763
+        },
+        "sd": {
+          "ece_before": 0.0181252147903103,
+          "brier_before": 0.029848708198534586,
+          "nll_before": 0.10158617247209371,
+          "ece_after": 0.02927126167256799,
+          "brier_after": 0.020759306476249406,
+          "nll_after": 0.03820624027782141
+        }
+      }
+    },
+    "N2_bgc_train": {
+      "temperature": 3.011293518723456,
+      "fitted_on": "1043 OOF femurs",
+      "oof": {
+        "n": 1043,
+        "ece_before": 0.11976254302132722,
+        "brier_before": 0.2433543044056539,
+        "nll_before": 0.9397716759216785,
+        "ece_after": 0.033995113436625486,
+        "brier_after": 0.20584518552461376,
+        "nll_after": 0.4374246374325779
+      },
+      "test_ensemble": {
+        "n": 210,
+        "ece_before": 0.08726182740578942,
+        "brier_before": 0.2136241593029177,
+        "nll_before": 0.6041088435485601,
+        "ece_after": 0.06978531797782513,
+        "brier_after": 0.19272696980575457,
+        "nll_after": 0.393222245540427
+      },
+      "test_models": {
+        "n_models": 5,
+        "mean": {
+          "ece_before": 0.1321626517724583,
+          "brier_before": 0.2620299087716207,
+          "nll_before": 0.944499664686154,
+          "ece_after": 0.059957433337900636,
+          "brier_after": 0.21762935795343769,
+          "nll_after": 0.44892894884860757
+        },
+        "sd": {
+          "ece_before": 0.013561511771454681,
+          "brier_before": 0.029164498437155975,
+          "nll_before": 0.0896193441861158,
+          "ece_after": 0.010917813314945598,
+          "brier_after": 0.01958778471362482,
+          "nll_after": 0.03462912954697878
+        }
+      }
+    },
+    "S04_densenet121": {
+      "temperature": 2.4393788514556887,
+      "fitted_on": "1043 OOF femurs",
+      "oof": {
+        "n": 1043,
+        "ece_before": 0.11583149266676773,
+        "brier_before": 0.24372362218103802,
+        "nll_before": 0.8088014287846514,
+        "ece_after": 0.02623999023330222,
+        "brier_after": 0.2135108116717321,
+        "nll_after": 0.46639357525892194
+      },
+      "test_ensemble": {
+        "n": 210,
+        "ece_before": 0.08288570127894657,
+        "brier_before": 0.21365906440857302,
+        "nll_before": 0.5038593816054356,
+        "ece_after": 0.05515307884806495,
+        "brier_after": 0.19873456825337002,
+        "nll_after": 0.40499724497671646
+      },
+      "test_models": {
+        "n_models": 5,
+        "mean": {
+          "ece_before": 0.1368828103703143,
+          "brier_before": 0.27054586979447415,
+          "nll_before": 0.85158135248194,
+          "ece_after": 0.06457330092713358,
+          "brier_after": 0.2309614879269714,
+          "nll_after": 0.4841791381477865
+        },
+        "sd": {
+          "ece_before": 0.016060568253778502,
+          "brier_before": 0.03519125987504279,
+          "nll_before": 0.13155157302178483,
+          "ece_after": 0.01239828574999721,
+          "brier_after": 0.02496562626200417,
+          "nll_after": 0.04495644995968804
+        }
+      }
+    },
+    "S05_efficientnet_b4": {
+      "temperature": 3.269478620637882,
+      "fitted_on": "1043 OOF femurs",
+      "oof": {
+        "n": 1043,
+        "ece_before": 0.12181014475448246,
+        "brier_before": 0.2656285916050306,
+        "nll_before": 0.9759938101811867,
+        "ece_after": 0.024755081485617003,
+        "brier_after": 0.22564057981931357,
+        "nll_after": 0.47218215524895274
+      },
+      "rounded_zeros": "1 of 1043 OOF femurs have their true class probability written as 0 (the per-case files keep 8 decimals, so it is below 5e-9); it is read as 1e-12, like every written 0",
+      "test_ensemble": {
+        "n": 210,
+        "ece_before": 0.10423938902354352,
+        "brier_before": 0.2763502025500022,
+        "nll_before": 0.6743600204075553,
+        "ece_after": 0.06442592345274958,
+        "brier_after": 0.25409033847566204,
+        "nll_after": 0.4932382359422661
+      },
+      "test_models": {
+        "n_models": 5,
+        "mean": {
+          "ece_before": 0.16562684231168823,
+          "brier_before": 0.3428743889812785,
+          "nll_before": 1.171187594539153,
+          "ece_after": 0.06589691533711789,
+          "brier_after": 0.27695462238582336,
+          "nll_after": 0.543741660247334
+        },
+        "sd": {
+          "ece_before": 0.014415524578912934,
+          "brier_before": 0.023850448445715818,
+          "nll_before": 0.20863084486620187,
+          "ece_after": 0.005062590032730694,
+          "brier_after": 0.013609719671986294,
+          "nll_after": 0.047839021509391136
+        }
+      }
+    },
+    "S06_convnext_tiny": {
+      "temperature": 3.4276735983466984,
+      "fitted_on": "1043 OOF femurs",
+      "oof": {
+        "n": 1043,
+        "ece_before": 0.12702578562466382,
+        "brier_before": 0.25898466288675326,
+        "nll_before": 1.1296660286966516,
+        "ece_after": 0.046133528823162344,
+        "brier_after": 0.21525431592214167,
+        "nll_after": 0.45930077734239827
+      },
+      "test_ensemble": {
+        "n": 210,
+        "ece_before": 0.10247692449137089,
+        "brier_before": 0.2392926701262361,
+        "nll_before": 0.7297965852321049,
+        "ece_after": 0.06613887791006651,
+        "brier_after": 0.21386279614137815,
+        "nll_after": 0.4358275397296459
+      },
+      "test_models": {
+        "n_models": 5,
+        "mean": {
+          "ece_before": 0.1555318038556143,
+          "brier_before": 0.31101204350596573,
+          "nll_before": 1.3231494591493718,
+          "ece_after": 0.06553399854713657,
+          "brier_after": 0.25225161262884604,
+          "nll_after": 0.5215047275510538
+        },
+        "sd": {
+          "ece_before": 0.013972278045975063,
+          "brier_before": 0.030544386070604005,
+          "nll_before": 0.08933531947561031,
+          "ece_after": 0.013003617299962918,
+          "brier_after": 0.01935875675747485,
+          "nll_after": 0.023802844513683218
+        }
+      }
+    }
+  }
+}

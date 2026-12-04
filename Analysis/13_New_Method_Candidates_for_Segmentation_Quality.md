@@ -685,3 +685,58 @@ A run **passes** only if **all** of these hold:
 - **If neither passes, we stop and decide together. We do not reframe the result.**
 
 FracAtlas, the ablations of Stage B and the figures start only after a pass.
+
+---
+
+## 14. Results of the two decision runs, judged by the pass rule (2026-12-03)
+
+**Short answer: neither run passes.** The full Boundary-Guided Consensus Network has the highest out-of-fold Dice of all our runs (.781), but it is only .003 to .005 above the two ConvNeXt U-Net runs, a half to a third of the +.010 we required. On the test set it is lower than the ConvNeXt U-Net (.728 against .744). The run with the training changes only ties the ConvNeXt U-Net everywhere. As fixed in section 13.4, we stop here and decide together. We do not reframe the result.
+
+### 14.1 What ran
+
+| Run | What it trained | Folds | Runtime on Kaggle T4 x2 | Register line |
+|---|---|---|---|---|
+| `N2_bgc_full` | The full method: frequency-aware skip fusion, edge-guided attention, boundary and distance heads, consensus-aware training, with the region-deletion test | All 5 and the test set | 485 min (estimate was 330) | 48 |
+| `N2_bgc_train` | The training changes only (Methods 1 and 2): consensus-aware targets, signed-distance and boundary supervision, on the plain ConvNeXt U-Net | All 5 and the test set | 285 min (estimate was 280) | 49 |
+
+Both runs used the merged code (commit `20b8355`), exited cleanly, and wrote every expected file. The scores come from `results/analysis/N2_bgc_vs_mask_baselines/`, `results/analysis/N2_bgc_vs_classifiers/` and `results/analysis/standard_metrics_all_runs/`.
+
+### 14.2 The main numbers
+
+Dice and IoU are on fractured femurs, and a missed fracture counts 0. *Out of fold* = 1,043 femurs (680 fractured). *Test* = 210 femurs (145 fractured), ensemble of the 5 fold models.
+
+| Model | Out-of-fold Dice | Out-of-fold IoU | Dice, detected fractures only | Fractures missed | Out-of-fold macro-F1 | Test Dice | Test IoU | Test macro-F1 |
+|---|---|---|---|---|---|---|---|---|
+| ConvNeXt U-Net | .777 | .658 | .799 | 19 of 680 | .825 | **.744** | .611 | .779 |
+| ConvNeXt U-Net, second run | .778 | .660 | .802 | 20 of 680 | .825 | .738 | .605 | .783 |
+| **Boundary-Guided Consensus Network** | **.781** | **.664** | .795 | **12 of 680** | **.833** | .728 | .599 | .768 |
+| Training changes only | .776 | .659 | .795 | 16 of 680 | .821 | **.746** | **.614** | **.787** |
+
+### 14.3 The pass rule, test by test
+
+| Test (section 13.4) | Full method | Training changes only |
+|---|---|---|
+| 1. Out-of-fold Dice at least .010 above both ConvNeXt U-Net runs, p < .05 against both | **Fails.** +.005 and +.003. Paired bootstrap over x-rays: p = .061 and .364 (Wilcoxon: p = .044 and .045) | **Fails.** −.000 and −.002 (p = .97 and .71) |
+| 2. IoU higher than both | Passes. +.006 and +.004 (not significant against the second run, p = .19) | **Fails.** +.001 and −.001 |
+| 3. Dice significantly above all seven mask baselines (Holm) | Passes, narrowly. Holm-adjusted p ≤ .044 for all seven; the margin over the ConvNeXt U-Net is the narrow one | **Fails** against the ConvNeXt U-Net (p = .96). Passes against the other six |
+| 4. Macro-F1 at least .815, and accuracy not significantly lower than any of the ten baselines | Passes. .833; accuracy is equal to or higher than every baseline | Passes. .821; no baseline is significantly better |
+| 5. Test-ensemble Dice at least .744 | **Fails.** .728, and significantly lower than the ConvNeXt U-Net (−.015, p = .018) | Passes. .746 (+.002 over the ConvNeXt U-Net, p = .21) |
+| **Verdict** | **Does not pass** (tests 1 and 5) | **Does not pass** (tests 1, 2 and 3) |
+
+### 14.4 Why, step by step
+
+**Step 1: the consensus correction worked mechanically.** From epoch 25, the teacher overruled 5–11% of the pixels in the ±12 px border band. By the last epoch this fell to about 1–2% in every fold, because the student had learned the corrected borders (`train_curve.csv`, column `corrected_share`, all 10 folds). So the component did what it was designed to do. It did not change Dice.
+
+**Step 2: the small out-of-fold gain of the full method is not a better outline.** On the fractures that both models detect, the full method's Dice is .795, against .799 and .802 for the two ConvNeXt U-Net runs. Its gain over them comes from missing fewer fractures (12 instead of 19–20 out of 680). Each missed fracture counts as Dice 0, so 7 fewer misses add about .008 to the mean. Slightly worse outlines on the detected fractures take about .004 back. The boundary distance did not improve either: the median HD95 is 60 px against 60–61 px.
+
+**Step 3: the extra architecture hurts on the test set, and only on neck fractures.** Against the training-changes-only run, the full method loses .017 test Dice (p = .001). By class, the loss is in Garden I-II (.555 against .599 for the ConvNeXt U-Net) and Garden III-IV (.680 against .704). On the other three classes it is equal. These are the classes whose test outlines are drawn 35–40% smaller than the training outlines, the annotation shift found in the baseline analysis. Every model draws test neck regions about 1.7 times the reference area. Our reading is that the extra architecture follows the training readers' style more closely, and that this style does not carry over to the committee-reviewed test outlines. The neck classes have only 16 and 41 test femurs, so this is a likely explanation, not a proven one.
+
+**Step 4: this is the seventh approach that ties the ConvNeXt U-Net on outline quality.** The seven are: a larger encoder, a higher resolution, the segment-and-zoom network, SLG-Net and its ablations, RefFrac and its variants, and now the two runs of this method. All land between .770 and .784 out-of-fold Dice. The last two were built specifically to correct uncertain borders. The evidence now points to a ceiling set by the outlines themselves (one reader per training image, with the test set drawn differently), not by the network or the loss.
+
+### 14.5 What this means for the paper goal
+
+- **Outperform our own baselines on Dice/IoU:** not achieved. The full method is ahead out of fold by an amount below what we set as meaningful, and behind on the test set.
+- **Classification:** held. The full method has the best out-of-fold macro-F1 (.833) and the fewest missed fractures, but these gains are not significant either (macro-F1 p = .59).
+- **What we must not do:** pick the test set or the out-of-fold numbers after the fact, or tune settings on the test set. The pass rule was fixed in advance, and it says stop.
+
+As agreed in section 13.4, FracAtlas, the Stage B ablations and the figures do not start. The next step is the person's decision.

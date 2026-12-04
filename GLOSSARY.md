@@ -39,6 +39,8 @@ The documents call every model, run and analysis by its full name. The folders a
 | `N_res1152_fold0`, `N_res1152_fold0_seed2` | ConvNeXt U-Net at 1152 × 768 (screening) | The ConvNeXt U-Net at 1.5 times the resolution. Fold 0, two seeds |
 | `N_convnext_s_fold0`, `N_convnext_s_fold0_seed2` | ConvNeXt U-Net with ConvNeXt-S (screening) | The ConvNeXt U-Net with the larger ConvNeXt-S encoder. Fold 0, two seeds |
 | `N1_segzoom` | segment-and-zoom network, 5 folds | The segment-and-zoom network on 5 folds and the test set, with the oracle and deletion tests. Defined 2026-11-28, run only if the person chooses it (`Analysis/11` section 7.5) |
+| `N2_bgc_full` | Boundary-Guided Consensus Network, 5 folds | The full method (frequency-aware skip fusion, edge-guided attention, boundary and distance heads, consensus-aware training) on 5 folds and the test set, with the deletion test (`Analysis/13` sections 12–14) |
+| `N2_bgc_train` | Boundary-Guided Consensus Network, training changes only | The ConvNeXt U-Net with the consensus-aware targets and the boundary and distance supervision, no architecture changes (`Analysis/13` sections 12–14) |
 | `N_fracatlas_zero_shot` | FracAtlas zero-shot test | Every baseline and SLG-Net, as trained on HUSJA-UA, on the 148 FracAtlas hips (`scripts/eval_fracatlas.py`, `Analysis/11` section 8.4) |
 | `N_fracatlas_segzoom` | FracAtlas test of the segment-and-zoom network | The same zero-shot test for the 5-fold segment-and-zoom network (needs its weights) |
 
@@ -68,6 +70,9 @@ Run series in the register: **S** = shared baselines, **A** = Paper A (SLG-Net),
 | `M1_baseline_table` | baseline table | All ten baselines side by side |
 | `standard_metrics_all_runs` | standard-metrics tables | Every model with the standard metrics only (`Analysis/11` section 2.2): accuracy, macro precision, recall and F1, per-class precision, recall and F1, sensitivity, specificity, AUC, confusion matrices, Dice, IoU, HD95 |
 | `N_screening_fold0` | fold-0 screening scores | The three new method candidates (two seeds each) and the two ConvNeXt U-Net runs on fold 0: standard metrics (`standard_metrics.md`) and intervals with paired tests (`stats.md`). `Analysis/11` section 7.5 |
+| `label_limit` | label-limit check | Who decides a femur's Dice: the femur's share against the network's across all mask runs, outline sizes training against test, and the same on FracAtlas (`Analysis/14` section 1) |
+| `N2_bgc_vs_mask_baselines` | Boundary-Guided Consensus Network against the mask baselines | Both new-method runs against the seven mask-producing baselines and the second ConvNeXt U-Net run: intervals and paired tests, out of fold and test set (`Analysis/13` section 14) |
+| `N2_bgc_vs_classifiers` | Boundary-Guided Consensus Network against the classifiers | Both new-method runs against DenseNet-121, EfficientNet-B4 and the ConvNeXt-T classifier (accuracy tests of the pass rule) |
 | `N1_segzoom_vs_baselines` | segment-and-zoom against the baselines | The 5-fold segment-and-zoom network against the ConvNeXt U-Net (both runs), YOLOv8s-seg and SegFormer-B2: intervals and paired tests, out of fold and test set. `Analysis/11` section 7.6 |
 
 ## Other terms
