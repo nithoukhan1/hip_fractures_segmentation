@@ -1440,5 +1440,37 @@
     "expected_minutes": 210,
     "estimate_note": "YOLOv8s-seg took 176 min on T4 x2 (register line 3); the finer prototypes with 1/2-resolution outlines, the fracture head and the intensity augmentation add an estimated 15-25%",
     "about": "Fracture-Aware Multi-Task YOLO, the proposed method chosen by the person on 2026-12-04 (Analysis/15 section 9): YOLOv8s-seg with a fracture presence head, a location-then-grade head with deformable sampling and outline-trained attention, residual CBAM attention in the neck, prototypes at 1/2 resolution with a Dice term, and causality-inspired intensity augmentation. Same protocol as the YOLOv8s-seg baseline (COCO weights, 100 epochs, batch 8, final weights, threshold fitted out of fold). 5 folds and the test set. Judged by the pass rule of Analysis/15 section 9.3, fixed before the run. Launch from main (BRANCH = \"main\") after the pull request that adds it."
+  },
+  "N3_fracyolo_predict": {
+    "step": "36",
+    "script": "scripts/train_fracyolo.py",
+    "pip": [
+      "ultralytics==8.4.219"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--model",
+      "yolov8s-seg.pt",
+      "--imgsz",
+      "1024",
+      "--epochs",
+      "100",
+      "--batch",
+      "8",
+      "--variant",
+      "full",
+      "--weights-from",
+      "N3_fracyolo",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--est-fold-min",
+      "10"
+    ],
+    "expected_minutes": 35,
+    "estimate_note": "no training: 5 fold models each predict about 209 held-out and 210 test femurs at 1024 px, two at a time; not measured yet",
+    "about": "Predictions of the Fracture-Aware Multi-Task YOLO from the weights that run N3_fracyolo trained (2026-12-04). That run trained all 5 folds for 100 epochs, then every fold stopped in Ultralytics' final half-precision validation (a float/half mismatch in the new head, fixed in Step 36) before writing any predictions. This run loads each fold's final weights (last.pt), unchanged, and writes the out-of-fold and test predictions with the same settings, decision rule and threshold rule; the pass rule of Analysis/15 section 9.3 applies to it. Needs the output of the N3_fracyolo Kaggle version added as an input of the launcher (Output tab -> New Dataset), or a dataset holding work/N3_fracyolo/train/fold0..4/weights/last.pt, besides utopianstar/dataset. Launch from main (BRANCH = \"main\") after the pull request that adds it."
   }
 }

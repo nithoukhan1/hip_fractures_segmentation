@@ -146,9 +146,10 @@ def deform_conv3x3(x, offset, weight, bias):
 
 
 def attention_pool(f, w):
-    """Average of f (B or N, C, H, W) weighted by w (same leading dim, H, W)."""
+    """Average of f (B or N, C, H, W) weighted by w (same leading dim, H, W). Summed in float32, returned in f's dtype
+    (the following Linear layers hold f's dtype too, for example half precision in Ultralytics' final validation)."""
     w = w.float()
-    return torch.einsum("nchw,nhw->nc", f.float(), w) / (w.sum((1, 2))[:, None] + 1e-6)
+    return (torch.einsum("nchw,nhw->nc", f.float(), w) / (w.sum((1, 2))[:, None] + 1e-6)).to(f.dtype)
 
 
 def hierarchy_probs(cls_logits):

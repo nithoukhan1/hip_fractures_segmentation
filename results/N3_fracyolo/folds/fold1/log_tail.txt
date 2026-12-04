@@ -1,0 +1,60 @@
+  File "/usr/local/lib/python3.13/dist-packages/ultralytics/engine/trainer.py", line 716, in _do_train
+    self.final_eval()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/ultralytics/engine/trainer.py", line 1073, in final_eval
+    self.metrics = self.validator(model=model)
+                   ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/ultralytics/engine/validator.py", line 310, in __call__
+    model.warmup(
+    ~~~~~~~~~~~~^
+        imgsz=(1 if pt else self.dataloader.batch_size or self.args.batch, self.data["channels"], *imgsz)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )  # warmup
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/ultralytics/nn/autobackend.py", line 397, in warmup
+    self.forward(im)  # warmup model
+    ~~~~~~~~~~~~^^^^
+  File "/usr/local/lib/python3.13/dist-packages/ultralytics/nn/autobackend.py", line 352, in forward
+    y = self.backend.forward(im, **forward_kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/ultralytics/nn/backends/pytorch.py", line 97, in forward
+    return self.model(im, augment=augment, embed=embed, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/ultralytics/nn/tasks.py", line 163, in forward
+    return self.predict(x, *args, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/ultralytics/nn/tasks.py", line 180, in predict
+    return self._predict_once(x, profile, embed)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/tmp/code/src/femurseg/fracyolo.py", line 196, in _predict_once
+    self._frac_out = self.frac_head(x[0], x[-1])  # x = the three neck outputs (after module 3)
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/tmp/code/src/femurseg/fracyolo.py", line 122, in forward
+    cls_img = self.cls(attention_pool(f, torch.sigmoid(a)[:, 0]))      # (B, 5), pooled over the whole image
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/container.py", line 253, in forward
+    input = module(input)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: mat1 and mat2 must have the same dtype, but got Float and Half

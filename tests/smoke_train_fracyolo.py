@@ -1,6 +1,6 @@
 """End-to-end smoke test of scripts/train_fracyolo.py (Fracture-Aware Multi-Task YOLO) on a tiny synthetic dataset
 (CPU, about 10 minutes). Same checks as tests/smoke_train_yolo_seg.py, plus the method's own columns, the secondary
-results (head only, YOLO only) and the ablation variants.
+results (head only, YOLO only), the ablation variants and the predict-only mode (--weights-from).
 
 It builds a fake dataset with the Kaggle folder layout (train/, val/ and test/, with part of the training femurs in
 val/ to exercise the pooling), a matching fold file, then runs 5 folds two at a time on the CPU for 2 epochs and
@@ -118,6 +118,32 @@ def main() -> None:
     assert set(res["secondary"]) == {"head_only", "yolo_only"}
     assert "Secondary results" in summary and cfg["variant"] == "full"
     print("ok  decision rule and secondary results")
+
+    # 3d) predict only from the saved weights of run 3 (the recovery of N3_fracyolo): no training, same predictions
+    o = root / "results" / "SMOKE_predict"
+    assert run([*common, "--out", str(o), "--gpus", "cpu,cpu", "--est-fold-min", "1", "--weights-from", "SMOKE",
+                "--weights-root", str(root / "work")]) == 0, "predict-only run failed"
+    rp = json.loads((o / "metrics.json").read_text())
+    assert rp["folds_completed"] == [0, 1, 2, 3, 4]
+    assert not (root / "work" / "SMOKE_predict" / "train").exists(), "predict-only run trained"
+    for name in ("per_case_oof.csv", "per_case_test_ensemble.csv"):
+        with open(out / name) as f:
+            a_rows = {r["file"]: r for r in csv.DictReader(f)}
+        with open(o / name) as f:
+            b_rows = {r["file"]: r for r in csv.DictReader(f)}
+        assert a_rows.keys() == b_rows.keys(), name
+        for fn, ra in a_rows.items():
+            for col in ("score", "top_cls6", "head_p", "box_conf_1", "dice"):
+                assert ra.get(col) == b_rows[fn].get(col), (name, fn, col, ra.get(col), b_rows[fn].get(col))
+    for k in range(5):
+        meta = json.loads((o / "folds" / f"fold{k}" / "fold_meta.json").read_text())
+        assert meta["predict_only"] and meta["weights"].endswith(f"SMOKE/train/fold{k}/weights/last.pt"), meta
+        assert (o / "folds" / f"fold{k}" / "train_curve.csv").exists(), "training curve of the earlier run not copied"
+    assert rp["oof"]["macro_f1"] == res["oof"]["macro_f1"] and rp["thresholds"] == res["thresholds"]
+    o2 = root / "results" / "SMOKE_predict_missing"
+    assert run([*common, "--out", str(o2), "--folds", "0", "--gpus", "cpu", "--est-fold-min", "1",
+                "--weights-from", "NO_SUCH_RUN", "--weights-root", str(root / "work")]) == 1
+    print("ok  predict only from saved weights: identical per-case results; missing weights -> fold fails")
 
     # 3c) ablation variants build, train and predict (one fold each)
     for variant in ("nohead", "noattn", "noproto", "noaug"):

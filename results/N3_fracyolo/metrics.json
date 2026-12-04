@@ -1,0 +1,21 @@
+{
+  "run": "N3_fracyolo",
+  "gpu": " x2",
+  "folds_requested": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "folds_completed": [],
+  "folds_skipped_time_guard": [],
+  "folds_failed": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "minutes_total": 529.1
+}

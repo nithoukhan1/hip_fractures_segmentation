@@ -1,0 +1,9 @@
+{
+  "run": "N3_fracyolo",
+  "step": "35",
+  "git_commit": "b9749a9e91fb4572ec7873bf863728c3f25ff020",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_fracyolo.py --model yolov8s-seg.pt --imgsz 1024 --epochs 100 --batch 8 --variant full --folds 0,1,2,3,4 --gpus 0,1 --est-fold-min 130 --out /kaggle/working/results/N3_fracyolo",
+  "started_utc": "2026-12-04T07:14:40Z",
+  "runtime_minutes": 529.15,
+  "exit_code": 1
+}

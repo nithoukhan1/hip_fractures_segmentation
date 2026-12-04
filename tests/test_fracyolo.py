@@ -118,6 +118,21 @@ def test_head_outputs_and_hierarchy():
     copy.deepcopy(m)  # the stored outputs are not copied
 
 
+def test_half_precision_forward():
+    """Ultralytics' final validation (and fp16 prediction) runs the whole model in half precision without autocast:
+    the head must accept it (the Kaggle run of 2026-12-04 crashed here) and give the same probabilities as float32."""
+    m = build("full").eval()
+    x = torch.rand(2, 3, 128, 160)
+    with torch.no_grad():
+        m(x)
+        p32, h32 = m.head_outputs()
+        m.half()
+        (det, proto), _ = m(x.half())
+        p16, h16 = m.head_outputs()
+    assert det.dtype == torch.float16 and proto.dtype == torch.float16
+    assert torch.allclose(p16, p32, atol=2e-2) and torch.allclose(h16, h32, atol=2e-2)
+
+
 def test_box_masks():
     bm = FY.box_masks(torch.tensor([[0.5, 0.5, 0.5, 0.5], [0.1, 0.1, 0.001, 0.001]]), 8, 8)
     assert bm[0].sum() == 16 and bm[0, 2:6, 2:6].all()
@@ -147,3 +162,29 @@ def test_decision_rule():
              "yolo_top_cls6": 2.0, "score": 0.45, "top_cls6": 4}]
     assert T.as_rule(rows, "head")[0]["score"] == 0.2 and T.as_rule(rows, "head")[0]["top_cls6"] == 4
     assert T.as_rule(rows, "yolo")[0]["score"] == 0.7 and T.as_rule(rows, "yolo")[0]["top_cls6"] == 2
+
+
+def test_own_flags_and_weight_search(tmp_path):
+    import train_fracyolo as T
+
+    own, rest = T.split_own(["--model", "m.pt", "--variant", "noaug", "--weights-from=N3_fracyolo", "--out", "o"])
+    assert own == {"--variant": "noaug", "--weights-from": "N3_fracyolo", "--weights-root": "/kaggle/input"}
+    assert rest == ["--model", "m.pt", "--out", "o"]
+    # earlier version's output added as an input: <...>/work/N3_fracyolo/train/fold<k>/weights/last.pt
+    out = tmp_path / "out" / "work" / "N3_fracyolo" / "train" / "fold2" / "weights"
+    out.mkdir(parents=True)
+    (out / "last.pt").write_bytes(b"x")
+    other = tmp_path / "out" / "work" / "S01_yolov8s_seg_1024" / "train" / "fold2" / "weights"
+    other.mkdir(parents=True)
+    (other / "last.pt").write_bytes(b"y")
+    assert T.find_fold_weights(tmp_path, "N3_fracyolo", 2) == out / "last.pt"
+    # a dataset made from the weight files, in Kaggle's spelling
+    ds = tmp_path / "ds" / "datasets" / "someone" / "n3-fracyolo" / "fold4" / "weights"
+    ds.mkdir(parents=True)
+    (ds / "last.pt").write_bytes(b"z")
+    assert T.find_fold_weights(tmp_path / "ds", "N3_fracyolo", 4) == ds / "last.pt"
+    with pytest.raises(FileNotFoundError):
+        T.find_fold_weights(tmp_path, "N3_fracyolo", 0)
+    (tmp_path / "ds" / "datasets" / "someone" / "n3-fracyolo" / "fold4.pt").write_bytes(b"w")
+    with pytest.raises(FileNotFoundError):  # two candidate files for fold 4: refuse to guess
+        T.find_fold_weights(tmp_path / "ds", "N3_fracyolo", 4)

@@ -42,6 +42,7 @@ The documents call every model, run and analysis by its full name. The folders a
 | `N2_bgc_full` | Boundary-Guided Consensus Network, 5 folds | The full method (frequency-aware skip fusion, edge-guided attention, boundary and distance heads, consensus-aware training) on 5 folds and the test set, with the deletion test (`Analysis/13` sections 12–14) |
 | `N2_bgc_train` | Boundary-Guided Consensus Network, training changes only | The ConvNeXt U-Net with the consensus-aware targets and the boundary and distance supervision, no architecture changes (`Analysis/13` sections 12–14) |
 | `N3_fracyolo` | Fracture-Aware Multi-Task YOLO, 5 folds | YOLOv8s-seg with the fracture presence head, location-then-grade head, neck attention, finer prototypes with a Dice term and intensity augmentation, on 5 folds and the test set (`Analysis/15` section 9) |
+| `N3_fracyolo_predict` | Fracture-Aware Multi-Task YOLO, predictions from saved weights | The out-of-fold and test predictions of the 5 fold models that `N3_fracyolo` trained, made without retraining after that run stopped in its final half-precision validation (`Analysis/15` section 9.5) |
 | `N_fracatlas_zero_shot` | FracAtlas zero-shot test | Every baseline and SLG-Net, as trained on HUSJA-UA, on the 148 FracAtlas hips (`scripts/eval_fracatlas.py`, `Analysis/11` section 8.4) |
 | `N_fracatlas_segzoom` | FracAtlas test of the segment-and-zoom network | The same zero-shot test for the 5-fold segment-and-zoom network (needs its weights) |
 
