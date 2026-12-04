@@ -4,6 +4,46 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-04 · Step 35: Build the Fracture-Aware Multi-Task YOLO (code and tests; no training yet)
+
+**Done (you)**
+- Picked "Fracture-Aware Multi-Task YOLO" on the decision card.
+
+**Done (me)**
+1. Fixed every setting, the decision rule and the pass rule before writing code (`Analysis/15` section 9). Pass: out-of-fold macro-F1 at least .845 and better than both ConvNeXt U-Net runs and all 10 baselines after Holm; out-of-fold Dice at least .767; test ensemble not significantly worse than the ConvNeXt U-Net.
+   - One correction to section 4: YOLOv8-seg prototypes are already at 1/4 resolution, so module 4 now goes to 1/2 resolution. The Lovász term is dropped; the Dice term stays.
+2. Code: `src/femurseg/fracyolo.py` (the five modules, the loss and the Ultralytics trainer) and `scripts/train_fracyolo.py` (same folds, protocol and output files as the YOLOv8s-seg baseline, plus "head only" and "YOLO only" results from the same run).
+   - The new layers start as "no change": at the start the network gives exactly the article's YOLOv8s-seg outputs (unit test).
+   - The deformable convolution is written in plain PyTorch, because torchvision's version crashed under Ultralytics' deterministic mode.
+3. Tests: `tests/test_fracyolo.py` (9 tests) and `tests/smoke_train_fracyolo.py` (5 folds on CPU, the test ensemble, the statistics scripts and the four ablation variants).
+4. Kaggle run `N3_fracyolo` added to `kaggle/runs.json` (about 3.5 h on two T4s).
+
+**Next**
+- You: merge the pull request, then launch `N3_fracyolo` with Save Version (`BRANCH = "main"`) and put the output zip in `results/_inbox/`.
+- Me: file the run and judge it against the pass rule.
+
+---
+
+## 2026-12-04 · Step 34: Should the new method be built on YOLO? (research, no training)
+
+**Done (you)**
+- Asked whether a modified YOLO, the article's model family, could beat all our baselines, since every new method so far was built on the ConvNeXt U-Net and tied it. Asked whether our test set is comparable with the article's.
+
+**Done (me)**
+1. Test set: yes, it is the article's released test split (210 femurs, 146 x-rays), so our numbers sit next to the article's. Fair comparison is one model against one model; differences under about 4–5 accuracy points are not detectable on 210 femurs.
+2. YOLO gap check on our own files (`scripts/yolo_gap_check.py`, `results/analysis/yolo_gap/report.txt`):
+   - Out of fold, YOLOv8s-seg makes 175 errors against 121 for the ConvNeXt U-Net: 51 against 19 missed fractures, 11 against 3 false alarms, 76 against 65 grade errors.
+   - On the 624 fractured femurs both call, YOLO grades 514 right against 540 and its Dice is .801 against .809.
+   - Ceilings: YOLO's classes with the ConvNeXt U-Net's detection reach macro-F1 .763 (needed .825); YOLO outlines for every fracture reach Dice .768 (needed .777).
+   - On the test set YOLO's ensemble looks best (macro-F1 .845), but the single models are not better and the difference is not significant.
+3. Literature, 2024–2026: eleven YOLO-based fracture and medical papers plus YOLO26 and RF-DETR. Gains are +1 to +4 points of mAP or accuracy over plain YOLO, all on one split with no seeds, tests or external hospital. Nobody else has published on HUSJA-UA.
+4. Report `Analysis/15_YOLO_Based_Method_Research.md`: the best YOLO design we can justify (Fracture-Aware Multi-Task YOLO, five modules each aimed at a measured gap) and its odds (about 1 in 10 to beat all baselines), and the recommendation: the robust network for unseen hospitals from `Analysis/14`, with the article's YOLOv8s-seg as a second arm.
+
+**Next**
+- You: pick the direction. Nothing is trained until you do.
+
+---
+
 ## 2026-12-03 · Step 33: Research for a new direction (no training)
 
 **Done (you)**
