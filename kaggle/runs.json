@@ -1410,5 +1410,35 @@
     "expected_minutes": 280,
     "estimate_note": "the ConvNeXt U-Net's decoder with the signed-distance and boundary heads; the teacher forward pass and the 0.75-scale pass from 40% of training on (about 1.7 times the ConvNeXt U-Net's step on average)",
     "about": "The training changes alone (Methods 1 and 2 of Analysis/13; decision run 2 of Stage A, and the training-only ablation of the Boundary-Guided Consensus Network): the ConvNeXt U-Net unchanged plus signed-distance and boundary heads, consensus-aware targets, the mean teacher and teacher-coupled border supervision; no frequency-aware fusion, no edge attention. 5 folds and the test set, seed 2026. Judged by the same pass rule. Launch from main (BRANCH = \"main\") after the pull request that adds it, in a second session at the same time as N2_bgc_full."
+  },
+  "N3_fracyolo": {
+    "step": "35",
+    "script": "scripts/train_fracyolo.py",
+    "pip": [
+      "ultralytics==8.4.219"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--model",
+      "yolov8s-seg.pt",
+      "--imgsz",
+      "1024",
+      "--epochs",
+      "100",
+      "--batch",
+      "8",
+      "--variant",
+      "full",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--est-fold-min",
+      "130"
+    ],
+    "expected_minutes": 210,
+    "estimate_note": "YOLOv8s-seg took 176 min on T4 x2 (register line 3); the finer prototypes with 1/2-resolution outlines, the fracture head and the intensity augmentation add an estimated 15-25%",
+    "about": "Fracture-Aware Multi-Task YOLO, the proposed method chosen by the person on 2026-12-04 (Analysis/15 section 9): YOLOv8s-seg with a fracture presence head, a location-then-grade head with deformable sampling and outline-trained attention, residual CBAM attention in the neck, prototypes at 1/2 resolution with a Dice term, and causality-inspired intensity augmentation. Same protocol as the YOLOv8s-seg baseline (COCO weights, 100 epochs, batch 8, final weights, threshold fitted out of fold). 5 folds and the test set. Judged by the pass rule of Analysis/15 section 9.3, fixed before the run. Launch from main (BRANCH = \"main\") after the pull request that adds it."
   }
 }

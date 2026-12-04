@@ -141,7 +141,7 @@ Name: **Fracture-Aware Multi-Task YOLO**. Base: YOLOv8s-seg at 1024 px (the arti
 | 1. Image-level fracture and class head | 51 missed fractures and 11 false alarms; YOLO's score is the best box confidence (AUC .975 against .995) | A small head on the pooled deepest features predicts fracture/no fracture and the 6 classes for the whole femur; the final score averages it with the box confidence | Yilmaz et al. 2025 (separate classifier beats YOLO alone); our mask-task analysis (learning the mask helps the class) |
 | 2. Location-then-grade head with task-aligned deformable sampling | 76 grade errors; 514 against 540 right on shared femurs | Classifies location first, then grade within the location, on features sampled inside the predicted mask | SCFAST-YOLO task-aligned dual head with deformable conv (2025); the dataset's own location → grade codes |
 | 3. Critical-region attention in the neck | Subtle undisplaced fractures (Garden I-II, Evans I-II are 26 of the 51 misses) | Attention that weighs regions with fracture-like texture | Fracture-YOLO critical-region selector (2025); residual CBAM (YOLOv8-AM) |
-| 4. Higher-resolution mask prototypes + Dice/boundary loss | Outline Dice .801 against .809 on shared femurs | Prototypes at 1/4 resolution instead of 1/8, plus a Dice + Lovász term in the mask loss | Domain-guided YOLO26 composite loss (2026) |
+| 4. Higher-resolution mask prototypes + Dice/boundary loss | Outline Dice .801 against .809 on shared femurs | Prototypes at 1/2 of the input resolution instead of 1/4, plus a Dice term in the mask loss (corrected 2026-12-04 after reading the Ultralytics code: YOLOv8-seg prototypes are already at 1/4, not 1/8; the Lovász term is dropped, see section 9) | Domain-guided YOLO26 composite loss (2026) |
 | 5. Causality-inspired intensity augmentation | FracAtlas AUC .922, specificity .52 | Random shallow conv nets change intensity and texture while keeping shape | Ouyang et al., IEEE TMI 2023 (`Analysis/14` section 2.2) |
 
 **Honest chances** (our judgement from section 1 and section 2, not a measurement):
@@ -211,3 +211,52 @@ Name: **Fracture-Aware Multi-Task YOLO**. Base: YOLOv8s-seg at 1024 px (the arti
 - [Ouyang et al., Causality-inspired single-source domain generalization (arXiv 2111.12525; IEEE TMI 2023)](https://arxiv.org/abs/2111.12525)
 
 Some numbers for the 2025–2026 papers come from reading the papers' tables; where a paper's text and tables disagree (Fracture-YOLO's parameter count, FracDetNet's mAP50, SCFAST-YOLO's speed), we quote the table. Our own numbers come from `scripts/yolo_gap_check.py`, the baseline table (`results/analysis/M1_baseline_table/report.md`) and the FracAtlas zero-shot summary (`results/N_fracatlas_zero_shot/summary.md`).
+
+---
+
+## 9. The person's choice and the plan fixed before any code result (2026-12-04)
+
+On 2026-12-04 the person chose **option 2, the Fracture-Aware Multi-Task YOLO**, as the main method. This section fixes every setting and the pass rule **before** the code is run on the data. Nothing here is tuned afterwards.
+
+### 9.1 The method, module by module (fixed settings)
+
+Base: YOLOv8s-seg from the official COCO weights, 1024 px, 100 epochs, batch 8, final weights, no validation-based choice: the same protocol as our YOLOv8s-seg baseline. Every new layer starts as "no change" (zero-initialised) where possible, so training begins from the article's model.
+
+| Module | What is built | Fixed settings |
+|---|---|---|
+| 1. Fracture presence head | From the three neck outputs: a 1×1 conv on the finest one (stride 8) plus the deepest one (stride 32) projected and upsampled, giving one 128-channel map. Average- and max-pooled over the image, then a linear layer gives one "fracture present" logit | Binary cross-entropy. Target: the training image contains at least one fracture outline (this stays correct when Ultralytics' mosaic puts four femurs in one image) |
+| 2. Location-then-grade head with deformable sampling | The same 128-channel map goes through a 3×3 deformable convolution (offsets start at zero, so it starts as a plain conv). A 1×1 conv gives a fracture attention map. Features are averaged with the attention as weights, then a small layer predicts the location (neck, pertrochanteric, subtrochanteric) and the grade within the location (low or high for neck and pertrochanteric; subtrochanteric has no grade) | Training: one pooled vector per outlined fracture, with the attention limited to that fracture's box. Losses: cross-entropy for the location, binary cross-entropy for the grade. The attention map is trained against the outline (binary cross-entropy). Prediction: the attention over the whole femur image |
+| 3. Critical-region attention in the neck | A residual CBAM block (channel then spatial attention) on each of the three neck outputs that feed the YOLO head | Output = x + γ · CBAM(x), γ a learned scalar starting at 0 |
+| 4. Finer mask prototypes and a Dice term | The prototype maps are upsampled ×2 (to 1/2 of the input) and refined by a residual 3×3 conv whose last batch-norm starts at zero. Training outlines are rasterised at 1/2 resolution (Ultralytics `mask_ratio` 2, default 4). The mask loss adds a soft Dice term, inside the box, to Ultralytics' cross-entropy | Dice weight 1.0 per fracture |
+| 5. Causality-inspired intensity augmentation | With probability 0.5 per training image: either a random shallow conv net (4 layers, random 1×1 or 3×3 kernels, leaky ReLU, output rescaled to the input's norm) blended with the original by a random weight, or two such views blended through a smooth random map. Applied to the grey image, then copied to the 3 channels | Ouyang et al. settings: 4 layers, 2 intermediate channels; blend weight uniform in [0, 1]; smooth map from a 4 × 4 random grid, bilinear |
+
+Loss weights: presence + location + grade = 1.0, attention map = 1.0, both scaled by the batch size like Ultralytics' own losses. These are round defaults set once, not tuned.
+
+### 9.2 The decision rule at prediction (fixed)
+
+For each femur image the model gives (a) YOLO's instances, each with a class, a confidence and a mask, and (b) the head's fracture probability p and its 5 class probabilities h₁…h₅ (location × grade).
+- Per-class score: q_c = 0.5 · h_c + 0.5 · (highest YOLO confidence of class c, 0 if none).
+- Fracture score: 0.5 · p + 0.5 · (highest YOLO confidence of any class). The fracture threshold is fitted on the out-of-fold femurs (Youden) and applied unchanged to the test set, as for every model.
+- Class: the class with the highest q_c.
+- Mask: the mask of YOLO's highest-confidence instance (class-agnostic).
+- 5-model test ensemble: p, h and the YOLO confidences are averaged over the 5 models first, then the same formulas; the mask is the majority vote of the models that call a fracture, as for the YOLO baseline.
+
+Also recorded in the same run, as secondary results (no extra training): "head only" (score p, class from h) and "YOLO only" (the article's rule on the same network).
+
+### 9.3 Pass rule (fixed now, before any run)
+
+The method passes only if **all three** hold:
+1. **Out-of-fold macro-F1 at least .845** (ConvNeXt U-Net .825 + .020), better than **both** ConvNeXt U-Net runs with paired bootstrap p < .05, and better than every one of the 10 baselines after Holm correction.
+2. **Out-of-fold Dice (missed fracture = 0) at least .767** (ConvNeXt U-Net .777 − .010). Dice cannot be raised much by any network on these outlines (`Analysis/14`), so it must not get worse; a gain is not required.
+3. **Test set, 5-model ensemble:** 6-class accuracy and macro-F1 not significantly lower than the ConvNeXt U-Net's (paired bootstrap, p ≥ .05 for "lower"). The numbers are reported next to the article's.
+
+Reported in any case, not part of the pass rule: the comparison with YOLOv8s-seg (the article's model) out of fold and on the test set, AUC, Garden I-II recall, specificity, IoU, HD95.
+
+**If it fails:** we stop and decide together. No reframing, no new settings, no second try with changed weights.
+**If it passes:** ablations (each of modules 1+2, 3, 4 and 5 removed once: 4 runs), a second seed, the FracAtlas zero-shot job and the explainability tests.
+
+### 9.4 Run plan
+
+1. Code: `src/femurseg/fracyolo.py` (model, loss, trainer, augmentation) and `scripts/train_fracyolo.py` (same folds, outputs and filing as the YOLO baseline). Unit tests and a CPU smoke run.
+2. One Kaggle run, `N3_fracyolo` (Save Version, two T4 GPUs, folds two at a time): about 3.5 h (the YOLO baseline took 2.9 h; the finer prototypes and the extra head add an estimated 15–25%).
+3. File the run and judge it with the scripts used for every earlier method, against the rule in 9.3.

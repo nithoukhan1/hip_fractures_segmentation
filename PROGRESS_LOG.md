@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-04 · Step 35: Build the Fracture-Aware Multi-Task YOLO (code and tests; no training yet)
+
+**Done (you)**
+- Picked "Fracture-Aware Multi-Task YOLO" on the decision card.
+
+**Done (me)**
+1. Fixed every setting, the decision rule and the pass rule before writing code (`Analysis/15` section 9). Pass: out-of-fold macro-F1 at least .845 and better than both ConvNeXt U-Net runs and all 10 baselines after Holm; out-of-fold Dice at least .767; test ensemble not significantly worse than the ConvNeXt U-Net.
+   - One correction to section 4: YOLOv8-seg prototypes are already at 1/4 resolution, so module 4 now goes to 1/2 resolution. The Lovász term is dropped; the Dice term stays.
+2. Code: `src/femurseg/fracyolo.py` (the five modules, the loss and the Ultralytics trainer) and `scripts/train_fracyolo.py` (same folds, protocol and output files as the YOLOv8s-seg baseline, plus "head only" and "YOLO only" results from the same run).
+   - The new layers start as "no change": at the start the network gives exactly the article's YOLOv8s-seg outputs (unit test).
+   - The deformable convolution is written in plain PyTorch, because torchvision's version crashed under Ultralytics' deterministic mode.
+3. Tests: `tests/test_fracyolo.py` (9 tests) and `tests/smoke_train_fracyolo.py` (5 folds on CPU, the test ensemble, the statistics scripts and the four ablation variants).
+4. Kaggle run `N3_fracyolo` added to `kaggle/runs.json` (about 3.5 h on two T4s).
+
+**Next**
+- You: merge the pull request, then launch `N3_fracyolo` with Save Version (`BRANCH = "main"`) and put the output zip in `results/_inbox/`.
+- Me: file the run and judge it against the pass rule.
+
+---
+
 ## 2026-12-04 · Step 34: Should the new method be built on YOLO? (research, no training)
 
 **Done (you)**
