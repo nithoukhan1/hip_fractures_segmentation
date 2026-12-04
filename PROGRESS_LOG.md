@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-04 · Step 34: Should the new method be built on YOLO? (research, no training)
+
+**Done (you)**
+- Asked whether a modified YOLO, the article's model family, could beat all our baselines, since every new method so far was built on the ConvNeXt U-Net and tied it. Asked whether our test set is comparable with the article's.
+
+**Done (me)**
+1. Test set: yes, it is the article's released test split (210 femurs, 146 x-rays), so our numbers sit next to the article's. Fair comparison is one model against one model; differences under about 4–5 accuracy points are not detectable on 210 femurs.
+2. YOLO gap check on our own files (`scripts/yolo_gap_check.py`, `results/analysis/yolo_gap/report.txt`):
+   - Out of fold, YOLOv8s-seg makes 175 errors against 121 for the ConvNeXt U-Net: 51 against 19 missed fractures, 11 against 3 false alarms, 76 against 65 grade errors.
+   - On the 624 fractured femurs both call, YOLO grades 514 right against 540 and its Dice is .801 against .809.
+   - Ceilings: YOLO's classes with the ConvNeXt U-Net's detection reach macro-F1 .763 (needed .825); YOLO outlines for every fracture reach Dice .768 (needed .777).
+   - On the test set YOLO's ensemble looks best (macro-F1 .845), but the single models are not better and the difference is not significant.
+3. Literature, 2024–2026: eleven YOLO-based fracture and medical papers plus YOLO26 and RF-DETR. Gains are +1 to +4 points of mAP or accuracy over plain YOLO, all on one split with no seeds, tests or external hospital. Nobody else has published on HUSJA-UA.
+4. Report `Analysis/15_YOLO_Based_Method_Research.md`: the best YOLO design we can justify (Fracture-Aware Multi-Task YOLO, five modules each aimed at a measured gap) and its odds (about 1 in 10 to beat all baselines), and the recommendation: the robust network for unseen hospitals from `Analysis/14`, with the article's YOLOv8s-seg as a second arm.
+
+**Next**
+- You: pick the direction. Nothing is trained until you do.
+
+---
+
 ## 2026-12-03 · Step 33: Research for a new direction (no training)
 
 **Done (you)**

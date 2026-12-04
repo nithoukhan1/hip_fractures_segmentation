@@ -1,0 +1,30 @@
+===== oof
+YOLOv8s-seg: threshold 0.127; femurs 1043; correct 868; macro-F1 0.744; missed fracture 51, false alarm 11, wrong location 37, wrong grade 76
+    Dice (missed = 0) 0.740; Dice if every fracture were called 0.768; missed by true class {1: 15, 2: 13, 3: 11, 4: 5, 5: 7}
+YOLO11s-seg: threshold 0.133; femurs 1043; correct 857; macro-F1 0.719; missed fracture 49, false alarm 16, wrong location 45, wrong grade 76
+    Dice (missed = 0) 0.743; Dice if every fracture were called 0.772; missed by true class {1: 17, 2: 13, 3: 9, 4: 4, 5: 6}
+SegFormer-B2: threshold 0.873; femurs 1043; correct 917; macro-F1 0.817; missed fracture 16, false alarm 11, wrong location 34, wrong grade 65
+    Dice (missed = 0) 0.766; Dice if every fracture were called 0.766; missed by true class {1: 5, 2: 5, 3: 5, 5: 1}
+ConvNeXt U-Net: threshold 0.018; femurs 1043; correct 922; macro-F1 0.825; missed fracture 19, false alarm 3, wrong location 34, wrong grade 65
+    Dice (missed = 0) 0.777; Dice if every fracture were called 0.777; missed by true class {1: 6, 2: 5, 3: 6, 5: 2}
+Segment-and-zoom: threshold 0.040; femurs 1043; correct 923; macro-F1 0.833; missed fracture 19, false alarm 5, wrong location 32, wrong grade 64
+    Dice (missed = 0) 0.781; Dice if every fracture were called 0.784; missed by true class {1: 6, 2: 7, 3: 4, 5: 2}
+Fractured femurs both YOLOv8s-seg and ConvNeXt U-Net call: 624
+    Dice YOLOv8s-seg 0.801 vs ConvNeXt U-Net 0.809
+    class right YOLOv8s-seg 514 vs ConvNeXt U-Net 540
+Ceiling 'YOLO class with ConvNeXt U-Net detection': correct 886 of 1043, macro-F1 0.763 (ConvNeXt U-Net itself 0.825)
+===== test ensemble
+YOLOv8s-seg: threshold 0.127; femurs 210; correct 185; macro-F1 0.845; missed fracture 5, false alarm 1, wrong location 2, wrong grade 17
+    Dice (missed = 0) 0.725; Dice if every fracture were called 0.725; missed by true class {1: 2, 3: 1, 4: 1, 5: 1}
+YOLO11s-seg: threshold 0.133; femurs 210; correct 179; macro-F1 0.801; missed fracture 4, false alarm 2, wrong location 4, wrong grade 21
+    Dice (missed = 0) 0.730; Dice if every fracture were called 0.730; missed by true class {1: 1, 4: 2, 5: 1}
+SegFormer-B2: threshold 0.873; femurs 210; correct 185; macro-F1 0.804; missed fracture 2, false alarm 0, wrong location 7, wrong grade 16
+    Dice (missed = 0) 0.737; Dice if every fracture were called 0.737; missed by true class {1: 2}
+ConvNeXt U-Net: threshold 0.018; femurs 210; correct 182; macro-F1 0.779; missed fracture 1, false alarm 0, wrong location 7, wrong grade 20
+    Dice (missed = 0) 0.744; Dice if every fracture were called 0.744; missed by true class {1: 1}
+Segment-and-zoom: threshold 0.040; femurs 210; correct 178; macro-F1 0.764; missed fracture 2, false alarm 1, wrong location 7, wrong grade 22
+    Dice (missed = 0) 0.743; Dice if every fracture were called 0.743; missed by true class {1: 2}
+Fractured femurs both YOLOv8s-seg and ConvNeXt U-Net call: 140
+    Dice YOLOv8s-seg 0.751 vs ConvNeXt U-Net 0.752
+    class right YOLOv8s-seg 121 vs ConvNeXt U-Net 115
+Ceiling 'YOLO class with ConvNeXt U-Net detection': correct 188 of 210, macro-F1 0.859 (ConvNeXt U-Net itself 0.779)

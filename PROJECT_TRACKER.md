@@ -57,6 +57,7 @@
 | N step 7 | New target: segmentation quality (Dice, IoU); Dice headroom check; candidate methods | **Done 2026-12-03 (Steps 30–31):** `Analysis/13` sections 1–12. You approved the Boundary-Guided Consensus Network (multi-component: frequency-aware fusion, edge-guided attention, boundary and distance heads, consensus-aware training) |
 | N step 8 | Build the Boundary-Guided Consensus Network; decision runs | **Done 2026-12-03 (Steps 31–32): neither run passes** (`Analysis/13` section 14). Full method: out-of-fold Dice .781 against .777/.778 (+.005/+.003, required +.010), test .728 against .744. Training changes only: ties (.776; test .746). Next is your decision |
 | N step 9 | Research a new direction after the Dice attempt | **Done 2026-12-03 (Step 33):** `Analysis/14`. On these outlines the network explains 0.3% of the Dice spread; the room is in external detection (FracAtlas specificity .30–.96). Recommended: a robust network for unseen hospitals. Waiting for your pick |
+| N step 10 | Should the new method be built on YOLO? | **Done 2026-12-04 (Step 34):** `Analysis/15`. Out of fold, YOLO trails the ConvNeXt U-Net in detection (51 against 19 missed), grading (514 against 540 right on shared femurs) and outline (.801 against .809); fixing detection alone reaches only macro-F1 .763 and Dice .768. Published YOLO modules add +1 to +4 points on one split. Recommended: the robust network for unseen hospitals with a YOLO arm; a YOLO-based main method has about 1 in 10. Waiting for your pick |
 
 ## Milestones
 | ID | Milestone | Target date | Status |
@@ -141,7 +142,7 @@
 | 2026-11-26 | Micro-batches set by the pre-flight (`S00_net_check`): 16 × 1 for DenseNet121, ConvNeXt-T, U-Net, DeepLabV3+ and ConvNeXt U-Net; 8 × 2 for EfficientNet-B4 and SegFormer | The protocol's rule (largest micro-batch under 85% of a T4); the optimiser still sees 16 images per update |
 
 ## Open questions
-- **Open 2026-12-03: which direction after the Boundary-Guided Consensus Network?** The research is done (`Analysis/14`); the person picks among four directions.
+- **Open 2026-12-03 (updated 2026-12-04): which direction after the Boundary-Guided Consensus Network?** The research is done (`Analysis/14`, and `Analysis/15` for a YOLO-based method); the person picks: robust network for unseen hospitals with a YOLO arm (recommended), a Fracture-Aware Multi-Task YOLO as the main method, or writing up as it stands.
 - **Resolved 2026-11-28: the plan of `Analysis/11` is approved; the fold-0 screening rules are in its section 7 and the screening runs are ready (Step 25).** Was: approve the plan of `Analysis/11` (standard metrics only; FracAtlas zero-shot external test; a new method, segment-and-zoom first, that must beat our own baselines; about 20–30 Kaggle hours). It replaces the second-backbone check.
 - Resolved 2026-11-28: the second-backbone check is not run; the plan of `Analysis/11` replaces it. Was: run the second-backbone check (ConvNeXt U-Net and SLG-Net with EfficientNetV2-S and the deletion test, about 6–8 h)? Recommended so that the deletion result is shown twice (Analysis/09 section 6).
 - Resolved 2026-11-26 (`S00_env_check_r2`): Kaggle's 104 val/ images are identical to the local ones; data, folds and file list all match.
