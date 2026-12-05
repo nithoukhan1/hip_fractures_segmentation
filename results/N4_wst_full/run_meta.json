@@ -1,0 +1,9 @@
+{
+  "run": "N4_wst_full",
+  "step": "39",
+  "git_commit": "bc3b8c60792c6aac30d5ad4ca9eaeb9de96d38ff",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net wst:convnext_tiny.fb_in22k_ft_in1k:full --size 1536x1024 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --extra-tests oracle,deletion --out /kaggle/working/results/N4_wst_full",
+  "started_utc": "2026-12-05T06:16:45Z",
+  "runtime_minutes": 226.54,
+  "exit_code": 0
+}

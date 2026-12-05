@@ -4,6 +4,25 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-05 · Step 40: Verdict on the Weak-Spot-Targeted Fracture Network: it fails Rule A
+
+**Done (you)**
+- Ran `N4_wst_full` on Kaggle (226 min, all 5 folds and the test set) and put the zip and notebook on the PC.
+
+**Done (me)**
+1. Filed the run (register line 52) and checked it: 5 folds, exit code 0, every out-of-fold and test femur predicted.
+2. Compared it with both ConvNeXt U-Net runs and all 10 baselines (`results/analysis/N4_wst_vs_baselines/`).
+3. Applied Rule A, fixed before any code (`Analysis/16` section 10):
+   - Out-of-fold macro-F1 .817 against .845 needed: **fails** (ConvNeXt U-Net .825; difference −.009, p = .49).
+   - Out-of-fold Dice .761 against .767 needed: **fails** (ConvNeXt U-Net .777, significantly higher).
+   - Test ensemble not lower than the ConvNeXt U-Net: holds (85.2% and .776 against 86.7% and .779).
+4. Found why: the grade errors did not move (Evans 41 against 42, Garden 23 against 23) although the zoom crop finds the fracture in 99% of cases; the evidence gate raised missed fractures from 19 to 26. Without the gate the network reaches .812, so no variant of this run passes.
+
+**Next**
+- You: decide the next direction. As fixed before the run, nothing is retried under this rule.
+
+---
+
 ## 2026-12-05 · Step 39: Build the Weak-Spot-Targeted Fracture Network and prepare its Kaggle run
 
 **Done (you)**
