@@ -1,0 +1,9 @@
+{
+  "run": "N3_fracyolo_predict",
+  "step": "36",
+  "git_commit": "79fdde4fe78de6915389714ddac5e8e8c35beed0",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_fracyolo.py --model yolov8s-seg.pt --imgsz 1024 --epochs 100 --batch 8 --variant full --weights-from N3_fracyolo --folds 0,1,2,3,4 --gpus 0,1 --est-fold-min 10 --out /kaggle/working/results/N3_fracyolo_predict",
+  "started_utc": "2026-12-05T04:08:54Z",
+  "runtime_minutes": 6.92,
+  "exit_code": 0
+}

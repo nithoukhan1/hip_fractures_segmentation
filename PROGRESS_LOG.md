@@ -4,6 +4,25 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-05 · Step 37: Verdict on the Fracture-Aware Multi-Task YOLO: it fails the pass rule
+
+**Done (you)**
+- Merged the fix, made a dataset of the 5 trained weight files and ran `N3_fracyolo_predict` on Kaggle (7 min).
+
+**Done (me)**
+1. Filed the run (register line 51) and checked it: 5 fold models, each trained 100 epochs, all out-of-fold and test femurs predicted.
+2. Compared it with both ConvNeXt U-Net runs and all 10 baselines (`results/analysis/N3_fracyolo_vs_baselines/`).
+3. Applied the pass rule fixed before training (`Analysis/15` section 9.6):
+   - Out-of-fold macro-F1 .724 against .845 needed: **fails** (ConvNeXt U-Net .825, significantly higher, p = .0002).
+   - Out-of-fold Dice .765 against .767 needed: **fails narrowly** (ConvNeXt U-Net .777).
+   - Test ensemble not lower than the ConvNeXt U-Net: holds (87.1% and .792 against 86.7% and .779).
+4. Found why: the presence head halved YOLO's missed fractures (51 to 24), but the new class head called most neck Garden I-II fractures Garden III-IV (5 of 57 right), which pulled macro-F1 below the article's YOLO (.744).
+
+**Next**
+- You: decide the next direction (decision card in the thread). As fixed before the run, nothing is retried under this rule.
+
+---
+
 ## 2026-12-04 · Step 36: The first Kaggle run trained, then stopped before predicting; fix and predict-only run
 
 **Done (you)**

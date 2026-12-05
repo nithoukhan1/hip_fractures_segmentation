@@ -1,0 +1,3 @@
+[fold 4] variant full: 835 training femurs, 208 held out, 210 test
+[fold 4] predict only, weights /kaggle/input/datasets/nettokhan/n3-fracyolo/fold4/weights/last.pt (md5 64478711a00941f719de58174804d492)
+[fold 4] done in 1.48 min

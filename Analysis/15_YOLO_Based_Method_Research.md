@@ -267,3 +267,26 @@ Reported in any case, not part of the pass rule: the comparison with YOLOv8s-seg
 2. **Why the tests missed it.** Training uses automatic mixed precision, which casts the vector by itself; the unit tests and the CPU smoke run never use half precision. The run itself is not affected: the 100 training epochs ran as planned.
 3. **Fix (Step 36).** The pooled vector is now returned in the dtype of the features, so the head runs in float32, mixed precision and half precision. Training is numerically unchanged, because under mixed precision the following layer already cast the vector to half. A new unit test runs the whole model in half precision and checks that its probabilities match float32; it fails on the old code.
 4. **Recovery without retraining.** `scripts/train_fracyolo.py --weights-from N3_fracyolo` loads each fold's final weights (`last.pt`, the weights the protocol uses) from the earlier version's output and writes the predictions with the same settings, decision rule and threshold rule, exactly as the first run would have after training. The CPU smoke test checks that this mode gives the same per-case results as a run that trains and predicts in one go. Kaggle run `N3_fracyolo_predict` (about 35 min). The pass rule of section 9.3 applies to its results unchanged.
+5. **Recovery run.** `N3_fracyolo_predict` (code at 79fdde4, 2026-12-05) loaded the 5 final weight files (each trained 100 epochs; md5 in each `fold_meta.json`) and wrote all out-of-fold and test predictions in 6.9 min. Filed as register line 51.
+
+### 9.6 Verdict against the pass rule: the method FAILS (2026-12-05)
+
+Statistics: `results/analysis/N3_fracyolo_vs_baselines/` (`scripts/run_stats.py`, paired bootstrap by x-ray, Holm across the 11 comparisons).
+
+| Part of the pass rule | Required | Fracture-Aware Multi-Task YOLO | Result |
+|---|---|---|---|
+| 1. Out-of-fold macro-F1 | at least .845, and better than both ConvNeXt U-Net runs (p < .05) and all 10 baselines after Holm | **.724**; ConvNeXt U-Net .825 and .825 (difference −.101, p = .0002 each); significantly LOWER than 6 of the 10 baselines after Holm, better than none | **Fails** |
+| 2. Out-of-fold Dice (missed = 0) | at least .767 | **.765** (ConvNeXt U-Net .777) | **Fails, narrowly** |
+| 3. Test-set 5-model ensemble not significantly lower than ConvNeXt U-Net | p ≥ .05 for "lower" | accuracy 87.1% against 86.7% (p = 1.0); macro-F1 .792 against .779 (p = .73) | Holds |
+
+All three parts had to hold, so the method fails. As fixed in section 9.3, we stop and decide together; no setting is changed and no second try is made under this rule.
+
+**Why it failed (out of fold, 1,043 femurs):**
+1. **Detection got better, as module 1 intended.** Missed fractures fell from 51 (the article's YOLOv8s-seg) to 24, and false alarms from 11 to 8. The ConvNeXt U-Net misses 19.
+2. **Grading got worse, and that sank macro-F1.** Wrong classes on detected fractures rose from 113 (YOLOv8s-seg) to 133 (ConvNeXt U-Net: 99). Most of the loss is in neck Garden I-II, the smallest class (57 femurs): YOLO's own top box gets 35 of them right, the head's class argmax only 5 (it calls 37 of them Garden III-IV), and the fixed 50/50 mix gets 12. Per-class F1 of Garden I-II: .308 against .492 for YOLOv8s-seg and .620 for the ConvNeXt U-Net. The head's grade loss was not weighted by class, so it learnt the majority grade.
+3. **The outline improved but not enough.** Dice .765 against .740 for YOLOv8s-seg (finer prototypes and the Dice term helped, and fewer missed fractures count as 0), still below the ConvNeXt U-Net's .777.
+4. **Secondary results from the same run (reported, not used for the verdict):** "YOLO only" (the article's rule on this network) reaches out-of-fold macro-F1 .765, above YOLOv8s-seg's .744 but far below the .845 needed and the ConvNeXt U-Net's .825; "head only" .679. So no rule on this network would have passed.
+5. **Test set:** accuracy 87.1% and macro-F1 .792 are level with the ConvNeXt U-Net (86.7%, .779) and the article (86.19%), with differences far inside what 210 femurs can detect (section 0).
+
+**What this means.** Like segment-and-zoom (`Analysis/11`) and the Boundary-Guided Consensus Network (`Analysis/13`), the YOLO-based method does not beat the ConvNeXt U-Net on these labels. The finding that does hold: a presence head halves YOLO's missed fractures (51 to 24) with no extra cost at prediction, but on this dataset that does not carry into the 6-class result.
+

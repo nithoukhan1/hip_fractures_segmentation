@@ -1,0 +1,19 @@
+{
+  "fold": 4,
+  "device": "0",
+  "variant": "full",
+  "gpu": "Tesla T4",
+  "n_train": 835,
+  "n_held_out": 208,
+  "n_test": 210,
+  "train_minutes": 0.14,
+  "total_minutes": 1.48,
+  "weights": "/kaggle/input/datasets/nettokhan/n3-fracyolo/fold4/weights/last.pt",
+  "weights_md5": "64478711a00941f719de58174804d492",
+  "predict_only": true,
+  "weights_from": "N3_fracyolo",
+  "ultralytics": "8.4.219",
+  "torch": "2.11.0+cu130",
+  "python": "3.13.16",
+  "peak_gpu_memory_gb": 3.72
+}
