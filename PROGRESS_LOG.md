@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-05 · Step 38: Design a new method from the weak spots of every earlier method (no training)
+
+**Done (you)**
+- Asked for a new model designed from where each earlier method failed, so that it hits those weak spots and performs well.
+
+**Done (me)**
+1. Re-read all 28 five-fold runs with a new script (`scripts/weak_spot_check.py` → `results/analysis/weak_spots/report.txt`). The ConvNeXt U-Net's 121 out-of-fold errors: pertrochanteric grade 35%, neck against pertrochanteric 21%, Garden I-II against III-IV 19%, missed 16%. On FracAtlas it calls 54 of 125 healthy hips fractured.
+2. Listed what each method fixed and what it broke. Example: region plus geometry was the best single run (.838) and fixed location and Garden I-II, but tripled false alarms; every extra SLG-Net module lowered macro-F1.
+3. Measured the room left. 36 femurs are wrong in all 28 runs (31 with at least 80% of runs agreeing on another class). Averaging 20 networks gives .842, which is +.016 over the ConvNeXt U-Net with p = .089: not significant. Published reader agreement on these grades is only moderate (kappa about .3 to .6).
+4. Designed the Weak-Spot-Targeted Fracture Network (`Analysis/16` section 5), with one module per weak spot: geometry-grounded location, fracture-zoom grading, disagreement-aware grade targets, two-view equal averaging, and an evidence-gated decision with intensity augmentation.
+5. Wrote two pass rules: A, superiority (about 1 in 10), and B, no trade-off in domain and on FracAtlas (about 1 in 3; no trained model meets it today).
+
+**Next**
+- You: pick Rule A or Rule B (decision card).
+- Me: fix the rule, build and test the network, add the Kaggle run.
+
+---
+
 ## 2026-12-05 · Step 37: Verdict on the Fracture-Aware Multi-Task YOLO: it fails the pass rule
 
 **Done (you)**
