@@ -193,3 +193,40 @@ The claim a pass supports: "the only model that loses to no baseline on any endp
 - Hekler A, Kuhn L, Buettner F. Beyond overconfidence: model advances and domain shifts redefine calibration in neural networks. arXiv 2506.09593 (2025). https://arxiv.org/html/2506.09593v1
 - Ouyang C et al. Causality-inspired single-source domain generalization for medical image segmentation. *IEEE Transactions on Medical Imaging* 2023 (`Analysis/14`, `Analysis/15`).
 - Our own reports: `Analysis/06` (SLG-Net), `Analysis/08` (RefFrac), `Analysis/11` (segment-and-zoom, FracAtlas), `Analysis/13` (Boundary-Guided Consensus Network), `Analysis/14` (label limit), `Analysis/15` (Fracture-Aware Multi-Task YOLO).
+
+## 9. The person's choice and the rule fixed before any code (2026-12-05)
+
+The person picked **Rule A, superiority** (2026-12-05 05:23 UTC): "if we succeed the greater part is done, and we can put generalisation in future work if we don't succeed in Rule B later." Fixed now, before any code or result:
+
+### 9.1 Pass rule (decides pass or fail)
+
+All three must hold. They are the same as `Analysis/15` section 9.3:
+1. **Out-of-fold macro-F1 at least .845.** It must also be better than **both** ConvNeXt U-Net runs (`S10_m0_convnext_unet`, `A1_m0_deletion`) with paired bootstrap p < .05, and better than every one of the 10 baselines after Holm correction. The scripts are `scripts/run_stats.py --pairs ... --family-holm`, as used for the YOLO verdict (`results/analysis/N3_fracyolo_vs_baselines`).
+2. **Out-of-fold Dice (missed fracture = 0) at least .767.**
+3. **Test set, 5-model ensemble:** 6-class accuracy and macro-F1 not significantly lower than the ConvNeXt U-Net's (paired bootstrap, p ≥ .05 for "lower").
+
+**If it fails:** we stop and decide together. Nothing is retried with changed settings under this rule.
+
+### 9.2 Secondary (reported, never part of the pass or fail)
+
+- **FracAtlas zero-shot,** run by the person after the main run: sensitivity, specificity, F1, AUC, Dice, and the Rule B checks of section 6. If they fail, generalisation goes to future work.
+- The comparison with YOLOv8s-seg (the article's model), AUC, Garden I-II recall, IoU, HD95.
+- The two members alone ("whole-femur member only", "zoom member only") from the same run.
+
+**If it passes:** ablations (Modules 1, 2, 3 and 5 removed once each), a second seed, FracAtlas and explainability (pointing game of the crop, deletion test).
+
+### 9.3 Fixed settings (no tuning)
+
+The ConvNeXt U-Net protocol (`scripts/train_net.py`): ConvNeXt-T (`convnext_tiny.fb_in22k_ft_in1k`), 60 epochs, batch 16 (micro-batches as the GPU allows), AdamW, the same learning rate, schedule and augmentation, mixed precision, final weights, threshold = out-of-fold Youden, and a test ensemble of the 5 fold models.
+
+Input is at full resolution, 1536 × 1024. As in segment-and-zoom, the global path sees it averaged down to 768 × 512.
+
+| Module | Setting |
+|---|---|
+| 1 | Region pooling of the 1/16 and 1/32 features plus the 8 geometry numbers (64-value embedding), as in the region-and-geometry run |
+| 2 | Crop window 640, zoom input 512, jitter ±32, teacher forcing over the first 30 epochs for the crop centre and the geometry mask |
+| 3 | ε = 0.1 within the location |
+| 4 | Weights 0.5 / 0.5; one cross-entropy per member, weight 1 each; mask loss as in the ConvNeXt U-Net |
+| 5 | A₅₀ = median released fracture area of the fold's training femurs, at the input size; score = sqrt(p_image × A / (A + A₅₀)); intensity augmentation with probability 0.5 (4 layers, 2 channels, 4 × 4 mixing grid) |
+
+Kaggle run `N4_wst_full` covers 5 folds and the test set, with the deletion and oracle tests.
