@@ -39,10 +39,7 @@ HEAD_CHANNELS = 128
 HEAD_LOSS_WEIGHT = 1.0      # presence + location + grade
 ATTN_LOSS_WEIGHT = 1.0      # attention map against the outline
 DICE_WEIGHT = 1.0           # soft Dice term added to the mask loss, per fracture
-AUG_PROB = 0.5              # probability of the intensity augmentation per training image
-GIN_LAYERS = 4
-GIN_CHANNELS = 2
-IPA_GRID = 4
+from .intensity import AUG_PROB, GIN_CHANNELS, GIN_LAYERS, IPA_GRID, _gin, intensity_augment  # noqa: E402,F401
 SCORE_MIX = 0.5             # weight of the head in the fracture score and the per-class score
 
 # YOLO class id -> location (0 neck, 1 pertrochanteric, 2 subtrochanteric) and grade (0 low, 1 high, -1 none).
@@ -315,42 +312,7 @@ class FracSegLoss(v8SegmentationLoss):
 # ------------------------------------------------------------------------------------------ augmentation
 
 
-def _gin(x1):
-    """One random shallow conv net (Ouyang et al.): x1 (1, 1, H, W) -> same shape, rescaled to x1's norm."""
-    h, c_in = x1, 1
-    for layer in range(GIN_LAYERS):
-        c_out = 1 if layer == GIN_LAYERS - 1 else GIN_CHANNELS
-        k = random.choice((1, 3))
-        w = torch.randn(c_out, c_in, k, k, device=x1.device)
-        b = torch.randn(c_out, device=x1.device)
-        h = F.conv2d(h, w, b, padding=k // 2)
-        if layer < GIN_LAYERS - 1:
-            h = F.leaky_relu(h, 0.2)
-        c_in = c_out
-    return h / (h.norm() + 1e-6) * x1.norm()
-
-
-def intensity_augment(img, p: float = AUG_PROB):
-    """Module 5 on a batch in [0, 1] (B, 3, H, W): per image with probability p, either a random-net view blended with
-    the original by a uniform weight, or two random-net views blended through a smooth random map. Works on the grey
-    image and copies it to the three channels; the result is rescaled to the input's range."""
-    out = img.clone()
-    with torch.autocast(device_type=img.device.type, enabled=False):
-        for i in range(img.shape[0]):
-            if random.random() >= p:
-                continue
-            x = img[i:i + 1].float().mean(1, keepdim=True)
-            if random.random() < 0.5:
-                alpha = random.random()
-                y = alpha * _gin(x) + (1 - alpha) * x
-            else:
-                m = F.interpolate(torch.rand(1, 1, IPA_GRID, IPA_GRID, device=img.device), size=x.shape[-2:],
-                                  mode="bilinear", align_corners=True)
-                y = m * _gin(x) + (1 - m) * _gin(x)
-            lo, hi = x.min(), x.max()
-            y = (y - y.min()) / (y.max() - y.min() + 1e-6) * (hi - lo) + lo
-            out[i] = y.expand(-1, 3, -1, -1)[0].to(img.dtype)
-    return out
+# _gin and intensity_augment live in femurseg.intensity (shared with the Weak-Spot-Targeted Fracture Network).
 
 
 # ----------------------------------------------------------------------------------------------- trainer

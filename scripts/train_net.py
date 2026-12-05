@@ -90,16 +90,20 @@ from femurseg.evaluation import evaluate, read_csv, scalar_summary, seg_case, wr
 from femurseg.nets import TOPK, build_net, make_loss, param_groups, parse_net, postprocess  # noqa: E402
 from femurseg.runner import argv_without, file_md5, git_commit, run_folds  # noqa: E402
 from femurseg.slg import priors_from_counts  # noqa: E402
+from femurseg import wstnet as WN  # noqa: E402
 from femurseg import zoomnet as ZN  # noqa: E402
+from femurseg.intensity import AUG_PROB  # noqa: E402
 from femurseg import bgcnet as BG  # noqa: E402
-from femurseg.torchdata import Cache, FemurDataset, RefFemurDataset, build_cache, normalize, worker_init_fn  # noqa: E402
+from femurseg.torchdata import (Cache, FemurDataset, RefFemurDataset, build_cache, normalize,  # noqa: E402
+                                normalize_augmented, worker_init_fn)
 
 PLAIN_TAU = 0.5
 EXTRA_TESTS = {"slg": ("oracle", "deletion"),       # SLG-Net; "deletion" also writes "deletion_control"
                "m0": ("deletion",),                 # M0: deletion only (its head never sees the mask, so no oracle)
                "ref": tuple(RN.TEST_POLICY),         # RefFrac: self, random, fractured, retrieved, blind
                "zoom": ("oracle", "deletion"),      # segment-and-zoom: oracle = crop at the released mask
-               "bgc": ("deletion",)}                # Boundary-Guided Consensus Network: deletion (head never sees the mask)
+               "bgc": ("deletion",),                # Boundary-Guided Consensus Network: deletion (head never sees the mask)
+               "wst": ("oracle", "deletion")}       # Weak-Spot-Targeted Fracture Network: oracle = heads and crop at the released mask
 TEST_MODES = {"oracle": ("oracle",), "deletion": ("deletion", "deletion_control"), **{t: (t,) for t in RN.TEST_POLICY}}
 REF_TABLES = REPO / "results" / "R00_reference_bank_r2"  # the fixed reference table of step B-1 (Analysis/07 §9)
 REF_COLS = ["file", "split", "fold", "model", "cls6_true", "mode", "source", "refs", "diff_hit", "diff_chance",
@@ -196,6 +200,11 @@ def parse_args(argv=None) -> argparse.Namespace:
                                              "only SLG-Net (--net slg:...), M0 (--net m0:..., deletion) and "
                                              "RefFrac (--net ref:...) have tests"))
     args.modes = ["base"] + [m for t in args.test_list for m in TEST_MODES[t]]
+    if kind == "wst":  # secondary results from the same run: each member alone (Analysis/16 section 9.2)
+        from femurseg.wstnet import VARIANTS as WST_VARIANTS
+
+        variant = args.net.split(":")[-1]
+        args.modes += ["member_whole"] + (["member_zoom"] if WST_VARIANTS.get(variant, {}).get("zoom") else [])
     if kind == "ref":
         try:
             ref_cfg(args, parse_net(args.net))
@@ -219,7 +228,7 @@ def ref_cfg(args, spec) -> dict:
 def model_inputs(spec, gt=None, tf_prob: float = 0.0, refs=None) -> dict:
     """Extra forward arguments: SLG-Net gets the released mask for teacher forcing or the oracle test; RefFrac gets
     the reference images (B k, 3, H, W)."""
-    if spec.kind in ("slg", "zoom") and gt is not None:  # segment-and-zoom: the crop centre (teacher forcing)
+    if spec.kind in ("slg", "zoom", "wst") and gt is not None:  # segment-and-zoom: the crop centre (teacher forcing)
         return {"gt": gt, "tf_prob": tf_prob}
     if spec.kind == "ref" and refs is not None:
         return {"refs": refs}
@@ -283,6 +292,12 @@ def run_fold(args) -> None:
           f"device {dev}", flush=True)
 
     model = build_net(spec, pretrained=not args.no_pretrained, drop_rate=args.drop_rate, **net_options(args))
+    wst_cfg = None
+    if spec.kind == "wst":  # Module 5: median released fracture area of this fold's training femurs, at the input size
+        wst_cfg = WN.parse_variant(spec.variant)
+        model.a50.fill_(WN.a50_from_masks(cache.masks[j] for j in cache.rows(train)))
+        print(f"[fold {k}] Weak-Spot-Targeted Fracture Network {spec.variant}: {wst_cfg}; A50 = "
+              f"{float(model.a50):.0f} pixels", flush=True)
     model = model.to(dev).to(memory_format=torch.channels_last)
     counts = Counter(r.cls6 for r in train)
     priors = priors_from_counts(counts) if spec.kind == "slg" else None  # logit adjustment: training fold only
@@ -333,7 +348,7 @@ def run_fold(args) -> None:
         opt.zero_grad(set_to_none=True)
         for i, batch in enumerate(dl):
             x, m, y = batch[0], batch[1], batch[2]
-            x = normalize(x, dev)
+            x = normalize_augmented(x, dev) if (wst_cfg is not None and wst_cfg["gate"]) else normalize(x, dev)
             m, y = m.to(dev, non_blocking=True).long(), y.to(dev, non_blocking=True).long()
             refs = normalize(batch[3].flatten(0, 1), dev) if len(batch) > 3 else None  # RefFrac: (B k, 3, H, W)
             tf_prob = max(0.0, 1.0 - micro_step / tf_steps) if tf_steps > 0 else 0.0
@@ -363,7 +378,7 @@ def run_fold(args) -> None:
             n += 1
         row = {"epoch": epoch, "lr": round(opt.param_groups[0]["lr"], 8),
                **{name: round(v / max(n, 1), 5) for name, v in sums.items()}, "seconds": round(time.time() - te, 1)}
-        if spec.kind in ("slg", "zoom"):
+        if spec.kind in ("slg", "zoom", "wst"):
             row["tf_prob"] = round(tf_prob, 4)  # chance of the released mask in the epoch's last step
         curve.append(row)
         print(f"[fold {k}] epoch {epoch}/{args.epochs} " + " ".join(f"{a} {b}" for a, b in row.items() if a != "epoch"),
@@ -421,6 +436,11 @@ def run_fold(args) -> None:
     if spec.kind == "zoom":
         slg_meta = {"tf_epochs": args.tf_epochs, "window": args.zoom_window, "zoom_input": args.zoom_input,
                     "jitter": ZN.JITTER, "aux_weight": ZN.AUX_WEIGHT, "extra_tests": args.test_list}
+    if spec.kind == "wst":
+        slg_meta = {"variant": spec.variant, **wst_cfg, "a50_pixels": float(model.a50), "smooth": WN.SMOOTH,
+                    "member_weight": WN.MEMBER_WEIGHT, "aug_prob": AUG_PROB if wst_cfg["gate"] else 0.0,
+                    "tf_epochs": args.tf_epochs, "window": args.zoom_window, "zoom_input": args.zoom_input,
+                    "jitter": ZN.JITTER, "extra_tests": args.test_list}
     if spec.kind == "bgc":
         slg_meta = {"variant": spec.variant, **bgc["cfg"], "settings": BG.settings(),
                     "correction_onset_step": bgc["onset"], "saved_model": "teacher" if bgc["teacher"] else "student",
@@ -548,7 +568,12 @@ def predict_cases(model, spec, cache: Cache, recs, args, dev, k: int, map_dir: P
                 continue
             pp = run(x)
             base = add("base", pp, chunk, idx, save_maps=True)
-            if spec.kind == "zoom" and zoom_out is not None:
+            for mode in ("member_whole", "member_zoom"):  # Weak-Spot-Targeted Fracture Network: each member alone
+                if mode in rows:
+                    pm = pp["p_" + mode.split("_")[1]].float()
+                    add(mode, {"conf": pm[:, 1:], "score": 1.0 - pm[:, 0], "top_cls6": pm[:, 1:].argmax(1) + 1,
+                               "fmap": None}, chunk, idx, False, copy_seg_from=base)
+            if spec.kind in ("zoom", "wst") and zoom_out is not None and "centre" in pp:
                 cen = pp["centre"].float().cpu().numpy()
                 for j, rec in enumerate(chunk):
                     zi = {"file": rec.file, "split": rec.split, "fold": rec.fold, "model": k, "cls6_true": rec.cls6,
@@ -938,7 +963,11 @@ def aggregate(args, cache: Cache, done: list[int], skipped: list[int], failed: l
     if modes:  # tests, at the run's own OOF threshold (SLG-Net: Analysis/06 §5; RefFrac: Analysis/08 §2.6)
         res["tests"] = {}
         for m in modes:
-            blk: dict = {"oof": evaluate(oof_m[m], tau_oof), "effects_oof": test_effects(oof, oof_m[m], tau_oof)}
+            tau_m = tau_oof
+            if m.startswith("member_"):  # a member alone is another decision rule: its own out-of-fold threshold
+                tau_m = M.youden_threshold([r["cls6_true"] > 0 for r in oof_m[m]], [r["score"] for r in oof_m[m]])
+            blk: dict = {"oof": evaluate(oof_m[m], tau_m), "effects_oof": test_effects(oof, oof_m[m], tau_m),
+                         "threshold": tau_m}
             if spec.kind == "ref":  # a reference can also make a healthy femur look fractured
                 blk["effects_healthy_oof"] = test_effects(oof, oof_m[m], tau_oof, fractured=False)
             write_csv(args.out / f"per_case_oof_{m}.csv", oof_m[m])
@@ -948,8 +977,8 @@ def aggregate(args, cache: Cache, done: list[int], skipped: list[int], failed: l
                     # SLG-Net: classification only (no maps in its test modes); RefFrac saves maps in every mode
                     mode_maps = maps.parent / f"test_{m}" if (spec.kind == "ref" and maps is not None) else None
                     ens_m = ensemble_rows(test_m[m], cache, mode_maps)
-                    blk["test_ensemble"] = evaluate(ens_m, tau_oof)
-                    blk["effects_test_ensemble"] = test_effects(ens, ens_m, tau_oof)
+                    blk["test_ensemble"] = evaluate(ens_m, tau_m)
+                    blk["effects_test_ensemble"] = test_effects(ens, ens_m, tau_m)
                     if spec.kind == "ref":
                         blk["effects_healthy_test_ensemble"] = test_effects(ens, ens_m, tau_oof, fractured=False)
                     write_csv(args.out / f"per_case_test_ensemble_{m}.csv", ens_m)
@@ -964,7 +993,7 @@ def aggregate(args, cache: Cache, done: list[int], skipped: list[int], failed: l
             res["tests"]["deletion_control"]["control_placement_oof"] = dict(placed)
     if spec.kind == "ref":
         res["reference"] = reference_summary(args, done)
-    if spec.kind == "zoom":
+    if spec.kind in ("zoom", "wst"):
         res["zoom"] = zoom_summary(args, done)
     return res
 
@@ -1061,6 +1090,12 @@ def write_summary(args, res: dict) -> None:
                     f"predicted mask, resampled to {args.zoom_input} x {args.zoom_input}; "
                     + (f"teacher forcing of the crop centre over {args.tf_epochs:g} epochs" if args.tf_epochs > 0
                        else "no teacher forcing") + ".")
+    if spec.kind == "wst":
+        slg_text = (f" Weak-Spot-Targeted Fracture Network {spec.variant} (Analysis/16 section 9.3): modules on "
+                    + ", ".join(n for n, on in WN.parse_variant(spec.variant).items() if on)
+                    + f"; crop {args.zoom_window} -> {args.zoom_input}, grade smoothing {WN.SMOOTH}, member weights "
+                    f"{WN.MEMBER_WEIGHT}; teacher forcing over {args.tf_epochs:g} epochs. Member-alone rows use their "
+                    "own out-of-fold thresholds.")
     if spec.kind == "ref":
         rc = ref_cfg(args, spec)
         slg_text = (f" RefFrac {spec.variant}: {rc['k']} reference(s) per femur ({rc['policy']}), alignment "
@@ -1105,7 +1140,8 @@ def write_summary(args, res: dict) -> None:
     elif res.get("tests"):
         test_col = (lambda blk: f" {f(blk, 'test_ensemble', 'accuracy_6class', 100, 1)} |") if has_test else (lambda blk: "")
         lines += ["", "## Interpretability tests (" + {"slg": "SLG-Net, Analysis/06 §5",
-                                                    "zoom": "segment-and-zoom network, Analysis/11"}.get(
+                                                    "zoom": "segment-and-zoom network, Analysis/11",
+                                                    "wst": "Weak-Spot-Targeted Fracture Network, Analysis/16"}.get(
                       spec.kind, "M0, Analysis/06 §13") + "), at the OOF threshold", "",
                   "| Mode | OOF 6-class accuracy (%) | OOF macro-F1 | OOF Garden I-II recall | Change of P(true class), "
                   "fractured | Correct fractured femurs that become wrong |" + (" Test ensemble accuracy (%) |" if has_test else ""),

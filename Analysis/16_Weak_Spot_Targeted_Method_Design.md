@@ -230,3 +230,12 @@ Input is at full resolution, 1536 × 1024. As in segment-and-zoom, the global pa
 | 5 | A₅₀ = median released fracture area of the fold's training femurs, at the input size; score = sqrt(p_image × A / (A + A₅₀)); intensity augmentation with probability 0.5 (4 layers, 2 channels, 4 × 4 mixing grid) |
 
 Kaggle run `N4_wst_full` covers 5 folds and the test set, with the deletion and oracle tests.
+
+### 9.4 Code (Step 39, 2026-12-05)
+
+- `src/femurseg/wstnet.py`: the network, its loss and its decision rule. It is selected in `scripts/train_net.py` with `--net wst:<encoder>:<variant>`. The variants are `full`, and `nogeom`, `nozoom`, `nosmooth`, `nogate` (each with one module removed, for the ablations, used only if the rule passes).
+- `src/femurseg/intensity.py`: the intensity augmentation, moved out of the Fracture-Aware Multi-Task YOLO so that both use the same code.
+- A₅₀ is computed from the fold's training masks before training and saved with the weights, so the FracAtlas test (`scripts/eval_fracatlas.py`) uses the same gate.
+- The two members are written as their own rows ("member whole", "member zoom", each with its own out-of-fold Youden threshold, without the gate), so the secondary results of section 9.2 come from the same run.
+- Checks: 10 unit tests (`tests/test_wstnet.py`), including a half-precision forward pass (the failure that stopped the YOLO run), and a CPU smoke run of training and prediction (`tests/smoke_train_wstnet.py`). All 128 unit tests pass.
+

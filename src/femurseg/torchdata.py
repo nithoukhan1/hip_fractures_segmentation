@@ -264,3 +264,17 @@ def normalize(x, device):
     mean = torch.tensor(IMAGENET_MEAN, device=x.device).view(1, 3, 1, 1)
     std = torch.tensor(IMAGENET_STD, device=x.device).view(1, 3, 1, 1)
     return ((x - mean) / std).contiguous(memory_format=torch.channels_last)
+
+
+def normalize_augmented(x, device, p: float | None = None):
+    """normalize() with the causality-inspired intensity augmentation (femurseg.intensity) applied to each training
+    image with probability p (default AUG_PROB) before the ImageNet normalisation."""
+    import torch
+
+    from .intensity import AUG_PROB, intensity_augment
+
+    x = x.to(device, non_blocking=True).float().div_(255.0).expand(-1, 3, -1, -1)
+    x = intensity_augment(x, AUG_PROB if p is None else p)
+    mean = torch.tensor(IMAGENET_MEAN, device=x.device).view(1, 3, 1, 1)
+    std = torch.tensor(IMAGENET_STD, device=x.device).view(1, 3, 1, 1)
+    return ((x - mean) / std).contiguous(memory_format=torch.channels_last)

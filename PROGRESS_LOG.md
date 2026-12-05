@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-05 · Step 39: Build the Weak-Spot-Targeted Fracture Network and prepare its Kaggle run
+
+**Done (you)**
+- Picked Rule A, superiority, with FracAtlas as a secondary result that goes to future work if it fails.
+
+**Done (me)**
+1. Fixed Rule A in `Analysis/16` section 9 before writing any code: out-of-fold macro-F1 at least .845 and significantly better than both ConvNeXt U-Net runs and (after Holm) all 10 baselines; out-of-fold Dice at least .767; test ensemble not significantly lower than the ConvNeXt U-Net.
+2. Built the network (`src/femurseg/wstnet.py`) on the ConvNeXt U-Net, with its decoder unchanged: mask geometry for location, a zoom member with its own encoder, grade smoothing within the location, fixed 0.5/0.5 averaging, and the evidence-gated score. The intensity augmentation now lives in `src/femurseg/intensity.py`, shared with the YOLO method.
+3. Connected it to `scripts/train_net.py`: the gate threshold A₅₀ is set per fold from the training masks and saved with the weights; the two members are written as their own rows for the secondary results.
+4. Tested it: 10 new unit tests (including half precision, the bug that stopped the YOLO run) and a CPU smoke run of training and prediction on 2 folds plus the ablation variants. All 128 unit tests pass.
+5. Added the Kaggle run `N4_wst_full` (5 folds and the test set, about 4.5 h on T4 x2).
+
+**Next**
+- You: launch `N4_wst_full` on Kaggle (steps in the thread) and put the zip in `results/_inbox/`.
+- Me: file the run and apply Rule A step by step.
+
+---
+
 ## 2026-12-05 · Step 38: Design a new method from the weak spots of every earlier method (no training)
 
 **Done (you)**
