@@ -1519,5 +1519,92 @@
     ],
     "expected_minutes": 15,
     "about": "FracAtlas external test, zero-shot, of the Weak-Spot-Targeted Fracture Network (N4_wst_full), exactly as N_fracatlas_zero_shot; the secondary result of Analysis/16 section 9.2. Needs two inputs besides the HUSJA-UA dataset: the FracAtlas dataset made from FracAtlas_kaggle (crops) and a dataset made from the N4_wst_full version's output (it holds work/N4_wst_full/weights/fold0.pt-fold4.pt). Launch from main (BRANCH = \"main\") after the pull request that adds it."
+  },
+  "N5_dinov3_unet": {
+    "step": "42",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "m0:convnext_tiny.dinov3_lvd1689m",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion"
+    ],
+    "expected_minutes": 150,
+    "estimate_note": "the same network and size as the ConvNeXt U-Net (S10_m0_convnext_unet: 140 min measured)",
+    "about": "DINOv3 ConvNeXt U-Net (Analysis/17 section 9.3): the ConvNeXt U-Net unchanged, with DINOv3 self-supervised encoder weights (timm convnext_tiny.dinov3_lvd1689m) instead of ImageNet-22k. 5 folds and the test set, with the deletion test. Judged by Rule A for three models (Analysis/17 section 9.1, Holm across the three). Launch from main (BRANCH = \"main\") after the pull request that adds it; it can run at the same time as the other two N5 runs, each in its own notebook."
+  },
+  "N5_raddino_unet": {
+    "step": "42",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "transformers>=4.41"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "vit:rad-dino",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion"
+    ],
+    "expected_minutes": 240,
+    "estimate_note": "ViT-B/14 on a 54 x 36 token grid (756 x 504) plus a U-Net-style decoder: estimated 1.5-2x the ConvNeXt U-Net's 140 min; the pre-flight measures it",
+    "about": "RAD-DINO U-Net (Analysis/17 section 9.3): the RAD-DINO chest-radiograph foundation encoder (Hugging Face microsoft/rad-dino, ViT-B/14, MIT licence) with a U-Net-style decoder, a fracture mask and a 6-class head; the encoder learns at a quarter of the learning rate. 5 folds and the test set, with the deletion test. Judged by Rule A for three models (Analysis/17 section 9.1, Holm across the three). Launch from main (BRANCH = \"main\") after the pull request that adds it; it can run at the same time as the other two N5 runs, each in its own notebook."
+  },
+  "N5_pdn_full": {
+    "step": "42",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "pdn:convnext_tiny.dinov3_lvd1689m:mit_b2",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--tf-epochs",
+      "10",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion"
+    ],
+    "expected_minutes": 260,
+    "estimate_note": "the ConvNeXt U-Net (140 min) and the SegFormer MiT-B2 (87 min) trained together, plus the distillation terms",
+    "about": "Peer-Distilled Fracture Network, the recommended method (Analysis/17 sections 5 and 9.3): the DINOv3 ConvNeXt U-Net trained together with a SegFormer (MiT-B2) peer by two-way distillation of class and mask probabilities (temperature 2, weight 1, rising over the first 10 epochs); the decision uses the ConvNeXt U-Net alone. Also writes the peer alone and the pair average as secondary results. 5 folds and the test set, with the deletion test. Judged by Rule A for three models (Analysis/17 section 9.1, Holm across the three). Launch from main (BRANCH = \"main\") after the pull request that adds it; it can run at the same time as the other two N5 runs, each in its own notebook."
   }
 }

@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-05 · Step 42: Build three models and prepare three parallel Kaggle runs
+
+**Done (you)**
+- Chose to test all three options, each in its own notebook, in parallel.
+
+**Done (me)**
+1. Fixed Rule A for three models before any code (`Analysis/17` section 9.1). Each model needs out-of-fold macro-F1 of at least .845 and must be better than both ConvNeXt U-Net runs, with the p-values Holm-corrected across the three models so that three tries do not give three chances of luck. It must also be better than all 10 baselines, reach Dice of at least .767, and not be lower on the test set.
+2. Built the three models:
+   - the DINOv3 ConvNeXt U-Net, which needs only new encoder weights;
+   - the RAD-DINO U-Net (`src/femurseg/vitunet.py`);
+   - the Peer-Distilled Fracture Network (`src/femurseg/pdnet.py`).
+3. Tested them: 10 new unit tests (including half precision) and a CPU smoke run of training and prediction for all three. All 139 unit tests pass.
+4. Added three Kaggle runs: `N5_dinov3_unet` (about 2.5 h), `N5_raddino_unet` (about 4 h) and `N5_pdn_full` (about 4.3 h). Three sessions ran at once on this account before (2026-11-26), so they can go in parallel. Together they need about 11 GPU-hours of the weekly quota.
+
+**Next**
+- You: merge the pull request and launch the three notebooks (steps in the thread), then put the three zips in `results/_inbox/`.
+- Me: file the runs and apply Rule A step by step.
+
+---
+
 ## 2026-12-05 · Step 41: Research the next model after six tied methods (no code)
 
 **Done (you)**

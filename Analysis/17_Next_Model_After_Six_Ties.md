@@ -274,3 +274,10 @@ All three follow the ConvNeXt U-Net protocol (`scripts/train_net.py`): input 768
 | Peer-Distilled Fracture Network | Main network: the DINOv3 ConvNeXt U-Net above. Peer: SegFormer (MiT-B2 encoder, ImageNet weights, as in `S09_segformer_b2`) with a one-channel mask head and a 6-class head (average pooling, dropout 0.2, linear). Each network's loss: cross-entropy plus BCE and Dice, as in the ConvNeXt U-Net. Mutual distillation: KL divergence between the two networks' class probabilities and binary KL between their mask probabilities, both at temperature 2, scaled by T², weight 1, each network learning from the other's detached prediction; the weight rises linearly from 0 to 1 over the first 10 epochs. Test time: the main network alone |
 
 **Kaggle:** each run uses one session with T4 x2. Three sessions ran at once on this account before (2026-11-26), so all three can go in parallel; together they need about 12 to 13 GPU-hours of the weekly quota.
+
+### 9.4 Code (Step 42, 2026-12-05)
+
+- **DINOv3 ConvNeXt U-Net:** no new code. `--net m0:convnext_tiny.dinov3_lvd1689m` builds the same layers as the ConvNeXt U-Net, only with other weights (checked by a test).
+- **RAD-DINO U-Net:** `src/femurseg/vitunet.py`, `--net vit:rad-dino`. Without downloaded weights it builds the full ViT-B/14 from RAD-DINO's config, so saved weights load offline for the FracAtlas test. The quarter learning rate of the encoder is set in `nets.param_groups`.
+- **Peer-Distilled Fracture Network:** `src/femurseg/pdnet.py`, `--net pdn:convnext_tiny.dinov3_lvd1689m:mit_b2 --tf-epochs 10` (the 10-epoch ramp of the distillation weight). The peer and the pair are written as their own rows (`member_peer`, `member_pair`).
+- **Checks:** 10 unit tests (`tests/test_three_nets.py`), including half precision for the two new networks and the distillation terms (zero for identical predictions; no gradient to the teacher side). A CPU smoke run (`tests/smoke_train_three_nets.py`) does the pre-flight, then 2 folds of training and prediction, with the deletion test, for each of the three runs exactly as named in `kaggle/runs.json`. All 139 unit tests pass.

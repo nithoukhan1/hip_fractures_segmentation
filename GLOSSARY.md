@@ -47,6 +47,9 @@ The documents call every model, run and analysis by its full name. The folders a
 | `N4_wst_full` | Weak-Spot-Targeted Fracture Network, 5 folds | The ConvNeXt U-Net with mask geometry, a zoom member, grade smoothing within the location, fixed equal averaging of the two members, an evidence-gated score and intensity augmentation, on 5 folds and the test set (`Analysis/16` section 9) |
 | `N4_wst_vs_baselines` | Statistics folder: Weak-Spot-Targeted Fracture Network against both ConvNeXt U-Net runs and the 10 baselines | Paired tests and Holm comparisons used for the verdict in `Analysis/16` section 10 |
 | `N_fracatlas_wst` | FracAtlas external test of the Weak-Spot-Targeted Fracture Network | The 5 fold models of `N4_wst_full` on the 148 FracAtlas hips, zero-shot (`Analysis/16` section 9.2) |
+| `N5_dinov3_unet` | DINOv3 ConvNeXt U-Net, 5 folds | The ConvNeXt U-Net with DINOv3 self-supervised encoder weights, nothing else changed (`Analysis/17` section 9) |
+| `N5_raddino_unet` | RAD-DINO U-Net, 5 folds | The RAD-DINO radiograph foundation encoder (ViT-B/14) with a U-Net-style decoder, a fracture mask and a 6-class head (`Analysis/17` section 9) |
+| `N5_pdn_full` | Peer-Distilled Fracture Network, 5 folds | The DINOv3 ConvNeXt U-Net trained together with a SegFormer peer by two-way distillation; the ConvNeXt U-Net alone decides (`Analysis/17` sections 5 and 9) |
 | `N_fracatlas_zero_shot` | FracAtlas zero-shot test | Every baseline and SLG-Net, as trained on HUSJA-UA, on the 148 FracAtlas hips (`scripts/eval_fracatlas.py`, `Analysis/11` section 8.4) |
 | `N_fracatlas_segzoom` | FracAtlas test of the segment-and-zoom network | The same zero-shot test for the 5-fold segment-and-zoom network (needs its weights) |
 
