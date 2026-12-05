@@ -1,0 +1,64 @@
+WEAK-SPOT CHECK, out of fold (1,043 femurs, 701 x-rays), 28 five-fold runs
+
+1. Per run: macro-F1, errors by kind, per-class F1 (no fracture, neck Garden I-II, neck Garden III-IV, pertrochanteric Evans I-II, pertrochanteric Evans III-V, subtrochanteric)
+run                      macroF1 correct missed falseAl location grade | per-class F1
+S01_yolov8s_seg_1024     0.744    868    51    11    37    76 | 0.92 0.49 0.88 0.72 0.82 0.64
+S02_yolov8s_seg_640      0.751    862    44    11    44    82 | 0.93 0.52 0.86 0.70 0.80 0.71
+S03_yolo11s_seg_1024     0.719    857    49    16    45    76 | 0.91 0.42 0.88 0.72 0.79 0.59
+S04_densenet121          0.802    905    26     6    39    67 | 0.96 0.64 0.89 0.74 0.83 0.75
+S05_efficientnet_b4      0.755    884    31     9    44    75 | 0.95 0.47 0.88 0.72 0.81 0.70
+S06_convnext_tiny        0.784    901    23     8    43    68 | 0.96 0.57 0.89 0.74 0.83 0.71
+S07_unet_r34             0.800    900    21    11    38    73 | 0.96 0.60 0.89 0.75 0.83 0.78
+S08_deeplabv3p_r34       0.800    899    28    13    36    67 | 0.94 0.62 0.90 0.74 0.82 0.77
+S09_segformer_b2         0.817    917    16    11    34    65 | 0.96 0.62 0.91 0.75 0.85 0.80
+S10_m0_convnext_unet     0.825    922    19     3    34    65 | 0.97 0.62 0.91 0.75 0.86 0.84
+A1_m0_deletion           0.825    921    20     4    38    60 | 0.97 0.67 0.92 0.74 0.85 0.81
+A2_region                0.820    921    15     5    37    65 | 0.97 0.62 0.90 0.77 0.85 0.80
+A3_geometry              0.838    927    13    10    33    60 | 0.97 0.70 0.91 0.79 0.85 0.81
+A4_hierarchy             0.823    916    14     5    36    72 | 0.97 0.65 0.89 0.76 0.84 0.82
+A5_shared_grade          0.820    918    12     5    35    73 | 0.98 0.65 0.90 0.75 0.84 0.80
+A6_slgnet                0.806    907    19     6    36    75 | 0.97 0.64 0.89 0.75 0.82 0.76
+R1_aasn                  0.820    915    12     7    38    71 | 0.97 0.64 0.90 0.76 0.82 0.82
+R2_random_ref            0.814    916    15     8    42    62 | 0.97 0.62 0.90 0.76 0.85 0.78
+R3_nearest_ref           0.826    918    11    10    38    66 | 0.97 0.70 0.91 0.74 0.84 0.79
+R4_refrac                0.826    920    17     7    39    60 | 0.97 0.69 0.91 0.76 0.85 0.78
+R5_concat                0.827    925    18     3    37    60 | 0.97 0.64 0.90 0.77 0.87 0.81
+R6a_no_align             0.807    908    18     6    43    68 | 0.97 0.59 0.88 0.75 0.85 0.81
+R6b_affine               0.814    915    20     4    38    66 | 0.97 0.62 0.91 0.76 0.84 0.80
+R7_partner               0.819    916    17     3    38    69 | 0.97 0.65 0.89 0.76 0.84 0.79
+N1_segzoom               0.833    923    19     5    32    64 | 0.97 0.63 0.90 0.77 0.86 0.86
+N2_bgc_full              0.833    923    12     6    39    63 | 0.98 0.66 0.91 0.75 0.85 0.85
+N2_bgc_train             0.821    917    16     6    40    64 | 0.97 0.67 0.90 0.76 0.84 0.79
+N3_fracyolo_predict      0.724    878    24     8    56    77 | 0.96 0.31 0.87 0.72 0.80 0.69
+
+2. Per femur: right in all 28 runs 673, in none 36, in some 334; best-run-per-femur accuracy 0.965
+   no fracture                  n= 363  no run right   0  at most a quarter right   3  most runs right  359
+   neck Garden I-II             n=  57  no run right   6  at most a quarter right  17  most runs right   33
+   neck Garden III-IV           n= 254  no run right   8  at most a quarter right  18  most runs right  227
+   pertrochanteric Evans I-II   n= 134  no run right  10  at most a quarter right  18  most runs right  107
+   pertrochanteric Evans III-V  n= 199  no run right  10  at most a quarter right  20  most runs right  164
+   subtrochanteric              n=  36  no run right   2  at most a quarter right   7  most runs right   27
+   femurs no run gets right: {'at least 80% of runs give the same other answer': 31, 'runs split': 5}
+
+3. ConvNeXt U-Net confusion matrix (rows = reference, columns = prediction; order as above)
+[[360   0   3   0   0   0]
+ [  6  31  13   7   0   0]
+ [  5  10 231   8   0   0]
+ [  6   1   4 106  17   0]
+ [  0   1   5  25 167   1]
+ [  2   0   0   2   5  27]]
+   Garden I-II <-> III-IV                23  (19% of 121 errors)
+   Evans I-II <-> III-V                  42  (35% of 121 errors)
+   neck <-> pertrochanteric              26  (21% of 121 errors)
+   subtrochanteric <-> other location     8  (7% of 121 errors)
+   missed                                19  (16% of 121 errors)
+   false alarm                            3  (2% of 121 errors)
+
+4. Ceilings from averaging saved probabilities (not methods); bootstrap by x-ray against ConvNeXt U-Net
+   two ConvNeXt U-Net runs (same model, two trainings)
+      macro-F1 0.824, accuracy 0.885; difference -0.001 (95% -0.020 to +0.016, p 0.903); per-class F1 0.97 0.66 0.91 0.76 0.86 0.79
+   one run of each method family (ConvNeXt U-Net, SLG-Net, RefFrac, segment-and-zoom, Boundary-Guided Consensus Network, Fracture-Aware Multi-Task YOLO)
+      macro-F1 0.841, accuracy 0.891; difference +0.015 (95% -0.005 to +0.036, p 0.146); per-class F1 0.98 0.67 0.91 0.77 0.86 0.86
+   the 20 networks that draw a mask with a ConvNeXt, ResNet or MiT encoder, plus DenseNet-121
+      macro-F1 0.842, accuracy 0.894; difference +0.016 (95% -0.002 to +0.035, p 0.089); per-class F1 0.98 0.67 0.91 0.79 0.87 0.84
+   majority vote of all 28 runs: macro-F1 0.839, accuracy 0.892

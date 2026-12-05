@@ -1472,5 +1472,33 @@
     "expected_minutes": 35,
     "estimate_note": "no training: 5 fold models each predict about 209 held-out and 210 test femurs at 1024 px, two at a time; not measured yet",
     "about": "Predictions of the Fracture-Aware Multi-Task YOLO from the weights that run N3_fracyolo trained (2026-12-04). That run trained all 5 folds for 100 epochs, then every fold stopped in Ultralytics' final half-precision validation (a float/half mismatch in the new head, fixed in Step 36) before writing any predictions. This run loads each fold's final weights (last.pt), unchanged, and writes the out-of-fold and test predictions with the same settings, decision rule and threshold rule; the pass rule of Analysis/15 section 9.3 applies to it. Needs the output of the N3_fracyolo Kaggle version added as an input of the launcher (Output tab -> New Dataset), or a dataset holding work/N3_fracyolo/train/fold0..4/weights/last.pt, besides utopianstar/dataset. Launch from main (BRANCH = \"main\") after the pull request that adds it."
+  },
+  "N4_wst_full": {
+    "step": "39",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "wst:convnext_tiny.fb_in22k_ft_in1k:full",
+      "--size",
+      "1536x1024",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "oracle,deletion"
+    ],
+    "expected_minutes": 270,
+    "estimate_note": "segment-and-zoom (same input size and zoom branch) took 214 min on T4 x2; the region and geometry head, the second loss and the intensity augmentation add an estimated 10-25%",
+    "about": "Weak-Spot-Targeted Fracture Network, the method designed from the weak spots of the 28 earlier runs (Analysis/16, settings and Rule A fixed in section 9 before any code): the ConvNeXt U-Net with a geometry-grounded whole-femur member and a fracture-zoom member averaged with fixed equal weights, disagreement-aware grade targets, an evidence-gated fracture score and causality-inspired intensity augmentation. 5 folds and the test set, with the oracle and deletion tests and each member's own results. Judged by Rule A (Analysis/16 section 9.1). Launch from main (BRANCH = \"main\") after the pull request that adds it."
   }
 }

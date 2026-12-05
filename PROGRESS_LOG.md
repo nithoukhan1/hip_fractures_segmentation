@@ -4,6 +4,61 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-05 · Step 39: Build the Weak-Spot-Targeted Fracture Network and prepare its Kaggle run
+
+**Done (you)**
+- Picked Rule A, superiority, with FracAtlas as a secondary result that goes to future work if it fails.
+
+**Done (me)**
+1. Fixed Rule A in `Analysis/16` section 9 before writing any code: out-of-fold macro-F1 at least .845 and significantly better than both ConvNeXt U-Net runs and (after Holm) all 10 baselines; out-of-fold Dice at least .767; test ensemble not significantly lower than the ConvNeXt U-Net.
+2. Built the network (`src/femurseg/wstnet.py`) on the ConvNeXt U-Net, with its decoder unchanged: mask geometry for location, a zoom member with its own encoder, grade smoothing within the location, fixed 0.5/0.5 averaging, and the evidence-gated score. The intensity augmentation now lives in `src/femurseg/intensity.py`, shared with the YOLO method.
+3. Connected it to `scripts/train_net.py`: the gate threshold A₅₀ is set per fold from the training masks and saved with the weights; the two members are written as their own rows for the secondary results.
+4. Tested it: 10 new unit tests (including half precision, the bug that stopped the YOLO run) and a CPU smoke run of training and prediction on 2 folds plus the ablation variants. All 128 unit tests pass.
+5. Added the Kaggle run `N4_wst_full` (5 folds and the test set, about 4.5 h on T4 x2).
+
+**Next**
+- You: launch `N4_wst_full` on Kaggle (steps in the thread) and put the zip in `results/_inbox/`.
+- Me: file the run and apply Rule A step by step.
+
+---
+
+## 2026-12-05 · Step 38: Design a new method from the weak spots of every earlier method (no training)
+
+**Done (you)**
+- Asked for a new model designed from where each earlier method failed, so that it hits those weak spots and performs well.
+
+**Done (me)**
+1. Re-read all 28 five-fold runs with a new script (`scripts/weak_spot_check.py` → `results/analysis/weak_spots/report.txt`). The ConvNeXt U-Net's 121 out-of-fold errors: pertrochanteric grade 35%, neck against pertrochanteric 21%, Garden I-II against III-IV 19%, missed 16%. On FracAtlas it calls 54 of 125 healthy hips fractured.
+2. Listed what each method fixed and what it broke. Example: region plus geometry was the best single run (.838) and fixed location and Garden I-II, but tripled false alarms; every extra SLG-Net module lowered macro-F1.
+3. Measured the room left. 36 femurs are wrong in all 28 runs (31 with at least 80% of runs agreeing on another class). Averaging 20 networks gives .842, which is +.016 over the ConvNeXt U-Net with p = .089: not significant. Published reader agreement on these grades is only moderate (kappa about .3 to .6).
+4. Designed the Weak-Spot-Targeted Fracture Network (`Analysis/16` section 5), with one module per weak spot: geometry-grounded location, fracture-zoom grading, disagreement-aware grade targets, two-view equal averaging, and an evidence-gated decision with intensity augmentation.
+5. Wrote two pass rules: A, superiority (about 1 in 10), and B, no trade-off in domain and on FracAtlas (about 1 in 3; no trained model meets it today).
+
+**Next**
+- You: pick Rule A or Rule B (decision card).
+- Me: fix the rule, build and test the network, add the Kaggle run.
+
+---
+
+## 2026-12-05 · Step 37: Verdict on the Fracture-Aware Multi-Task YOLO: it fails the pass rule
+
+**Done (you)**
+- Merged the fix, made a dataset of the 5 trained weight files and ran `N3_fracyolo_predict` on Kaggle (7 min).
+
+**Done (me)**
+1. Filed the run (register line 51) and checked it: 5 fold models, each trained 100 epochs, all out-of-fold and test femurs predicted.
+2. Compared it with both ConvNeXt U-Net runs and all 10 baselines (`results/analysis/N3_fracyolo_vs_baselines/`).
+3. Applied the pass rule fixed before training (`Analysis/15` section 9.6):
+   - Out-of-fold macro-F1 .724 against .845 needed: **fails** (ConvNeXt U-Net .825, significantly higher, p = .0002).
+   - Out-of-fold Dice .765 against .767 needed: **fails narrowly** (ConvNeXt U-Net .777).
+   - Test ensemble not lower than the ConvNeXt U-Net: holds (87.1% and .792 against 86.7% and .779).
+4. Found why: the presence head halved YOLO's missed fractures (51 to 24), but the new class head called most neck Garden I-II fractures Garden III-IV (5 of 57 right), which pulled macro-F1 below the article's YOLO (.744).
+
+**Next**
+- You: decide the next direction (decision card in the thread). As fixed before the run, nothing is retried under this rule.
+
+---
+
 ## 2026-12-04 · Step 36: The first Kaggle run trained, then stopped before predicting; fix and predict-only run
 
 **Done (you)**

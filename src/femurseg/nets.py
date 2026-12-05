@@ -27,6 +27,11 @@ A network is named by a ``--net`` string:
                               resolution finds the fracture; a second encoder of the same timm model grades it from a
                               full-resolution crop around the predicted mask. Input at full resolution (--size
                               1536x1024). Its "cls" is a 6-class decision, so the M0 rule below applies unchanged.
+  wst:<timm model>:<variant>  Weak-Spot-Targeted Fracture Network (src/femurseg/wstnet.py, Analysis/16): the ConvNeXt
+                              U-Net at half resolution with a geometry-grounded whole-femur member and a zoom member
+                              averaged with fixed weights; variant full, nogeom, nozoom, nosmooth, nogate. Input at full
+                              resolution (--size 1536x1024). Its decision rule differs only in the score: see
+                              wstnet.postprocess_wst (evidence-gated score).
 
 Every network returns a dict with "cls" (B, 6) logits and/or "seg" (B, C, H, W) logits at the input size.
 
@@ -48,14 +53,14 @@ TOPK = 500  # pixels at 768 x 512; the smallest released fracture mask has 1,722
 
 @dataclass(frozen=True)
 class NetSpec:
-    kind: str          # cls | seg | m0 | slg | ref | zoom | bgc
+    kind: str          # cls | seg | m0 | slg | ref | zoom | bgc | wst
     arch: str          # timm model name (cls, m0, slg, ref) or smp architecture (seg)
     encoder: str       # smp encoder (seg); "" otherwise
     variant: str = ""  # SLG-Net variant A2..A6 (slg), RefFrac variant R1..R7 (ref), bgc variant; "" otherwise
 
     @property
     def has_mask(self) -> bool:
-        return self.kind in ("seg", "m0", "slg", "ref", "zoom", "bgc")
+        return self.kind in ("seg", "m0", "slg", "ref", "zoom", "bgc", "wst")
 
     @property
     def text(self) -> str:
@@ -88,8 +93,15 @@ def parse_net(text: str) -> NetSpec:
             raise ValueError(f"--net '{text}': Boundary-Guided Consensus Network variant must be one of "
                              f"{', '.join(BGC_VARIANTS)}")
         return NetSpec("bgc", parts[1], "", parts[2])
+    if parts[0] == "wst" and len(parts) == 3:
+        from .wstnet import VARIANTS as WST_VARIANTS
+
+        if parts[2] not in WST_VARIANTS:
+            raise ValueError(f"--net '{text}': Weak-Spot-Targeted Fracture Network variant must be one of "
+                             f"{', '.join(WST_VARIANTS)}")
+        return NetSpec("wst", parts[1], "", parts[2])
     raise ValueError(f"--net '{text}': expected cls:<timm model>, m0:<timm model>, seg:<smp arch>:<encoder>, "
-                     "slg:<timm model>:<A2..A6>, ref:<timm model>:<R1..R7>, zoom:<timm model> or bgc:<timm model>:<variant>")
+                     "slg:<timm model>:<A2..A6>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> or wst:<timm model>:<variant>")
 
 
 def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, slg_scales=(16, 32),
@@ -102,6 +114,11 @@ def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, sl
     (zoomnet.build_zoomnet)."""
     import torch.nn as nn
 
+    if spec.kind == "wst":
+        from .wstnet import build_wstnet
+
+        return build_wstnet(spec.arch, spec.variant, pretrained=pretrained, drop_rate=drop_rate, window=zoom_window,
+                            zoom_input=zoom_input)
     if spec.kind == "bgc":
         from .bgcnet import build_bgcnet
 
@@ -167,6 +184,10 @@ def make_loss(spec: NetSpec, seg_weight: float = 1.0, priors: dict | None = None
     import torch.nn.functional as F
     from segmentation_models_pytorch.losses import DiceLoss
 
+    if spec.kind == "wst":
+        from .wstnet import make_wst_loss
+
+        return make_wst_loss(spec.variant, seg_weight=seg_weight)
     if spec.kind == "bgc":
         from .bgcnet import make_plain_bgc_loss
 
@@ -213,6 +234,10 @@ def postprocess(spec: NetSpec, out: dict, topk: int = TOPK) -> dict:
     and fmap (B, H, W) = fracture probability per pixel (None for classifiers)."""
     import torch
 
+    if spec.kind == "wst":
+        from .wstnet import postprocess_wst
+
+        return postprocess_wst(spec.variant, out)
     if spec.kind in ("cls", "m0", "slg", "ref", "zoom", "bgc"):
         p = torch.softmax(out["cls"].float(), dim=1)  # SLG-Net A4-A6: "cls" = log-probabilities, softmax returns them
         conf = p[:, 1:]
