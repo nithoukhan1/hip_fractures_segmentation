@@ -239,3 +239,38 @@ Kaggle run `N4_wst_full` covers 5 folds and the test set, with the deletion and 
 - The two members are written as their own rows ("member whole", "member zoom", each with its own out-of-fold Youden threshold, without the gate), so the secondary results of section 9.2 come from the same run.
 - Checks: 10 unit tests (`tests/test_wstnet.py`), including a half-precision forward pass (the failure that stopped the YOLO run), and a CPU smoke run of training and prediction (`tests/smoke_train_wstnet.py`). All 128 unit tests pass.
 
+
+## 10. Verdict against Rule A: the method FAILS (2026-12-05)
+
+Run `N4_wst_full` (register line 52; 5 folds and the test set, 226 min on T4 x2, code `bc3b8c6`). Statistics: `results/analysis/N4_wst_vs_baselines/` (`scripts/run_stats.py`, paired tests by x-ray, Holm across the 11 comparisons).
+
+| Part of Rule A | Required | Weak-Spot-Targeted Fracture Network | Result |
+|---|---|---|---|
+| 1. Out-of-fold macro-F1 | at least .845, better than both ConvNeXt U-Net runs (p < .05) and all 10 baselines after Holm | **.817**; ConvNeXt U-Net .825 and .825 (difference −.009 and −.008, p = .49 and .51); better after Holm than the three YOLO baselines and EfficientNet-B4 only; level with the other six | **Fails** |
+| 2. Out-of-fold Dice (missed = 0) | at least .767 | **.761**; ConvNeXt U-Net .777 and .778 (significantly lower, p < .0001) | **Fails** |
+| 3. Test-set 5-model ensemble not significantly lower than ConvNeXt U-Net | p ≥ .05 for "lower" | accuracy 85.2% against 86.7% (p = .58); macro-F1 .776 against .779 (p = .94) | Holds |
+
+All three parts had to hold, so the method fails. As fixed in section 9.1, we stop and decide together; no setting is changed and nothing is retried under this rule.
+
+**Why it failed (out of fold, 1,043 femurs; the same error count as `scripts/weak_spot_check.py`):**
+
+| Error | ConvNeXt U-Net | This network | Module meant to fix it |
+|---|---|---|---|
+| Pertrochanteric Evans I-II against III-V | 42 | 41 | 2 (zoom) and 3 (smoothing) |
+| Neck against pertrochanteric | 26 | 23 | 1 (geometry) |
+| Neck Garden I-II against III-IV | 23 | 23 | 2 and 3 |
+| Subtrochanteric against another location | 8 | 11 | 1 |
+| Missed fractures | 19 | **26** | 5 (gate) |
+| False alarms | 3 | 3 | 5 |
+| All wrong | 121 | 127 | |
+
+1. **The grade and location modules changed almost nothing.** The two biggest weak spots (pertrochanteric grade, Garden grade) moved by one femur and zero. The zoom crop does find the fracture (pointing game .993: the crop holds the mask's centre in 99% of fractured femurs), so the crop worked; a closer look did not separate the grades. This matches section 3: these femurs are the ones most of the 28 runs get wrong in the same way, and readers agree on these grades only moderately.
+2. **The evidence gate cost detection.** It multiplies the fracture probability by how much mask the network draws, so a fracture the mask misses is pushed down. AUC fell from .994 (the same two members without the gate) to .984, and missed fractures rose from 19 to 26; 21 of the 26 have an empty mask. Without the gate (a check after the run, not part of the rule) the network reaches macro-F1 .812, so removing the gate would not have passed either.
+3. **Each member alone (secondary, section 9.2):** whole-femur member .819, zoom member .788. The fixed average (.817) is not better than its better member, so the two views did not add up as the averaging results of section 3 suggested.
+4. **Dice is lower** because the 7 extra missed fractures count as 0 and the outline of detected fractures is slightly weaker (.792 against .799).
+5. **Test set:** 85.2% and .776 are level with the ConvNeXt U-Net (86.7%, .779) and the article (86.19%).
+6. **Explainability holds:** deleting the predicted fracture region drops accuracy from 87.8% to 58.4% (a same-size control region: 87.8%), so the decision rests on the fracture region.
+
+**What this means.** Like SLG-Net, RefFrac, segment-and-zoom, the Boundary-Guided Consensus Network and the Fracture-Aware Multi-Task YOLO, this network ties with or trails the ConvNeXt U-Net out of fold. Section 3 showed why superiority was unlikely (about 1 in 10): even averaging 20 trained networks gains only +.016 with p = .089. Rule A cannot be met by changing the network on these labels; the next direction is the person's decision.
+
+**Still to report (secondary, section 9.2):** the FracAtlas zero-shot test of this network, Kaggle run `N_fracatlas_wst` (about 15 minutes). The evidence gate was designed for the FracAtlas false alarms (section 2), so this test shows whether Module 5 helps on unseen hospitals even though it cost detection here.

@@ -103,7 +103,9 @@ EXTRA_TESTS = {"slg": ("oracle", "deletion"),       # SLG-Net; "deletion" also w
                "ref": tuple(RN.TEST_POLICY),         # RefFrac: self, random, fractured, retrieved, blind
                "zoom": ("oracle", "deletion"),      # segment-and-zoom: oracle = crop at the released mask
                "bgc": ("deletion",),                # Boundary-Guided Consensus Network: deletion (head never sees the mask)
-               "wst": ("oracle", "deletion")}       # Weak-Spot-Targeted Fracture Network: oracle = heads and crop at the released mask
+               "wst": ("oracle", "deletion"),
+               "vit": ("deletion",),                 # RAD-DINO U-Net (Analysis/17)
+               "pdn": ("deletion",)}                 # Peer-Distilled Fracture Network (Analysis/17)       # Weak-Spot-Targeted Fracture Network: oracle = heads and crop at the released mask
 TEST_MODES = {"oracle": ("oracle",), "deletion": ("deletion", "deletion_control"), **{t: (t,) for t in RN.TEST_POLICY}}
 REF_TABLES = REPO / "results" / "R00_reference_bank_r2"  # the fixed reference table of step B-1 (Analysis/07 §9)
 REF_COLS = ["file", "split", "fold", "model", "cls6_true", "mode", "source", "refs", "diff_hit", "diff_chance",
@@ -205,6 +207,8 @@ def parse_args(argv=None) -> argparse.Namespace:
 
         variant = args.net.split(":")[-1]
         args.modes += ["member_whole"] + (["member_zoom"] if WST_VARIANTS.get(variant, {}).get("zoom") else [])
+    if kind == "pdn":  # secondary results from the same run: the peer alone and the pair (Analysis/17 section 9.2)
+        args.modes += ["member_peer", "member_pair"]
     if kind == "ref":
         try:
             ref_cfg(args, parse_net(args.net))
@@ -232,6 +236,8 @@ def model_inputs(spec, gt=None, tf_prob: float = 0.0, refs=None) -> dict:
         return {"gt": gt, "tf_prob": tf_prob}
     if spec.kind == "ref" and refs is not None:
         return {"refs": refs}
+    if spec.kind == "pdn" and gt is not None:  # training: the mutual-distillation weight rises 0 -> 1 (--tf-epochs)
+        return {"kd": 1.0 - tf_prob}
     return {}
 
 
@@ -324,7 +330,7 @@ def run_fold(args) -> None:
     steps_per_epoch = max(1, len(dl) // accum)
     total = args.epochs * steps_per_epoch
     warm = max(1, int(round(args.warmup_epochs * steps_per_epoch)))
-    opt = torch.optim.AdamW(param_groups(model, args.weight_decay), lr=args.lr)
+    opt = torch.optim.AdamW(param_groups(model, args.weight_decay, lr=args.lr), lr=args.lr)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, total - warm))))
     amp = dev.type == "cuda" and not args.no_amp
@@ -378,6 +384,8 @@ def run_fold(args) -> None:
             n += 1
         row = {"epoch": epoch, "lr": round(opt.param_groups[0]["lr"], 8),
                **{name: round(v / max(n, 1), 5) for name, v in sums.items()}, "seconds": round(time.time() - te, 1)}
+        if spec.kind == "pdn":
+            row["kd_weight"] = round(1.0 - tf_prob, 4)  # mutual-distillation weight in the epoch's last step
         if spec.kind in ("slg", "zoom", "wst"):
             row["tf_prob"] = round(tf_prob, 4)  # chance of the released mask in the epoch's last step
         curve.append(row)
@@ -441,6 +449,16 @@ def run_fold(args) -> None:
                     "member_weight": WN.MEMBER_WEIGHT, "aug_prob": AUG_PROB if wst_cfg["gate"] else 0.0,
                     "tf_epochs": args.tf_epochs, "window": args.zoom_window, "zoom_input": args.zoom_input,
                     "jitter": ZN.JITTER, "extra_tests": args.test_list}
+    if spec.kind == "vit":
+        from femurseg import vitunet as VU
+
+        slg_meta = {"encoder": VU.HF_IDS.get(spec.arch, spec.arch), "backbone_lr": args.lr * VU.BACKBONE_LR_SCALE,
+                    "drop_path": VU.DROP_PATH, "taps": model.taps, "extra_tests": args.test_list}
+    if spec.kind == "pdn":
+        from femurseg import pdnet as PD
+
+        slg_meta = {"peer": spec.encoder, "temperature": PD.TEMPERATURE, "kd_weight": PD.KD_WEIGHT,
+                    "ramp_epochs": args.tf_epochs, "extra_tests": args.test_list}
     if spec.kind == "bgc":
         slg_meta = {"variant": spec.variant, **bgc["cfg"], "settings": BG.settings(),
                     "correction_onset_step": bgc["onset"], "saved_model": "teacher" if bgc["teacher"] else "student",
@@ -568,7 +586,7 @@ def predict_cases(model, spec, cache: Cache, recs, args, dev, k: int, map_dir: P
                 continue
             pp = run(x)
             base = add("base", pp, chunk, idx, save_maps=True)
-            for mode in ("member_whole", "member_zoom"):  # Weak-Spot-Targeted Fracture Network: each member alone
+            for mode in ("member_whole", "member_zoom", "member_peer", "member_pair"):  # secondary rows: a member alone
                 if mode in rows:
                     pm = pp["p_" + mode.split("_")[1]].float()
                     add(mode, {"conf": pm[:, 1:], "score": 1.0 - pm[:, 0], "top_cls6": pm[:, 1:].argmax(1) + 1,
@@ -1090,6 +1108,14 @@ def write_summary(args, res: dict) -> None:
                     f"predicted mask, resampled to {args.zoom_input} x {args.zoom_input}; "
                     + (f"teacher forcing of the crop centre over {args.tf_epochs:g} epochs" if args.tf_epochs > 0
                        else "no teacher forcing") + ".")
+    if spec.kind == "vit":
+        slg_text = (" RAD-DINO U-Net (Analysis/17 section 9.3): ViT-B/14 foundation encoder at a quarter of the learning "
+                    "rate, input resized to the nearest multiple of 14, RAD-DINO normalisation, U-Net-style decoder.")
+    if spec.kind == "pdn":
+        slg_text = (f" Peer-Distilled Fracture Network (Analysis/17 section 9.3): main ConvNeXt U-Net {spec.arch} trained "
+                    f"with a SegFormer {spec.encoder} peer by mutual distillation (temperature 2, weight 1, ramp over "
+                    f"{args.tf_epochs:g} epochs); the decision uses the main network alone. Peer and pair rows use "
+                    "their own out-of-fold thresholds and the main network's mask.")
     if spec.kind == "wst":
         slg_text = (f" Weak-Spot-Targeted Fracture Network {spec.variant} (Analysis/16 section 9.3): modules on "
                     + ", ".join(n for n, on in WN.parse_variant(spec.variant).items() if on)
@@ -1141,7 +1167,9 @@ def write_summary(args, res: dict) -> None:
         test_col = (lambda blk: f" {f(blk, 'test_ensemble', 'accuracy_6class', 100, 1)} |") if has_test else (lambda blk: "")
         lines += ["", "## Interpretability tests (" + {"slg": "SLG-Net, Analysis/06 §5",
                                                     "zoom": "segment-and-zoom network, Analysis/11",
-                                                    "wst": "Weak-Spot-Targeted Fracture Network, Analysis/16"}.get(
+                                                    "wst": "Weak-Spot-Targeted Fracture Network, Analysis/16",
+                                                    "vit": "RAD-DINO U-Net, Analysis/17",
+                                                    "pdn": "Peer-Distilled Fracture Network, Analysis/17"}.get(
                       spec.kind, "M0, Analysis/06 §13") + "), at the OOF threshold", "",
                   "| Mode | OOF 6-class accuracy (%) | OOF macro-F1 | OOF Garden I-II recall | Change of P(true class), "
                   "fractured | Correct fractured femurs that become wrong |" + (" Test ensemble accuracy (%) |" if has_test else ""),

@@ -148,3 +148,35 @@ if __name__ == "__main__":
     print("ok  summarise_rows")
     test_end_to_end()
     print("ok  end to end")
+
+
+def test_weak_spot_network() -> None:
+    """The Weak-Spot-Targeted Fracture Network (Analysis/16) goes through the same test; its saved gate threshold
+    (a50, part of the weights) is the one used, and the zoom settings come from the run's config."""
+    import torch
+
+    from femurseg.nets import build_net, parse_net
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        crops = make_crops(root)
+        results, weights, out = root / "results", root / "weights", root / "out"
+        net, run = "wst:convnext_atto:full", "W_check"
+        d = results / run
+        d.mkdir(parents=True)
+        (d / "config.json").write_text(json.dumps({"net": net, "size_hw": [96, 64], "drop_rate": 0.2, "topk": 50,
+                                                   "no_amp": True, "zoom_window": 32, "zoom_input": 32}))
+        (d / "metrics.json").write_text(json.dumps({"thresholds": {"oof_youden": 0.3}}))
+        (weights / run).mkdir(parents=True)
+        for k in range(EF.N_FOLDS):
+            torch.manual_seed(k)
+            model = build_net(parse_net(net), pretrained=False, zoom_window=32, zoom_input=32)
+            model.a50.fill_(123.0 + k)
+            torch.save(model.state_dict(), weights / run / f"fold{k}.pt")
+        rc = EF.main([run, "--crops", str(crops), "--weights", str(weights), "--results", str(results),
+                      "--out", str(out), "--gpus", "cpu", "--batch", "2", "--n-boot", "50"])
+        assert rc == 0
+        with open(out / run / "per_hip.csv", newline="") as f:
+            rows = list(csv.DictReader(f))
+        assert len(rows) == 5 and all(0 <= float(r["score"]) <= 1 for r in rows)
+        assert all(int(r["called"]) == int(float(r["score"]) >= 0.3) for r in rows)

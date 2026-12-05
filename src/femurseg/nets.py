@@ -27,6 +27,11 @@ A network is named by a ``--net`` string:
                               resolution finds the fracture; a second encoder of the same timm model grades it from a
                               full-resolution crop around the predicted mask. Input at full resolution (--size
                               1536x1024). Its "cls" is a 6-class decision, so the M0 rule below applies unchanged.
+  vit:<rad-dino|tiny>         RAD-DINO U-Net (src/femurseg/vitunet.py, Analysis/17 section 9.3): a radiograph foundation
+                              ViT-B/14 with a U-Net-style decoder; M0's outputs, loss and decision rule.
+  pdn:<timm model>:<mit_bN>   Peer-Distilled Fracture Network (src/femurseg/pdnet.py, Analysis/17): M0 with the timm
+                              encoder, trained together with a SegFormer peer by mutual distillation; M0's rule on the
+                              main network (pdnet.postprocess_pdn).
   wst:<timm model>:<variant>  Weak-Spot-Targeted Fracture Network (src/femurseg/wstnet.py, Analysis/16): the ConvNeXt
                               U-Net at half resolution with a geometry-grounded whole-femur member and a zoom member
                               averaged with fixed weights; variant full, nogeom, nozoom, nosmooth, nogate. Input at full
@@ -53,14 +58,14 @@ TOPK = 500  # pixels at 768 x 512; the smallest released fracture mask has 1,722
 
 @dataclass(frozen=True)
 class NetSpec:
-    kind: str          # cls | seg | m0 | slg | ref | zoom | bgc | wst
+    kind: str          # cls | seg | m0 | slg | ref | zoom | bgc | wst | vit | pdn
     arch: str          # timm model name (cls, m0, slg, ref) or smp architecture (seg)
     encoder: str       # smp encoder (seg); "" otherwise
     variant: str = ""  # SLG-Net variant A2..A6 (slg), RefFrac variant R1..R7 (ref), bgc variant; "" otherwise
 
     @property
     def has_mask(self) -> bool:
-        return self.kind in ("seg", "m0", "slg", "ref", "zoom", "bgc", "wst")
+        return self.kind in ("seg", "m0", "slg", "ref", "zoom", "bgc", "wst", "vit", "pdn")
 
     @property
     def text(self) -> str:
@@ -100,8 +105,20 @@ def parse_net(text: str) -> NetSpec:
             raise ValueError(f"--net '{text}': Weak-Spot-Targeted Fracture Network variant must be one of "
                              f"{', '.join(WST_VARIANTS)}")
         return NetSpec("wst", parts[1], "", parts[2])
+    if parts[0] == "vit" and len(parts) == 2:
+        from .vitunet import HF_IDS
+
+        if parts[1] not in list(HF_IDS) + ["tiny"]:
+            raise ValueError(f"--net '{text}': foundation encoder must be one of {', '.join(list(HF_IDS) + ['tiny'])}")
+        return NetSpec("vit", parts[1], "")
+    if parts[0] == "pdn" and len(parts) == 3:
+        from .pdnet import PEERS
+
+        if parts[2] not in PEERS:
+            raise ValueError(f"--net '{text}': the peer must be one of {', '.join(PEERS)}")
+        return NetSpec("pdn", parts[1], parts[2])
     raise ValueError(f"--net '{text}': expected cls:<timm model>, m0:<timm model>, seg:<smp arch>:<encoder>, "
-                     "slg:<timm model>:<A2..A6>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> or wst:<timm model>:<variant>")
+                     "slg:<timm model>:<A2..A6>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> wst:<timm model>:<variant>, vit:<rad-dino|tiny> or pdn:<timm model>:<mit_b0..b3>")
 
 
 def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, slg_scales=(16, 32),
@@ -114,6 +131,14 @@ def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, sl
     (zoomnet.build_zoomnet)."""
     import torch.nn as nn
 
+    if spec.kind == "vit":
+        from .vitunet import build_vitunet
+
+        return build_vitunet(spec.arch, pretrained=pretrained, drop_rate=drop_rate)
+    if spec.kind == "pdn":
+        from .pdnet import build_pdnet
+
+        return build_pdnet(spec.arch, spec.encoder, pretrained=pretrained, drop_rate=drop_rate)
     if spec.kind == "wst":
         from .wstnet import build_wstnet
 
@@ -184,6 +209,10 @@ def make_loss(spec: NetSpec, seg_weight: float = 1.0, priors: dict | None = None
     import torch.nn.functional as F
     from segmentation_models_pytorch.losses import DiceLoss
 
+    if spec.kind == "pdn":
+        from .pdnet import make_pdn_loss
+
+        return make_pdn_loss(seg_weight=seg_weight)
     if spec.kind == "wst":
         from .wstnet import make_wst_loss
 
@@ -217,13 +246,13 @@ def make_loss(spec: NetSpec, seg_weight: float = 1.0, priors: dict | None = None
             seg = out["seg"].float()
             parts["seg_ce"] = F.cross_entropy(seg, mask)
             parts["seg_dice"] = dice_multi(seg, mask)
-        elif spec.kind == "m0":
+        elif spec.kind in ("m0", "vit"):
             seg = out["seg"].float()
             target = (mask > 0).float().unsqueeze(1)
             parts["seg_bce"] = F.binary_cross_entropy_with_logits(seg, target)
             parts["seg_dice"] = dice_bin(seg, target)
         seg_total = sum(v for k, v in parts.items() if k.startswith("seg"))
-        total = parts.get("ce", 0.0) + (seg_weight if spec.kind == "m0" else 1.0) * seg_total
+        total = parts.get("ce", 0.0) + (seg_weight if spec.kind in ("m0", "vit") else 1.0) * seg_total
         return total, {k: float(v.detach()) for k, v in parts.items()}
 
     return loss
@@ -238,11 +267,15 @@ def postprocess(spec: NetSpec, out: dict, topk: int = TOPK) -> dict:
         from .wstnet import postprocess_wst
 
         return postprocess_wst(spec.variant, out)
-    if spec.kind in ("cls", "m0", "slg", "ref", "zoom", "bgc"):
+    if spec.kind == "pdn":
+        from .pdnet import postprocess_pdn
+
+        return postprocess_pdn(out)
+    if spec.kind in ("cls", "m0", "slg", "ref", "zoom", "bgc", "vit"):
         p = torch.softmax(out["cls"].float(), dim=1)  # SLG-Net A4-A6: "cls" = log-probabilities, softmax returns them
         conf = p[:, 1:]
         res = {"conf": conf, "score": conf.sum(dim=1), "top_cls6": conf.argmax(dim=1) + 1, "fmap": None}
-        if spec.kind in ("m0", "slg", "ref", "zoom", "bgc"):
+        if spec.kind in ("m0", "slg", "ref", "zoom", "bgc", "vit"):
             res["fmap"] = torch.sigmoid(out["seg"].float()[:, 0])
         if spec.kind == "ref":
             res["diff16"] = out.get("diff16")  # RefFrac: |T - R~| at 1/16, for the pointing game
@@ -263,10 +296,20 @@ def postprocess(spec: NetSpec, out: dict, topk: int = TOPK) -> dict:
     return {"conf": score[:, None] * share, "score": score, "top_cls6": share.argmax(dim=1) + 1, "fmap": f}
 
 
-def param_groups(model, weight_decay: float):
-    """AdamW groups: no weight decay for biases and normalisation weights (1-D parameters)."""
-    decay, no_decay = [], []
+def param_groups(model, weight_decay: float, lr: float | None = None):
+    """AdamW groups: no weight decay for biases and normalisation weights (1-D parameters). A model with
+    ``backbone_lr_scale`` (the RAD-DINO U-Net) gets its backbone_parameters() at lr x that scale, when lr is given."""
+    scale = getattr(model, "backbone_lr_scale", None)
+    slow = {id(p) for p in model.backbone_parameters()} if (scale is not None and lr is not None) else set()
+    groups = {}
     for p in model.parameters():
         if p.requires_grad:
-            (no_decay if p.ndim <= 1 else decay).append(p)
-    return [{"params": decay, "weight_decay": weight_decay}, {"params": no_decay, "weight_decay": 0.0}]
+            key = (p.ndim <= 1, id(p) in slow)
+            groups.setdefault(key, []).append(p)
+    out = []
+    for (no_wd, is_slow), ps in sorted(groups.items()):
+        g = {"params": ps, "weight_decay": 0.0 if no_wd else weight_decay}
+        if is_slow:
+            g["lr"] = lr * scale
+        out.append(g)
+    return out
