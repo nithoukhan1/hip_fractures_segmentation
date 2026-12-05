@@ -46,6 +46,7 @@ The documents call every model, run and analysis by its full name. The folders a
 | `N3_fracyolo_vs_baselines` | Statistics folder: Fracture-Aware Multi-Task YOLO against both ConvNeXt U-Net runs and the 10 baselines | Paired bootstrap and Holm comparisons used for the verdict in `Analysis/15` section 9.6 |
 | `N4_wst_full` | Weak-Spot-Targeted Fracture Network, 5 folds | The ConvNeXt U-Net with mask geometry, a zoom member, grade smoothing within the location, fixed equal averaging of the two members, an evidence-gated score and intensity augmentation, on 5 folds and the test set (`Analysis/16` section 9) |
 | `N4_wst_vs_baselines` | Statistics folder: Weak-Spot-Targeted Fracture Network against both ConvNeXt U-Net runs and the 10 baselines | Paired tests and Holm comparisons used for the verdict in `Analysis/16` section 10 |
+| `N_fracatlas_wst` | FracAtlas external test of the Weak-Spot-Targeted Fracture Network | The 5 fold models of `N4_wst_full` on the 148 FracAtlas hips, zero-shot (`Analysis/16` section 9.2) |
 | `N_fracatlas_zero_shot` | FracAtlas zero-shot test | Every baseline and SLG-Net, as trained on HUSJA-UA, on the 148 FracAtlas hips (`scripts/eval_fracatlas.py`, `Analysis/11` section 8.4) |
 | `N_fracatlas_segzoom` | FracAtlas test of the segment-and-zoom network | The same zero-shot test for the 5-fold segment-and-zoom network (needs its weights) |
 

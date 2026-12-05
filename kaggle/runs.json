@@ -1500,5 +1500,24 @@
     "expected_minutes": 270,
     "estimate_note": "segment-and-zoom (same input size and zoom branch) took 214 min on T4 x2; the region and geometry head, the second loss and the intensity augmentation add an estimated 10-25%",
     "about": "Weak-Spot-Targeted Fracture Network, the method designed from the weak spots of the 28 earlier runs (Analysis/16, settings and Rule A fixed in section 9 before any code): the ConvNeXt U-Net with a geometry-grounded whole-femur member and a fracture-zoom member averaged with fixed equal weights, disagreement-aware grade targets, an evidence-gated fracture score and causality-inspired intensity augmentation. 5 folds and the test set, with the oracle and deletion tests and each member's own results. Judged by Rule A (Analysis/16 section 9.1). Launch from main (BRANCH = \"main\") after the pull request that adds it."
+  },
+  "N_fracatlas_wst": {
+    "step": "40",
+    "script": "scripts/eval_fracatlas.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "ultralytics==8.4.219"
+    ],
+    "gpu": "one T4 (T4 x2 is fine; the first GPU is used)",
+    "track": "New method",
+    "args": [
+      "N4_wst_full",
+      "--gpus",
+      "0",
+      "--batch",
+      "4"
+    ],
+    "expected_minutes": 15,
+    "about": "FracAtlas external test, zero-shot, of the Weak-Spot-Targeted Fracture Network (N4_wst_full), exactly as N_fracatlas_zero_shot; the secondary result of Analysis/16 section 9.2. Needs two inputs besides the HUSJA-UA dataset: the FracAtlas dataset made from FracAtlas_kaggle (crops) and a dataset made from the N4_wst_full version's output (it holds work/N4_wst_full/weights/fold0.pt-fold4.pt). Launch from main (BRANCH = \"main\") after the pull request that adds it."
   }
 }

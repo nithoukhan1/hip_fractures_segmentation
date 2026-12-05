@@ -272,3 +272,5 @@ All three parts had to hold, so the method fails. As fixed in section 9.1, we st
 6. **Explainability holds:** deleting the predicted fracture region drops accuracy from 87.8% to 58.4% (a same-size control region: 87.8%), so the decision rests on the fracture region.
 
 **What this means.** Like SLG-Net, RefFrac, segment-and-zoom, the Boundary-Guided Consensus Network and the Fracture-Aware Multi-Task YOLO, this network ties with or trails the ConvNeXt U-Net out of fold. Section 3 showed why superiority was unlikely (about 1 in 10): even averaging 20 trained networks gains only +.016 with p = .089. Rule A cannot be met by changing the network on these labels; the next direction is the person's decision.
+
+**Still to report (secondary, section 9.2):** the FracAtlas zero-shot test of this network, Kaggle run `N_fracatlas_wst` (about 15 minutes). The evidence gate was designed for the FracAtlas false alarms (section 2), so this test shows whether Module 5 helps on unseen hospitals even though it cost detection here.
