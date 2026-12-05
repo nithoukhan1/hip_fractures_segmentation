@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-05 · Step 41: Research the next model after six tied methods (no code)
+
+**Done (you)**
+- Asked why the new model failed, for a new novel idea that beats the baselines on HUSJA-UA (FracAtlas can go to future work), and for plain explanations of every module and of the ConvNeXt U-Net.
+
+**Done (me)**
+1. Explained why the Weak-Spot-Targeted Fracture Network failed: the modules worked as built, but the remaining errors are ambiguous grades, and adding modules on the same features does not change them (`Analysis/17` section 1).
+2. Explained the ConvNeXt U-Net (encoder, decoder, two heads) and why attention did not help: we tested attention six ways, and the network already looks at the right place (section 2).
+3. Searched the 2023–2026 literature for what we have not tried: self-supervised and radiograph foundation encoders (DINOv3, RAD-DINO, SKELEX, XR-0) and distillation and mutual learning (section 3).
+4. Checked against our own predictions: a ConvNeXt U-Net and a SegFormer averaged reach .840 (+.015), while two ConvNeXt U-Nets give nothing.
+5. Ranked five options by their chance of passing Rule A and described the recommended Peer-Distilled Fracture Network module by module (sections 4–5). About 1 in 6, the best option, and still more likely to fail than pass (section 6).
+
+**Next**
+- You: pick the model to build (decision card).
+- Me: fix the rule and settings, then build and test, then the Kaggle run.
+
+---
+
 ## 2026-12-05 · Step 40: Verdict on the Weak-Spot-Targeted Fracture Network: it fails Rule A
 
 **Done (you)**
