@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-04 · Step 36: The first Kaggle run trained, then stopped before predicting; fix and predict-only run
+
+**Done (you)**
+- Ran `N3_fracyolo` on Kaggle and filed its zip and notebook on your PC (`results/_inbox/filed/`).
+
+**Done (me)**
+1. Read the zip: all 5 folds trained 100 epochs (about 176 min each, 529 min in all), then each stopped in Ultralytics' last half-precision validation with a float/half mismatch in the new head. No predictions were written, so there is no verdict yet.
+2. Fixed the head (the pooled vector now keeps the features' dtype; training is unchanged) and added a unit test that runs the whole model in half precision; it fails on the old code and passes now.
+3. Added a predict-only mode, `--weights-from N3_fracyolo`, that loads each fold's final weights and writes the predictions with unchanged settings. The CPU smoke test checks that it reproduces a normal run's per-case results exactly.
+4. Kaggle run `N3_fracyolo_predict` added to `kaggle/runs.json` (about 35 min). `Analysis/15` section 9.5 records all of this.
+
+**Next**
+- You: merge the pull request; in the `N3_fracyolo` version's Output tab make a dataset from its output (New Dataset) and add it to the launcher as an input; launch `N3_fracyolo_predict` with Save Version (`BRANCH = "main"`) and put the zip in `results/_inbox/`.
+- Me: file both runs and judge the predictions against the pass rule (`Analysis/15` section 9.3).
+
+---
+
 ## 2026-12-04 · Step 35: Build the Fracture-Aware Multi-Task YOLO (code and tests; no training yet)
 
 **Done (you)**

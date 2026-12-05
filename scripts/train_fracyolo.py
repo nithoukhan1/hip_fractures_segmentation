@@ -19,6 +19,16 @@ the same run: "head only" and "YOLO only" (each with its own out-of-fold thresho
         --out /kaggle/working/results/N3_fracyolo
 
 Variants (ablations, only if the full method passes): full, nohead, noattn, noproto, noaug.
+
+Predict only (no training): --weights-from RUN loads, for each fold, the final weights (last.pt) that an earlier run
+of this script saved, found under --weights-root (default /kaggle/input), and writes the same per-case files. Used
+when a run trained every fold but stopped before predicting (N3_fracyolo, 2026-12-04: a half-precision error in the
+final Ultralytics validation). The weights are searched as <...>/RUN/train/fold<k>/weights/last.pt (the earlier
+version's output added as an input), else any fold<k>/weights/last.pt, fold<k>/last.pt or fold<k>.pt whose path names
+RUN (also in Kaggle's dataset spelling, lower case with "-"). Exactly one file per fold must match.
+
+    python scripts/train_fracyolo.py --model yolov8s-seg.pt --imgsz 1024 --batch 8 --variant full \
+        --weights-from N3_fracyolo --out /kaggle/working/results/N3_fracyolo_predict
 """
 from __future__ import annotations
 
@@ -68,23 +78,54 @@ def read_csv(path: Path) -> list[dict]:
     return rows
 
 
-def split_variant(argv):
+OWN_FLAGS = {"--variant": "full", "--weights-from": "", "--weights-root": "/kaggle/input"}  # not in the shared parser
+
+
+def split_own(argv):
+    """This script's own flags (OWN_FLAGS, with their defaults) and the rest, for the shared parser."""
     argv = list(sys.argv[1:] if argv is None else argv)
-    variant = "full"
-    if "--variant" in argv:
-        i = argv.index("--variant")
-        variant = argv[i + 1]
-        del argv[i:i + 2]
-    return variant, argv
+    own = dict(OWN_FLAGS)
+    for flag in OWN_FLAGS:
+        for i, a in enumerate(argv):
+            if a == flag and i + 1 < len(argv):
+                own[flag] = argv[i + 1]
+                del argv[i:i + 2]
+                break
+            if a.startswith(flag + "="):
+                own[flag] = a.split("=", 1)[1]
+                del argv[i]
+                break
+    return own, argv
+
+
+def split_variant(argv):
+    own, rest = split_own(argv)
+    return own["--variant"], rest
 
 
 def parse_args(argv=None):
-    variant, rest = split_variant(argv)
+    own, rest = split_own(argv)
     from femurseg.fracyolo import modules_on
-    modules_on(variant)  # raises on an unknown variant
+    modules_on(own["--variant"])  # raises on an unknown variant
     args = base.parse_args(rest)
-    args.variant = variant
+    args.variant = own["--variant"]
+    args.weights_from = own["--weights-from"]
+    args.weights_root = Path(own["--weights-root"])
     return args
+
+
+def find_fold_weights(root: Path, run: str, k: int) -> Path:
+    """The saved final weights of fold k of the earlier run ``run`` under ``root`` (see the module docstring)."""
+    exact = sorted(p for p in root.rglob(f"{run}/train/fold{k}/weights/last.pt"))
+    if not exact:
+        slug = run.lower().replace("_", "-")
+        cands = [*root.rglob(f"fold{k}/weights/last.pt"), *root.rglob(f"fold{k}/last.pt"), *root.rglob(f"fold{k}.pt")]
+        exact = sorted({p for p in cands if any(q == run or q.lower().replace("_", "-") == slug for q in p.parts)})
+    if len(exact) != 1:
+        raise FileNotFoundError(f"weights of fold {k} of run {run} under {root}: expected exactly one file, found "
+                                f"{len(exact)}: {[str(p) for p in exact][:5]}. Add the output of the run's Kaggle "
+                                f"version (or a dataset made from work/{run}/train/fold*/weights/last.pt) as an input.")
+    return exact[0]
 
 
 # ------------------------------------------------------------------------------------------- decision rule
@@ -125,13 +166,18 @@ def run_fold(args) -> None:
     if modules_on(args.variant)["proto"]:
         extra.setdefault("mask_ratio", 2)  # outlines rasterised at 1/2 resolution, like the finer prototypes
     cache = {"ram": "ram", "disk": "disk", "none": False}[args.cache]
-    model = YOLO(args.model)
-    model.train(data=str(yaml), imgsz=args.imgsz, epochs=args.epochs, batch=args.batch, device=device,
-                workers=args.workers, seed=args.seed, deterministic=True, cache=cache, val=False, plots=False,
-                project=str(args.work / "train"), name=f"fold{k}", exist_ok=True,
-                trainer=make_trainer(args.variant), **extra)
-    save_dir = Path(model.trainer.save_dir)
-    last = save_dir / "weights" / "last.pt"
+    if args.weights_from:  # predict only: the final weights of an earlier run of this script
+        last = find_fold_weights(args.weights_root, args.weights_from, k)
+        save_dir = last.parent.parent if last.parent.name == "weights" else last.parent
+        print(f"[fold {k}] predict only, weights {last} (md5 {file_md5(str(last))})", flush=True)
+    else:
+        model = YOLO(args.model)
+        model.train(data=str(yaml), imgsz=args.imgsz, epochs=args.epochs, batch=args.batch, device=device,
+                    workers=args.workers, seed=args.seed, deterministic=True, cache=cache, val=False, plots=False,
+                    project=str(args.work / "train"), name=f"fold{k}", exist_ok=True,
+                    trainer=make_trainer(args.variant), **extra)
+        save_dir = Path(model.trainer.save_dir)
+        last = save_dir / "weights" / "last.pt"
     t_train = time.time() - t0
     for name, dst in (("results.csv", "train_curve.csv"), ("args.yaml", "ultralytics_args.yaml")):
         if (save_dir / name).exists():
@@ -147,7 +193,8 @@ def run_fold(args) -> None:
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
             "n_train": len(train), "n_held_out": len(held), "n_test": 0 if args.no_test else len(test),
             "train_minutes": round(t_train / 60, 2), "total_minutes": round((time.time() - t0) / 60, 2),
-            "weights": str(last), "ultralytics": ul_version, "torch": torch.__version__,
+            "weights": str(last), "weights_md5": file_md5(str(last)), "predict_only": bool(args.weights_from),
+            "weights_from": args.weights_from or None, "ultralytics": ul_version, "torch": torch.__version__,
             "python": platform.python_version(),
             "peak_gpu_memory_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if torch.cuda.is_available() else None}
     (fold_out / "fold_meta.json").write_text(json.dumps(meta, indent=2))
