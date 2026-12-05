@@ -230,3 +230,47 @@ Which model to build next (card in the thread). The recommendation is option 1.
 - Uvet et al., hip fracture detection against 35 clinicians, Sci Rep 2025: https://www.nature.com/articles/s41598-025-98852-w
 - Kittipichai, YOLOv8 hip fracture classification, J Southeast Asian Orthop 2026: https://www.jseaortho.org/index.php/jsao/article/download/263/220
 - Our evidence: `results/analysis/weak_spots/report.txt`, `Analysis/16` sections 3 and 10, `Analysis/11` section 7
+
+---
+
+## 9. The person's choice and the rule fixed before any code (2026-12-05)
+
+The person chose to build and test **all three options**, each as its own Kaggle run in a separate notebook, in parallel (2026-12-05 10:36 UTC). Fixed now, before any code or result:
+
+| Run | Model | Option |
+|---|---|---|
+| `N5_dinov3_unet` | **DINOv3 ConvNeXt U-Net**: the ConvNeXt U-Net unchanged, with DINOv3 weights | 2 |
+| `N5_raddino_unet` | **RAD-DINO U-Net**: the RAD-DINO chest-radiograph foundation encoder in a U-Net-style decoder | 4 |
+| `N5_pdn_full` | **Peer-Distilled Fracture Network**: the DINOv3 ConvNeXt U-Net trained with a SegFormer peer | 1 |
+
+### 9.1 Rule A for three models at once (decides pass or fail for each)
+
+Testing three models gives three chances to pass by luck. The comparison with the ConvNeXt U-Net is therefore corrected across the three (Holm). Each model passes only if all of the following hold:
+
+1. **Out-of-fold macro-F1 at least .845.**
+2. **Better than both ConvNeXt U-Net runs** (`S10_m0_convnext_unet`, `A1_m0_deletion`). For each model, take the larger of its two paired p-values (randomisation test by x-ray, `scripts/run_stats.py`). Holm-correct these three p-values across the three models. The model passes this part if its corrected p-value is < .05.
+3. **Better than every one of the 10 baselines** after Holm across that model's 11 comparisons (`--family-holm`, as for the earlier methods).
+4. **Out-of-fold Dice (missed = 0) at least .767.**
+5. **Test set, 5-model ensemble:** 6-class accuracy and macro-F1 not significantly lower than the ConvNeXt U-Net's (p ≥ .05 for "lower").
+
+**If more than one model passes,** the one with the highest out-of-fold macro-F1 is the proposed method, and the others are reported as alternatives. If the Peer-Distilled Fracture Network passes, the DINOv3 ConvNeXt U-Net run is also its "without the peer" ablation.
+
+**If none passes:** we stop and decide together. Nothing is retried with changed settings under this rule.
+
+### 9.2 Secondary (reported, never part of the pass or fail)
+
+- The Peer-Distilled Fracture Network: the SegFormer peer alone and the average of the pair (each with its own out-of-fold threshold; its mask rows use the main network's mask).
+- The deletion test (explainability) for all three; AUC, Garden I-II recall, IoU, HD95; the comparison with YOLOv8s-seg (the article's model).
+- FracAtlas zero-shot, later, for any model that passes.
+
+### 9.3 Fixed settings (no tuning)
+
+All three follow the ConvNeXt U-Net protocol (`scripts/train_net.py`): input 768 × 512, 60 epochs, batch 16 (micro-batches as the GPU allows), AdamW (learning rate 2 × 10⁻⁴, weight decay 0.05), cosine schedule with 2 warm-up epochs, the same augmentation, mixed precision, final weights, threshold = out-of-fold Youden, test ensemble of the 5 fold models, and the deletion test.
+
+| Model | Settings that differ from the ConvNeXt U-Net |
+|---|---|
+| DINOv3 ConvNeXt U-Net | Encoder weights `convnext_tiny.dinov3_lvd1689m` (timm) instead of `convnext_tiny.fb_in22k_ft_in1k`. Nothing else |
+| RAD-DINO U-Net | Encoder: `microsoft/rad-dino` (ViT-B/14, 86.6 M parameters, MIT licence), input resized inside the network to 756 × 504 (the nearest multiple of 14), RAD-DINO's own normalisation (mean .5307, standard deviation .2583), stochastic depth 0.1. Decoder: features of blocks 3, 6, 9 and 12, made into a 4-level pyramid (×4, ×2, ×1, ×½ of the 54 × 36 token grid), fused top-down with U-Net blocks (256, 128, 64, 32 channels), plus a small full-resolution image stem for fine edges, and a one-channel mask head. Class head: the CLS token and the mean of the patch tokens of block 12, LayerNorm, dropout 0.2, linear to 6 classes. The encoder learns at a quarter of the learning rate (5 × 10⁻⁵), a standard choice for fine-tuning a pretrained ViT |
+| Peer-Distilled Fracture Network | Main network: the DINOv3 ConvNeXt U-Net above. Peer: SegFormer (MiT-B2 encoder, ImageNet weights, as in `S09_segformer_b2`) with a one-channel mask head and a 6-class head (average pooling, dropout 0.2, linear). Each network's loss: cross-entropy plus BCE and Dice, as in the ConvNeXt U-Net. Mutual distillation: KL divergence between the two networks' class probabilities and binary KL between their mask probabilities, both at temperature 2, scaled by T², weight 1, each network learning from the other's detached prediction; the weight rises linearly from 0 to 1 over the first 10 epochs. Test time: the main network alone |
+
+**Kaggle:** each run uses one session with T4 x2. Three sessions ran at once on this account before (2026-11-26), so all three can go in parallel; together they need about 12 to 13 GPU-hours of the weekly quota.
