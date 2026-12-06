@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-06 · Step 43: Verdict on the three new models: none passes Rule A
+
+**Done (you)**
+- Ran the three notebooks in parallel on Kaggle (143, 415 and 321 min, all 5 folds and the test set) and put the zips and notebooks on the PC.
+
+**Done (me)**
+1. Filed the three runs (register lines 53–55) and checked them: all folds done, exit code 0, every femur predicted.
+2. Compared each with both ConvNeXt U-Net runs and all 10 baselines (`results/analysis/N5_*_vs_baselines/`).
+3. Applied Rule A for three models (`Analysis/17` section 10):
+   - DINOv3 ConvNeXt U-Net: macro-F1 .760, significantly lower than the ConvNeXt U-Net's .825 (p = .0004); Dice .751. **Fails.**
+   - RAD-DINO U-Net: macro-F1 .784, significantly lower (p = .012); Dice .758. **Fails.**
+   - Peer-Distilled Fracture Network: macro-F1 .755, significantly lower (p = .0006); Dice .761. **Fails.**
+   - Test ensembles are level with the ConvNeXt U-Net for all three.
+4. Found why: the DINOv3 weights learnt much more slowly under our fixed recipe and were worse on every kind of error; the peer network inherited this, and distillation pulled its SegFormer partner down (.794 against .817 alone); the chest-x-ray encoder detected well but graded worse.
+
+**Next**
+- You: decide the next direction (decision card). As fixed before the runs, nothing is retried under this rule.
+
+---
+
 ## 2026-12-05 · Step 42: Build three models and prepare three parallel Kaggle runs
 
 **Done (you)**

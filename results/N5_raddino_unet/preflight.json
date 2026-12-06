@@ -1,0 +1,28 @@
+{
+  "net": "vit:rad-dino",
+  "ok": true,
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "pretrained": true,
+  "build_seconds": 21.6,
+  "params_m": 97.57,
+  "tried": [
+    {
+      "micro_batch": 16,
+      "oom": true
+    },
+    {
+      "micro_batch": 8,
+      "s_per_step": 1.1836,
+      "peak_gb": 10.11
+    }
+  ],
+  "micro_batch": 8,
+  "accumulation": 2,
+  "s_per_micro_step": 1.1836,
+  "peak_gb": 10.11,
+  "gpu_total_gb": 15.6,
+  "s_per_image_inference": 0.0423,
+  "est_fold_min": 138.3,
+  "log_tail": []
+}

@@ -1,0 +1,37 @@
+{
+  "fold": 2,
+  "net": "vit:rad-dino",
+  "device": "cuda:0",
+  "encoder": "microsoft/rad-dino",
+  "backbone_lr": 5e-05,
+  "drop_path": 0.1,
+  "taps": [
+    3,
+    6,
+    9,
+    12
+  ],
+  "extra_tests": [
+    "deletion"
+  ],
+  "gpu": "Tesla T4",
+  "n_train": 834,
+  "n_held_out": 209,
+  "n_test": 210,
+  "micro_batch": 8,
+  "accumulation": 2,
+  "optimizer_steps": 3120,
+  "warmup_steps": 104,
+  "train_minutes": 135.53,
+  "total_minutes": 137.44,
+  "final_loss": 0.21588,
+  "weights": "/kaggle/working/work/N5_raddino_unet/weights/fold2.pt",
+  "params_m": 97.57,
+  "torch": "2.11.0+cu130",
+  "timm": "1.0.30",
+  "smp": "0.6.0",
+  "albumentations": "2.0.8",
+  "numpy": "2.1.3",
+  "python": "3.13.16",
+  "peak_gpu_memory_gb": 10.52
+}

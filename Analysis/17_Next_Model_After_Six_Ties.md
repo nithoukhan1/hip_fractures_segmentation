@@ -281,3 +281,37 @@ All three follow the ConvNeXt U-Net protocol (`scripts/train_net.py`): input 768
 - **RAD-DINO U-Net:** `src/femurseg/vitunet.py`, `--net vit:rad-dino`. Without downloaded weights it builds the full ViT-B/14 from RAD-DINO's config, so saved weights load offline for the FracAtlas test. The quarter learning rate of the encoder is set in `nets.param_groups`.
 - **Peer-Distilled Fracture Network:** `src/femurseg/pdnet.py`, `--net pdn:convnext_tiny.dinov3_lvd1689m:mit_b2 --tf-epochs 10` (the 10-epoch ramp of the distillation weight). The peer and the pair are written as their own rows (`member_peer`, `member_pair`).
 - **Checks:** 10 unit tests (`tests/test_three_nets.py`), including half precision for the two new networks and the distillation terms (zero for identical predictions; no gradient to the teacher side). A CPU smoke run (`tests/smoke_train_three_nets.py`) does the pre-flight, then 2 folds of training and prediction, with the deletion test, for each of the three runs exactly as named in `kaggle/runs.json`. All 139 unit tests pass.
+
+## 10. Verdict against Rule A: none of the three models passes (2026-12-06)
+
+Runs (all at code `e6b29b9`, 5 folds and the test set, T4 x2, exit code 0): `N5_dinov3_unet` (register line 53, 143 min), `N5_raddino_unet` (line 54, 415 min), `N5_pdn_full` (line 55, 321 min). Statistics: `results/analysis/N5_dinov3_unet_vs_baselines/`, `N5_raddino_unet_vs_baselines/`, `N5_pdn_full_vs_baselines/` (`scripts/run_stats.py`, paired tests by x-ray, Holm across each model's 11 comparisons).
+
+| Part of Rule A (section 9.1) | Required | DINOv3 ConvNeXt U-Net | RAD-DINO U-Net | Peer-Distilled Fracture Network |
+|---|---|---|---|---|
+| 1. Out-of-fold macro-F1 | at least .845 | **.760** | **.784** | **.755** |
+| 2. Better than both ConvNeXt U-Net runs (.825, .825), Holm across the three models | p < .05 for "better" | No: **significantly lower**, −.066 (p = .0004 and .0002) | No: **significantly lower**, −.041 (p = .012 and .020) | No: **significantly lower**, −.070 (p = .0006 and .0002) |
+| 3. Better than all 10 baselines after Holm | all | No (lower than SegFormer, p = .006) | No | No (lower than SegFormer, p = .003) |
+| 4. Out-of-fold Dice (missed = 0) | at least .767 | **.751** | **.758** | **.761** |
+| 5. Test ensemble not significantly lower | p ≥ .05 | holds (85.2%, .762 against 86.7%, .779) | holds (82.4%, .756) | holds (86.7%, .802) |
+| **Result** | | **Fails** | **Fails** | **Fails** |
+
+Because every difference against the ConvNeXt U-Net is negative, the Holm step across the three models (part 2) cannot change the result: no model has a p-value for "better" anywhere near .05. As fixed in section 9.1, we stop and decide together; nothing is retried with changed settings under this rule.
+
+**What went wrong, model by model (out of fold, 1,043 femurs):**
+
+| | Correct | Missed | False alarms | Wrong location | Wrong grade | Evans I-II vs III-V | Garden I-II vs III-IV |
+|---|---|---|---|---|---|---|---|
+| ConvNeXt U-Net | 922 | 19 | 3 | 34 | 65 | 42 | 23 |
+| DINOv3 ConvNeXt U-Net | 877 | 36 | 9 | 43 | 78 | 51 | 27 |
+| RAD-DINO U-Net | 899 | 20 | 6 | 46 | 72 | 45 | 27 |
+| Peer-Distilled Fracture Network | 882 | 24 | 17 | 51 | 69 | 43 | 26 |
+| its SegFormer peer alone (secondary) | 906 | 18 | 6 | 44 | 69 | 41 | 28 |
+| SegFormer baseline, trained alone | 917 | 16 | 11 | 34 | 65 | 42 | 23 |
+
+1. **DINOv3 starting weights made the ConvNeXt U-Net worse, not better.** With every other setting the same, the network learnt much more slowly: on fold 0 its class loss on the training femurs was .39 at epoch 31 against .006 for the ImageNet-started ConvNeXt U-Net, and its mask Dice loss .21 against .07. After 60 epochs it had still not fitted the training set as well, and it lost on every kind of error. The ImageNet weights we use (`fb_in22k_ft_in1k`) were trained with labels and then fine-tuned for classification; DINOv3's were trained without labels for general features. Our fixed recipe (60 epochs, one learning rate for all layers) suits the first and not the second. The chest x-ray result (section 3.1) used far more images (up to 216,000 per dataset), where slower fitting matters less.
+2. **The chest-radiograph foundation encoder (RAD-DINO) was the best of the three but still clearly below the baseline.** It detected fractures as well as the ConvNeXt U-Net (AUC .993, 20 missed), but placed and graded them worse (46 location and 72 grade errors). The likely causes, as feared in section 3.1, are the chest-only pretraining and the 14 × 14 patches, which blur the thin lines that separate the grades. It was also the slowest run (415 min).
+3. **The Peer-Distilled Fracture Network inherited the DINOv3 problem.** Its main network started from the same DINOv3 weights and learnt slowly, so it was the weaker partner. Distillation then pulled the SegFormer down as well: the peer reached .794 against .817 when the same SegFormer is trained alone, and the pair .788. Mutual learning helps when both partners are good; here the weak one held back the strong one.
+4. **The test set does not change this.** All three are level with the ConvNeXt U-Net on 210 femurs (the peer alone reached 88.1% and .820 there, but test differences of this size are not significant, section 6 of `Analysis/16`).
+5. **Explainability still holds for all three:** removing the predicted fracture region drops accuracy to 41.2%, 59.6% and 39.0%, while a same-size control region leaves 83.0%, 85.4% and 83.5%.
+
+**What this means.** Nine method families have now been compared with the ConvNeXt U-Net on these labels. None beat it, and these three are the first to be significantly worse. Changing the starting features, the network type or the training signal did not help. Section 6 already showed why the room is small: even averaging 20 trained networks gains only +.016 (p = .089). The next direction is the person's decision.
