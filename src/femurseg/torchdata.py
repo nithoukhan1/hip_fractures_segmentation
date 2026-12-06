@@ -99,7 +99,12 @@ def _write_cache(root: Path, folder: Path, records: list[FemurRecord], size_hw: 
     index = build_index(root)
     missing = [r.key for r in records if r.key not in index]
     if missing:
-        raise FileNotFoundError(f"{len(missing)} femurs of the fold file are not on disk, e.g. {missing[:3]}")
+        from .paths import count_pngs, describe_folder
+
+        raise FileNotFoundError(f"{len(missing)} of {len(records)} femurs of the fold file are not on disk, e.g. "
+                                f"{missing[:3]}. Data root used: {root} ({count_pngs(root)} PNG images; "
+                                f"{describe_folder(root)}). On Kaggle, check that 'utopianstar/dataset' is attached "
+                                "under Input and that no other attached input has train/images and test/images.")
     tmp = folder.with_name(folder.name + ".part")
     tmp.mkdir(parents=True, exist_ok=True)
     first = read_png(index[records[0].key]["image"])

@@ -19,8 +19,10 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 3. Fixed Rule A before any code (section 7, committed first). Honest estimate: about 1 in 10.
 4. Built it (`src/femurseg/sdonet.py`, `--net sdo:...`), 8 unit tests and a CPU smoke run; 151 unit tests pass. Added the Kaggle runs `N6_sdo_full` (decides), `N6_sdo_sd` and `N6_sdo_ow` (one-module ablations, optional).
 
+5. Fixed a launch crash (2026-12-06): the two ablation runs stopped after 9 seconds because the data finder took the first attached folder with `train/images` and `test/images`, which was not the femur dataset (all 1,253 femurs "not on disk"). It now picks the folder with the most PNG images, and the error names the folder it used. New regression test; 152 unit tests pass.
+
 **Next**
-- You: after the pull request is merged, launch `N6_sdo_full` from main (and, if the quota allows, the two ablations in parallel, each in its own notebook).
+- You: launch `N6_sdo_full` from main (and, if the quota allows, the two ablations in parallel, each in its own notebook), after the fix's pull request is merged.
 
 ---
 

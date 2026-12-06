@@ -51,6 +51,23 @@ def test_messages_say_what_the_input_folder_holds():
         assert find_data_root(tmp / "input") == root
 
 
+def test_data_root_prefers_the_femur_dataset_over_another_yolo_dataset():
+    """Step 44: another attached input with train/images and test/images (JPEG, YOLO layout) must not win."""
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        for name in ("aaa-other", "zzz-other"):  # found before and after the real one in a sorted walk
+            other = tmp / "input" / "datasets" / "someone" / name
+            for split in ("train", "valid", "test"):
+                (other / split / "images").mkdir(parents=True)
+                (other / split / "images" / "x1.jpg").write_bytes(b"jpg")
+        root = _data_root(tmp)
+        for split in ("train", "test"):
+            (root / split / "images" / "00000_00000.png").write_bytes(b"png")
+        (root / "train" / "masks").mkdir()
+        assert find_data_root(tmp / "input") == root
+        assert find_data_root(root) == root
+
+
 def test_training_run_without_data_stops_before_pip():
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
