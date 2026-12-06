@@ -1,0 +1,61 @@
+BASELINE-STRENGTH CHECK, out of fold (1,043 femurs, 701 x-rays); ConvNeXt U-Net = S10_m0_convnext_unet
+macro-F1 0.825, correct 922, threshold 0.0182
+
+1. What the ConvNeXt U-Net separates well (AUC of its own out-of-fold probabilities)
+   fracture vs none (all 1,043): AUC 0.995
+   neck vs pertrochanteric (true fractures there, n=644): AUC 0.985
+   pertrochanteric vs subtrochanteric (true fractures there, n=369): AUC 0.982
+   Garden I-II vs III-IV (n=311: 57 low, 254 high)
+      network grade probability AUC 0.941;  released outline height AUC 0.814, area AUC 0.771;  network's own mask area AUC 0.874
+      grade right when location right: 0.919 (of 285)
+   Evans I-II vs III-V (n=333: 134 low, 199 high)
+      network grade probability AUC 0.918;  released outline height AUC 0.734, area AUC 0.796;  network's own mask area AUC 0.824
+      grade right when location right: 0.867 (of 315)
+
+2. How its training goes (fold means of the training curve; class loss = cross-entropy on training femurs)
+   epoch  1: class loss 1.6686   mask Dice loss 0.9064
+   epoch  5: class loss 0.5241   mask Dice loss 0.5162
+   epoch 10: class loss 0.2081   mask Dice loss 0.2615
+   epoch 15: class loss 0.0611   mask Dice loss 0.1915
+   epoch 20: class loss 0.0162   mask Dice loss 0.1391
+   epoch 30: class loss 0.0072   mask Dice loss 0.0763
+   epoch 45: class loss 0.0018   mask Dice loss 0.0446
+   epoch 60: class loss 0.0016   mask Dice loss 0.0380
+   first epoch with class loss < 0.01, per fold: [22, 18, 23, 22, 20]  -> the training grades are memorised by then; the
+   remaining epochs refine the mask only (class loss is already about zero, so it gives no more signal)
+
+3. Where macro-F1 is lost
+   no fracture                    n= 363 (34.8%)  recall 0.992  precision 0.950  F1 0.970  -> macro-F1 if this class alone reached F1 .90: 0.814
+   neck Garden I-II               n=  57 ( 5.5%)  recall 0.544  precision 0.721  F1 0.620  -> macro-F1 if this class alone reached F1 .90: 0.872
+   neck Garden III-IV             n= 254 (24.4%)  recall 0.909  precision 0.902  F1 0.906  -> macro-F1 if this class alone reached F1 .90: 0.824
+   pertrochanteric Evans I-II     n= 134 (12.8%)  recall 0.791  precision 0.716  F1 0.752  -> macro-F1 if this class alone reached F1 .90: 0.850
+   pertrochanteric Evans III-V    n= 199 (19.1%)  recall 0.839  precision 0.884  F1 0.861  -> macro-F1 if this class alone reached F1 .90: 0.832
+   subtrochanteric                n=  36 ( 3.5%)  recall 0.750  precision 0.964  F1 0.844  -> macro-F1 if this class alone reached F1 .90: 0.835
+   target .845 = +0.020 macro-F1 = +0.117 summed class F1
+   per-class bias on the top-class choice (fracture threshold unchanged):
+      fitted on the other four parts, applied to the fifth: macro-F1 0.817 (per-class F1 0.97 0.58 0.89 0.75 0.86 0.85)
+      fitted on all 1,043 (optimistic ceiling of any re-weighting): macro-F1 0.845  biases +2.25 -3.00 -1.00 -0.50 +1.00
+
+4. Are the errors systematic? For each ConvNeXt U-Net error: how many of the 28 runs also get that femur wrong
+   at most 13 of 28 (chance errors)     12 errors; of these, most runs give the same wrong answer: 0
+   14-21 of 28                          30 errors; of these, most runs give the same wrong answer: 0
+   22-28 of 28 (systematic)             79 errors; of these, most runs give the same wrong answer: 61
+   the second ConvNeXt U-Net training (A1_m0_deletion) repeats 86 of the 121 errors exactly, and gets 28 of them right; it errs on 29 femurs the first gets right
+
+5. Error rate by image and mask factors (fractured femurs only unless said; tertiles; chi-square p)
+   contrast (pixel SD) low / mid / high       0.194 (n 227)  0.155 (n 226)  0.172 (n 227)   p 0.547
+   black border share low / mid / high        0.194 (n 227)  0.168 (n 226)  0.159 (n 227)   p 0.591
+   sharpness low / mid / high                 0.216 (n 227)  0.168 (n 226)  0.137 (n 227)   p 0.080
+   released mask area small / mid / large     0.233 (n 227)  0.164 (n 226)  0.123 (n 227)   p 0.007
+   mask centre in left / right half of image  0.164 (n 379)  0.186 (n 301)   p 0.505
+   one-femur / two-femur x-ray                0.162 (n 346)  0.186 (n 334)   p 0.473
+
+6. Grade errors against the released outline (within location; outline-only model fitted on the other four parts)
+   Garden: outline-only grade accuracy 0.752 (balanced), AUC 0.806
+      network grade errors 23: the outline also points to the network's (wrong) grade in 13; network right 262, of which the outline points wrong in 52
+      true neck Garden I-II             graded  44: right  31; median outline height right 0.172 vs wrong 0.211; area right 0.0275 vs wrong 0.0376
+      true neck Garden III-IV           graded 241: right 231; median outline height right 0.266 vs wrong 0.182; area right 0.0490 vs wrong 0.0358
+   Evans: outline-only grade accuracy 0.745 (balanced), AUC 0.800
+      network grade errors 42: the outline also points to the network's (wrong) grade in 22; network right 273, of which the outline points wrong in 59
+      true pertrochanteric Evans I-II   graded 123: right 106; median outline height right 0.310 vs wrong 0.312; area right 0.0560 vs wrong 0.0605
+      true pertrochanteric Evans III-V  graded 192: right 167; median outline height right 0.376 vs wrong 0.313; area right 0.0897 vs wrong 0.0645

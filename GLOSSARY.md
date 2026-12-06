@@ -50,6 +50,10 @@ The documents call every model, run and analysis by its full name. The folders a
 | `N5_dinov3_unet` | DINOv3 ConvNeXt U-Net, 5 folds | The ConvNeXt U-Net with DINOv3 self-supervised encoder weights, nothing else changed (`Analysis/17` section 9) |
 | `N5_raddino_unet` | RAD-DINO U-Net, 5 folds | The RAD-DINO radiograph foundation encoder (ViT-B/14) with a U-Net-style decoder, a fracture mask and a 6-class head (`Analysis/17` section 9) |
 | `N5_pdn_full` | Peer-Distilled Fracture Network, 5 folds | The DINOv3 ConvNeXt U-Net trained together with a SegFormer peer by two-way distillation; the ConvNeXt U-Net alone decides (`Analysis/17` sections 5 and 9) |
+| `N5_*_vs_baselines` | Statistics folders: each of the three Analysis/17 models against both ConvNeXt U-Net runs and the 10 baselines | Paired tests and Holm comparisons used for the verdict in `Analysis/17` section 10 |
+| `N6_sdo_full` | Self-Distilled, Outline-Debiased ConvNeXt U-Net, 5 folds | The ConvNeXt U-Net unchanged, trained with progressive self-distillation of the class head and double class-loss weight for femurs whose grade their outline contradicts (`Analysis/18` sections 5 and 7) |
+| `N6_sdo_sd`, `N6_sdo_ow` | Its two one-module ablations | Self-distillation only; outline-conflict weights only (`Analysis/18` section 7.2) |
+| `baseline_strength` | Analysis folder: why the ConvNeXt U-Net does well and where it fails | `scripts/baseline_strength_check.py`; basis of `Analysis/18` sections 1-3 |
 | `N_fracatlas_zero_shot` | FracAtlas zero-shot test | Every baseline and SLG-Net, as trained on HUSJA-UA, on the 148 FracAtlas hips (`scripts/eval_fracatlas.py`, `Analysis/11` section 8.4) |
 | `N_fracatlas_segzoom` | FracAtlas test of the segment-and-zoom network | The same zero-shot test for the 5-fold segment-and-zoom network (needs its weights) |
 

@@ -94,6 +94,7 @@ from femurseg import wstnet as WN  # noqa: E402
 from femurseg import zoomnet as ZN  # noqa: E402
 from femurseg.intensity import AUG_PROB  # noqa: E402
 from femurseg import bgcnet as BG  # noqa: E402
+from femurseg import sdonet as SD  # noqa: E402
 from femurseg.torchdata import (Cache, FemurDataset, RefFemurDataset, build_cache, normalize,  # noqa: E402
                                 normalize_augmented, worker_init_fn)
 
@@ -103,9 +104,10 @@ EXTRA_TESTS = {"slg": ("oracle", "deletion"),       # SLG-Net; "deletion" also w
                "ref": tuple(RN.TEST_POLICY),         # RefFrac: self, random, fractured, retrieved, blind
                "zoom": ("oracle", "deletion"),      # segment-and-zoom: oracle = crop at the released mask
                "bgc": ("deletion",),                # Boundary-Guided Consensus Network: deletion (head never sees the mask)
-               "wst": ("oracle", "deletion"),
+               "wst": ("oracle", "deletion"),      # Weak-Spot-Targeted Fracture Network: oracle = heads and crop at the released mask
                "vit": ("deletion",),                 # RAD-DINO U-Net (Analysis/17)
-               "pdn": ("deletion",)}                 # Peer-Distilled Fracture Network (Analysis/17)       # Weak-Spot-Targeted Fracture Network: oracle = heads and crop at the released mask
+               "pdn": ("deletion",),                 # Peer-Distilled Fracture Network (Analysis/17)
+               "sdo": ("deletion",)}                 # Self-Distilled, Outline-Debiased ConvNeXt U-Net (Analysis/18)
 TEST_MODES = {"oracle": ("oracle",), "deletion": ("deletion", "deletion_control"), **{t: (t,) for t in RN.TEST_POLICY}}
 REF_TABLES = REPO / "results" / "R00_reference_bank_r2"  # the fixed reference table of step B-1 (Analysis/07 §9)
 REF_COLS = ["file", "split", "fold", "model", "cls6_true", "mode", "source", "refs", "diff_hit", "diff_chance",
@@ -304,6 +306,17 @@ def run_fold(args) -> None:
         model.a50.fill_(WN.a50_from_masks(cache.masks[j] for j in cache.rows(train)))
         print(f"[fold {k}] Weak-Spot-Targeted Fracture Network {spec.variant}: {wst_cfg}; A50 = "
               f"{float(model.a50):.0f} pixels", flush=True)
+    sdo_info = None
+    if spec.kind == "sdo":  # Module 2: outline-conflict weights from this fold's training femurs only (Analysis/18)
+        sdo_cfg = SD.parse_variant(spec.variant)
+        if sdo_cfg["outline_weight"]:
+            sdo_w, _, sdo_info = SD.outline_conflict_weights([cache.masks[j] for j in cache.rows(train)],
+                                                             [r.cls6 for r in train], [r.xray_id for r in train],
+                                                             seed=args.seed + k)
+        else:
+            sdo_w, sdo_info = np.ones(len(train)), {"weight_mean": 1.0}
+        print(f"[fold {k}] Self-Distilled, Outline-Debiased ConvNeXt U-Net {spec.variant}: {sdo_cfg}; outline "
+              f"weights {sdo_info}", flush=True)
     model = model.to(dev).to(memory_format=torch.channels_last)
     counts = Counter(r.cls6 for r in train)
     priors = priors_from_counts(counts) if spec.kind == "slg" else None  # logit adjustment: training fold only
@@ -324,6 +337,8 @@ def run_fold(args) -> None:
         print(f"[fold {k}] RefFrac {spec.variant}: {rcfg}; training references {dict(train_sources)}", flush=True)
     else:
         ds = FemurDataset(cache, cache.rows(train), augment=True, seed=args.seed + k)
+        if spec.kind == "sdo":  # each item also carries its position, for the self-distillation memory
+            ds = SD.IndexedDataset(ds)
     dl = DataLoader(ds, batch_size=micro, shuffle=True, drop_last=True, num_workers=args.workers,
                     pin_memory=dev.type == "cuda", persistent_workers=args.workers > 0, worker_init_fn=worker_init_fn,
                     generator=gen)
@@ -348,15 +363,20 @@ def run_fold(args) -> None:
         model.cons_active = False  # the consistency pass starts with the correction (ONSET)
         print(f"[fold {k}] Boundary-Guided Consensus Network {spec.variant}: {bcfg}; correction from optimizer step "
               f"{bgc['onset']} of {total}", flush=True)
+    sd_state = None
+    if spec.kind == "sdo":
+        sd_state = SD.SelfDistillState([r.cls6 for r in train], sdo_w, args.epochs, sdo_cfg, dev)
     for epoch in range(1, args.epochs + 1):
         model.train()
+        if sd_state is not None:
+            sd_state.set_epoch(epoch)
         te, sums, n = time.time(), defaultdict(float), 0
         opt.zero_grad(set_to_none=True)
         for i, batch in enumerate(dl):
             x, m, y = batch[0], batch[1], batch[2]
             x = normalize_augmented(x, dev) if (wst_cfg is not None and wst_cfg["gate"]) else normalize(x, dev)
             m, y = m.to(dev, non_blocking=True).long(), y.to(dev, non_blocking=True).long()
-            refs = normalize(batch[3].flatten(0, 1), dev) if len(batch) > 3 else None  # RefFrac: (B k, 3, H, W)
+            refs = normalize(batch[3].flatten(0, 1), dev) if (spec.kind == "ref" and len(batch) > 3) else None  # RefFrac: (B k, 3, H, W)
             tf_prob = max(0.0, 1.0 - micro_step / tf_steps) if tf_steps > 0 else 0.0
             extra = model_inputs(spec, (m > 0).unsqueeze(1).float(), tf_prob, refs)
             micro_step += 1
@@ -365,7 +385,10 @@ def run_fold(args) -> None:
             else:
                 with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=amp):
                     out = model(x, **extra)
-                loss, parts = loss_fn(out, m, y)
+                if sd_state is not None:
+                    loss, parts = loss_fn(out, m, y, idx=batch[3].to(dev, non_blocking=True).long(), state=sd_state)
+                else:
+                    loss, parts = loss_fn(out, m, y)
             scaler.scale(loss / accum).backward()
             if (i + 1) % accum == 0:
                 scaler.unscale_(opt)
@@ -459,6 +482,9 @@ def run_fold(args) -> None:
 
         slg_meta = {"peer": spec.encoder, "temperature": PD.TEMPERATURE, "kd_weight": PD.KD_WEIGHT,
                     "ramp_epochs": args.tf_epochs, "extra_tests": args.test_list}
+    if spec.kind == "sdo":
+        slg_meta = {"variant": spec.variant, **sdo_cfg, "alpha_T": sd_state.alpha_t, "lambda": SD.LAMBDA,
+                    "inner_folds": SD.INNER_FOLDS, "outline_weights": sdo_info, "extra_tests": args.test_list}
     if spec.kind == "bgc":
         slg_meta = {"variant": spec.variant, **bgc["cfg"], "settings": BG.settings(),
                     "correction_onset_step": bgc["onset"], "saved_model": "teacher" if bgc["teacher"] else "student",
@@ -1116,6 +1142,14 @@ def write_summary(args, res: dict) -> None:
                     f"with a SegFormer {spec.encoder} peer by mutual distillation (temperature 2, weight 1, ramp over "
                     f"{args.tf_epochs:g} epochs); the decision uses the main network alone. Peer and pair rows use "
                     "their own out-of-fold thresholds and the main network's mask.")
+    if spec.kind == "sdo":
+        c = SD.parse_variant(spec.variant)
+        slg_text = (f" Self-Distilled, Outline-Debiased ConvNeXt U-Net {spec.variant} (Analysis/18 section 8): the "
+                    "ConvNeXt U-Net with " + " and ".join(
+                        n for n, on in (("progressive self-distillation of the class head (final weight "
+                                         f"{SD.ALPHA_T:g})", c["self_distill"]),
+                                        (f"outline-conflict class-loss weights (1 + {SD.LAMBDA:g})", c["outline_weight"]))
+                        if on) + "; decision rule unchanged.")
     if spec.kind == "wst":
         slg_text = (f" Weak-Spot-Targeted Fracture Network {spec.variant} (Analysis/16 section 9.3): modules on "
                     + ", ".join(n for n, on in WN.parse_variant(spec.variant).items() if on)

@@ -1,0 +1,9 @@
+{
+  "run": "N5_dinov3_unet",
+  "step": "42",
+  "git_commit": "e6b29b998af9c218928acc3793ac7ca28225519f",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net m0:convnext_tiny.dinov3_lvd1689m --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --extra-tests deletion --out /kaggle/working/results/N5_dinov3_unet",
+  "started_utc": "2026-12-05T22:04:26Z",
+  "runtime_minutes": 143.33,
+  "exit_code": 0
+}
