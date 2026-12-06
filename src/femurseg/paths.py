@@ -22,19 +22,43 @@ def find_data_root(start: str | os.PathLike, max_depth: int = 6) -> Path:
 
     Locally ``start`` can be the "Femoral Fractures" folder itself. On Kaggle pass ``/kaggle/input``
     and the attached dataset is found wherever Kaggle mounted it.
+
+    If several folders qualify (for example another attached dataset in YOLO layout with ``train/images`` and
+    ``test/images`` of JPEG files), the one with the most PNG images in train/, val/, valid/ and test/ wins, and on a
+    tie the one that also has ``train/masks`` (HUSJA-UA's layout). Step 44: two Kaggle runs crashed because the first
+    qualifying folder found was not the femur dataset.
     """
     start = Path(start)
+    found: list[Path] = []
     if (start / "train" / "images").is_dir() and (start / "test" / "images").is_dir():
-        return start
-    for dirpath, dirnames, _ in os.walk(start, followlinks=True):  # Kaggle may mount inputs via symlinks
-        here = Path(dirpath)
-        if len(here.relative_to(start).parts) >= max_depth:
-            dirnames[:] = []
-            continue
-        if (here / "train" / "images").is_dir() and (here / "test" / "images").is_dir():
-            return here
-        dirnames[:] = [d for d in dirnames if d not in ("images", "labels", "masks")]
-    raise FileNotFoundError(f"no folder with train/images and test/images found under {start}: {describe_folder(start)}")
+        found.append(start)
+    else:
+        for dirpath, dirnames, _ in os.walk(start, followlinks=True):  # Kaggle may mount inputs via symlinks
+            here = Path(dirpath)
+            if len(here.relative_to(start).parts) >= max_depth:
+                dirnames[:] = []
+                continue
+            if (here / "train" / "images").is_dir() and (here / "test" / "images").is_dir():
+                found.append(here)
+                dirnames[:] = []  # a data root's own sub-folders are not data roots
+                continue
+            dirnames[:] = sorted(d for d in dirnames if d not in ("images", "labels", "masks"))
+    if not found:
+        raise FileNotFoundError(f"no folder with train/images and test/images found under {start}: "
+                                f"{describe_folder(start)}")
+    if len(found) == 1:
+        return found[0]
+    return max(found, key=lambda r: (count_pngs(r), (r / "train" / "masks").is_dir()))
+
+
+def count_pngs(root: str | os.PathLike) -> int:
+    """PNG images in the image folders of a candidate data root (train, val, valid, test)."""
+    n = 0
+    for folder in ("train", "val", "valid", "test"):
+        d = Path(root) / folder / "images"
+        if d.is_dir():
+            n += sum(1 for e in os.scandir(d) if e.name.lower().endswith(".png"))
+    return n
 
 
 def describe_folder(start: str | os.PathLike, depth: int = 3, limit: int = 15) -> str:
