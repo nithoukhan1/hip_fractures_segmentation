@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-06 · Step 46: One more in-domain model: the Fracture-Pretrained ConvNeXt U-Net
+
+**Done (you)**
+- Chose "One more in-domain model" after ten approaches tied the ConvNeXt U-Net.
+
+**Done (me)**
+1. Searched for new information the 28 runs never had (`Analysis/19` section 2): public hip fracture sets are either image-free (Bath), tiny (Roboflow), synthetic pelvis (PENGWIN) or on request only; the musculoskeletal foundation models have no public weights. The one usable source is GRAZPEDWRI-DX: 20,327 wrist x-rays with 18,090 radiologist-drawn fracture boxes, CC BY 4.0.
+2. Checked what it can fix (section 3): the 19 missed fractures and 34 location errors of the ConvNeXt U-Net are in range; the 65 grade errors only indirectly.
+3. Designed the Fracture-Pretrained ConvNeXt U-Net (section 4) and explained both modules in plain words: (1) the network first learns to fill the wrist fracture boxes and name six findings; (2) every hip fold starts from those weights, with only the class head's last layer fresh; the hip recipe is unchanged.
+4. Fixed Rule A before any code (section 6, committed separately); odds about 1 in 10.
+5. Built it: `src/femurseg/fracpretrain.py`, `scripts/pretrain_fracture.py`, `--fracture-pretrain` in `scripts/train_net.py`; 9 unit tests (`tests/test_fracpretrain.py`) and an end-to-end smoke test (`tests/smoke_train_fracpretrain.py`) pass. Kaggle run `N7_fracture_pretrained` added.
+
+**Next**
+- You: on Kaggle set RUN = "N7_fracture_pretrained", BRANCH = "main" (after the pull request merges), keep only utopianstar/dataset attached and Internet ON as usual (the wrist data is downloaded inside the run). About 4.3 hours.
+- Me: file the zip and judge it against Rule A.
+
+---
+
 ## 2026-12-06 · Step 45: Verdict on the Self-Distilled, Outline-Debiased ConvNeXt U-Net: fails Rule A
 
 **Done (you)**

@@ -56,6 +56,7 @@ The documents call every model, run and analysis by its full name. The folders a
 | `baseline_strength` | Analysis folder: why the ConvNeXt U-Net does well and where it fails | `scripts/baseline_strength_check.py`; basis of `Analysis/18` sections 1-3 |
 | `N6_sdo_*_vs_baselines` | Statistics folders: each Self-Distilled, Outline-Debiased run against both ConvNeXt U-Net runs and the 10 baselines | Paired tests and Holm comparisons used for the verdict in `Analysis/18` section 9 |
 | `N6_sdo_check` | Analysis folder: what the two training modules did | `scripts/sdo_check.py`; `Analysis/18` section 9.3 |
+| `N7_fracture_pretrained` | Fracture-Pretrained ConvNeXt U-Net, 5 folds | The ConvNeXt U-Net unchanged, every fold started from weights first trained on the GRAZPEDWRI-DX wrist fracture x-rays (`Analysis/19`) |
 | `N_fracatlas_zero_shot` | FracAtlas zero-shot test | Every baseline and SLG-Net, as trained on HUSJA-UA, on the 148 FracAtlas hips (`scripts/eval_fracatlas.py`, `Analysis/11` section 8.4) |
 | `N_fracatlas_segzoom` | FracAtlas test of the segment-and-zoom network | The same zero-shot test for the 5-fold segment-and-zoom network (needs its weights) |
 

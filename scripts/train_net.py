@@ -95,6 +95,7 @@ from femurseg import zoomnet as ZN  # noqa: E402
 from femurseg.intensity import AUG_PROB  # noqa: E402
 from femurseg import bgcnet as BG  # noqa: E402
 from femurseg import sdonet as SD  # noqa: E402
+from femurseg import fracpretrain as FP  # noqa: E402
 from femurseg.torchdata import (Cache, FemurDataset, RefFemurDataset, build_cache, normalize,  # noqa: E402
                                 normalize_augmented, worker_init_fn)
 
@@ -158,6 +159,18 @@ def parse_args(argv=None) -> argparse.Namespace:
                     help="segment-and-zoom: side of the crop in input pixels (kept inside the image)")
     ap.add_argument("--zoom-input", type=int, default=ZN.ZOOM_INPUT,
                     help="segment-and-zoom: the crop is resampled to this size for the zoom encoder")
+    ap.add_argument("--fracture-pretrain", default="", choices=["", "grazpedwri"],
+                    help="Fracture-Pretrained ConvNeXt U-Net (Analysis/19): first train the m0 network on the "
+                         "GRAZPEDWRI-DX wrist fracture x-rays, then start every fold from those weights")
+    ap.add_argument("--pretrain-source", default="figshare",
+                    help="'figshare' (download, needs Internet) or a folder holding the dataset's zip files")
+    ap.add_argument("--pretrain-dir", default="/tmp/grazpedwri", help="prepared wrist images (local disk)")
+    ap.add_argument("--pretrain-epochs", type=int, default=5)
+    ap.add_argument("--pretrain-batch", type=int, default=16)
+    ap.add_argument("--pretrain-max-steps", type=int, default=0, help=argparse.SUPPRESS)  # tests only
+    ap.add_argument("--pretrain-limit", type=int, default=0, help=argparse.SUPPRESS)      # tests only
+    ap.add_argument("--init-weights", default="", help="start every fold from these weights (all but the class "
+                                                       "head's last layer); set by --fracture-pretrain")
     ap.add_argument("--clip", type=float, default=1.0, help="gradient-norm clipping")
     ap.add_argument("--topk", type=int, default=TOPK, help="segmenters: pixels averaged for the fracture score")
     ap.add_argument("--no-pretrained", action="store_true", help="random initialisation (tests only)")
@@ -211,6 +224,8 @@ def parse_args(argv=None) -> argparse.Namespace:
         args.modes += ["member_whole"] + (["member_zoom"] if WST_VARIANTS.get(variant, {}).get("zoom") else [])
     if kind == "pdn":  # secondary results from the same run: the peer alone and the pair (Analysis/17 section 9.2)
         args.modes += ["member_peer", "member_pair"]
+    if args.fracture_pretrain and kind != "m0":
+        ap.error("--fracture-pretrain is defined for the ConvNeXt U-Net (--net m0:<timm model>)")
     if kind == "ref":
         try:
             ref_cfg(args, parse_net(args.net))
@@ -300,6 +315,11 @@ def run_fold(args) -> None:
           f"device {dev}", flush=True)
 
     model = build_net(spec, pretrained=not args.no_pretrained, drop_rate=args.drop_rate, **net_options(args))
+    init_info = None
+    if args.init_weights:  # Fracture-Pretrained ConvNeXt U-Net: start from the wrist-fracture weights (Analysis/19)
+        init_info = FP.init_from(model, args.init_weights)
+        print(f"[fold {k}] started from {args.init_weights}: {init_info['loaded_tensors']} tensors loaded, fresh: "
+              f"{init_info['fresh_tensors']}", flush=True)
     wst_cfg = None
     if spec.kind == "wst":  # Module 5: median released fracture area of this fold's training femurs, at the input size
         wst_cfg = WN.parse_variant(spec.variant)
@@ -464,6 +484,9 @@ def run_fold(args) -> None:
                     "extra_tests": args.test_list}
     if spec.kind == "m0" and args.test_list:
         slg_meta = {"extra_tests": args.test_list}
+    if init_info is not None:
+        slg_meta = {**slg_meta, "init_weights": init_info["file"], "init_weights_md5": file_md5(args.init_weights),
+                    "init_loaded_tensors": init_info["loaded_tensors"], "init_fresh_tensors": init_info["fresh_tensors"]}
     if spec.kind == "zoom":
         slg_meta = {"tf_epochs": args.tf_epochs, "window": args.zoom_window, "zoom_input": args.zoom_input,
                     "jitter": ZN.JITTER, "aux_weight": ZN.AUX_WEIGHT, "extra_tests": args.test_list}
@@ -707,6 +730,8 @@ def run_preflight(args) -> dict:
     try:
         t = time.time()
         model = build_net(spec, pretrained=not args.no_pretrained, drop_rate=args.drop_rate, **net_options(args))
+        if args.init_weights:  # check that the fracture-pretrained weights fit before any fold starts
+            res["init_weights"] = FP.init_from(model, args.init_weights)["loaded_tensors"]
         res["build_seconds"] = round(time.time() - t, 1)  # includes the weight download on first use
         res["params_m"] = round(sum(p.numel() for p in model.parameters()) / 1e6, 2)
         model = model.to(dev).to(memory_format=torch.channels_last)
@@ -1150,6 +1175,13 @@ def write_summary(args, res: dict) -> None:
                                          f"{SD.ALPHA_T:g})", c["self_distill"]),
                                         (f"outline-conflict class-loss weights (1 + {SD.LAMBDA:g})", c["outline_weight"]))
                         if on) + "; decision rule unchanged.")
+    if spec.kind == "m0" and args.fracture_pretrain:
+        pm = args.out / "pretrain" / "pretrain_meta.json"
+        fin = json.loads(pm.read_text()).get("final", {}) if pm.exists() else {}
+        slg_text = (" Fracture-Pretrained ConvNeXt U-Net (Analysis/19): the ConvNeXt U-Net unchanged, every fold "
+                    f"started from weights trained first on the GRAZPEDWRI-DX wrist fracture x-rays ({args.pretrain_epochs} "
+                    f"epochs; held-out wrist fracture AUC {fin.get('val_fracture_auc', 'n/a')}, box Dice "
+                    f"{fin.get('val_box_dice', 'n/a')}); only the class head's last layer starts fresh.")
     if spec.kind == "wst":
         slg_text = (f" Weak-Spot-Targeted Fracture Network {spec.variant} (Analysis/16 section 9.3): modules on "
                     + ", ".join(n for n, on in WN.parse_variant(spec.variant).items() if on)
@@ -1241,6 +1273,35 @@ def write_summary(args, res: dict) -> None:
 # ----------------------------------------------------------------------------------------------- controller
 
 
+def fracture_pretrain_subprocess(args, weights: Path) -> int:
+    """Run scripts/pretrain_fracture.py on the session's GPUs; its output goes to <out>/pretrain/pretrain_log.txt
+    (and to the screen)."""
+    rec = args.out / "pretrain"
+    rec.mkdir(parents=True, exist_ok=True)
+    gpus = [g for g in args.gpu_list if g != "cpu"]
+    cmd = [sys.executable, str(REPO / "scripts" / "pretrain_fracture.py"), "--net", args.net,
+           "--source", args.pretrain_source, "--data-dir", args.pretrain_dir, "--weights", str(weights),
+           "--record", str(rec), "--epochs", str(args.pretrain_epochs), "--batch", str(args.pretrain_batch),
+           "--workers", str(max(1, min(8, os.cpu_count() or 2))), "--seed", str(args.seed),
+           "--max-steps", str(args.pretrain_max_steps), "--limit", str(args.pretrain_limit)]
+    if args.no_pretrained:
+        cmd.append("--no-pretrained")
+    if args.no_amp:
+        cmd.append("--no-amp")
+    env = dict(os.environ)
+    if gpus:
+        env["CUDA_VISIBLE_DEVICES"] = ",".join(gpus)
+    else:
+        cmd += ["--device", "cpu"]
+    print("fracture pretraining: " + " ".join(cmd), flush=True)
+    with open(rec / "pretrain_log.txt", "w") as log:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+        for line in proc.stdout:
+            log.write(line)
+            print(line, end="", flush=True)
+        return proc.wait()
+
+
 def main(argv=None) -> int:
     args = parse_args(argv)
     if args.worker:
@@ -1266,6 +1327,18 @@ def main(argv=None) -> int:
     (args.out / "config.json").write_text(json.dumps(config, indent=2))
     if args.check_nets:
         return check_nets(args, argv, t0, cache, cache_s)
+
+    if args.fracture_pretrain:  # Fracture-Pretrained ConvNeXt U-Net: the wrist-fracture stage first (Analysis/19)
+        weights = args.work / "fracture_pretrained.pt"
+        rc = fracture_pretrain_subprocess(args, weights)
+        if rc != 0 or not weights.exists():
+            err = f"fracture pretraining failed (exit code {rc}); see {args.out / 'pretrain' / 'pretrain_log.txt'}"
+            print(err, flush=True)
+            (args.out / "metrics.json").write_text(json.dumps({"run": args.out.name, "net": args.net,
+                                                              "pretrain_error": err}, indent=2))
+            return 1
+        argv = [*(sys.argv[1:] if argv is None else argv), "--init-weights", str(weights)]
+        args.init_weights = str(weights)
 
     pf = preflight_subprocess(args, argv, args.net, args.gpu_list[0], cache, "preflight")
     (args.out / "preflight.json").write_text(json.dumps(pf, indent=2))

@@ -127,7 +127,9 @@ The run is `N7_fracture_pretrained`, the **Fracture-Pretrained ConvNeXt U-Net**.
 - `scripts/pretrain_fracture.py`: the wrist stage as a command.
 - `scripts/train_net.py`: `--fracture-pretrain grazpedwri` runs the wrist stage first (its log and record in `results/<run>/pretrain/`), then every fold and the pre-flight start from its weights (`--init-weights`); the fold meta records the file's md5.
 - `kaggle/runs.json`: `N7_fracture_pretrained`.
-- Tests: `tests/test_fracpretrain.py` (fake wrist set in the dataset's layout, YOLO and VOC labels, letterbox and boxes, patient split, the hand-over) and `tests/smoke_train_fracpretrain.py` (the whole run on synthetic hips and a fake wrist set, CPU).
+- Tests: `tests/test_fracpretrain.py`, 9 tests (fake wrist set in the dataset's layout, YOLO and VOC labels, letterbox and boxes, patient split, the hand-over, wrong weights refused) and `tests/smoke_train_fracpretrain.py` (the run's own arguments from `kaggle/runs.json` on synthetic hips and a fake wrist set, CPU: wrist stage, pre-flight, two folds, test set, deletion test). All pass; the whole suite is 161 tests, all passing.
+- Found and fixed while testing: data-loader workers forked after the image preparation hung on OpenCV's threads, so the wrist stage starts its workers fresh (spawn).
+- If the figshare download fails on Kaggle, the run stops before any hip training with "fracture pretraining failed" and the log in `results/<run>/pretrain/pretrain_log.txt`; the fallback is to add the dataset's zips as a Kaggle dataset and pass `--pretrain-source <its folder>`.
 
 ## Sources
 

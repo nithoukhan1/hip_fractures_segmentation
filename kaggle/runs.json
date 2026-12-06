@@ -1690,5 +1690,35 @@
     "expected_minutes": 150,
     "estimate_note": "the same network and size as the ConvNeXt U-Net (S10_m0_convnext_unet: 140 min measured); the two training modules add almost no time",
     "about": "Self-Distilled, Outline-Debiased ConvNeXt U-Net, outline weights only (Analysis/18 section 7.2): ablation of the self-distillation. Secondary, never part of the pass or fail. Can run at the same time as N6_sdo_full, each in its own notebook; optional if the weekly GPU quota is short."
+  },
+  "N7_fracture_pretrained": {
+    "step": "46",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (wrist stage on both GPUs, then two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "m0:convnext_tiny.fb_in22k_ft_in1k",
+      "--fracture-pretrain",
+      "grazpedwri",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion"
+    ],
+    "expected_minutes": 255,
+    "estimate_note": "wrist stage about 80 min (15.2 GB download, about 20,000 images prepared, 5 epochs at 640 x 512 on two GPUs: the ConvNeXt U-Net does about 17.5 images per second per T4 at 768 x 512, register line 5), then the ConvNeXt U-Net with the deletion test (A1_m0_deletion: about 175 min)",
+    "about": "Fracture-Pretrained ConvNeXt U-Net (Analysis/19): the ConvNeXt U-Net unchanged, every fold started from weights first trained on the GRAZPEDWRI-DX wrist fracture x-rays (figshare, CC BY 4.0, downloaded inside the run: Internet must be ON) to fill the radiologists' fracture boxes and name six findings; only the class head's last layer starts fresh. 5 folds and the test set, with the deletion test. THE method run: judged by Rule A (Analysis/19 section 6.1)."
   }
 }
