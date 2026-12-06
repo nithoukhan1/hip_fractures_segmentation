@@ -230,3 +230,58 @@ ConvNeXt U-Net protocol (`scripts/train_net.py`): `convnext_tiny.fb_in22k_ft_in1
 - Garden classification of femoral neck fracture using a deep-learning algorithm. Scientific Reports 2025, doi 10.1038/s41598-025-27766-4. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12708817/
 - Development and validation of a deep learning system for the detection of nondisplaced femoral neck fractures. Bioengineering 2025, doi 10.3390/bioengineering12050466. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12108936/
 - Boland C, Tsaftaris SA, Dahdouh S. Preventing shortcut learning in medical image analysis through intermediate layer knowledge distillation from specialist teachers. MELBA 2025. https://arxiv.org/abs/2511.17421
+
+## 9. Verdict against Rule A: the Self-Distilled, Outline-Debiased ConvNeXt U-Net fails (2026-12-06)
+
+Runs (code `b6b690f`, 5 folds and the test set, T4 x2, exit code 0): `N6_sdo_full` (register line 56, 150 min), `N6_sdo_sd` (line 57, 138 min), `N6_sdo_ow` (line 58, 146 min). Statistics: `results/analysis/N6_sdo_*_vs_baselines/` (`scripts/run_stats.py`, paired tests by x-ray, Holm across each run's 11 comparisons). What the modules did: `scripts/sdo_check.py` → `results/analysis/N6_sdo_check/report.txt`.
+
+### 9.1 Rule A (section 7.1), the method run `N6_sdo_full`
+
+| Part of Rule A | Required | Self-Distilled, Outline-Debiased ConvNeXt U-Net | Holds? |
+|---|---|---|---|
+| 1. Out-of-fold macro-F1 | at least .845 | **.809** | No |
+| 2. Better than both ConvNeXt U-Net runs (.825, .825) | larger p < .05 for "better" | −.016 against each (p = .24 and .26) | No |
+| 3. Better than all 10 baselines after Holm | all 10 | better than YOLOv8s-seg at 1024 and 640, YOLO11s-seg and EfficientNet-B4 (Holm p ≤ .021); level with DenseNet-121, ConvNeXt-T classifier, U-Net, DeepLabV3+, SegFormer and both ConvNeXt U-Net runs | No |
+| 4. Out-of-fold Dice (missed = 0) | at least .767 | .774 (−.003 against the ConvNeXt U-Net, p = .12) | Yes |
+| 5. Test ensemble not significantly lower | p ≥ .05 | accuracy 85.7% against 86.7% (p = .75); macro-F1 .780 against .779 (p = .97) | Yes |
+| **Result** | | | **Fails** |
+
+As fixed in section 7.1, we stop and decide together; nothing is retried with changed settings under this rule.
+
+### 9.2 The two ablations (secondary)
+
+| Run | Out-of-fold macro-F1 | Against the ConvNeXt U-Net | Dice | Test ensemble accuracy, macro-F1 |
+|---|---|---|---|---|
+| ConvNeXt U-Net (two trainings) | .825, .825 | — | .777, .778 | 86.7%, .779 |
+| Both modules (`N6_sdo_full`) | .809 | −.016 (p = .24) | .774 | 85.7%, .780 |
+| Self-distillation only (`N6_sdo_sd`) | .819 | −.007 (p = .61) | .776 | 85.2%, .767 |
+| Outline weights only (`N6_sdo_ow`) | .817 | −.008 (p = .56) | .776 | 84.8%, .754 |
+
+All three are level with the ConvNeXt U-Net; none is better.
+
+### 9.3 Did the modules do what they were designed to do? No
+
+| Out of fold | ConvNeXt U-Net | 2nd training of it | Both modules | Self-distillation only | Outline weights only |
+|---|---|---|---|---|---|
+| Errors (of 1,043) | 121 | 122 | 129 | 126 | 123 |
+| Grade errors | 65 | 60 | 68 | 69 | 62 |
+| Of the 79 systematic errors: fixed | — | 5 | 2 | 2 | 3 |
+| New errors on femurs the ConvNeXt U-Net got right | — | 29 | 32 | 25 | 30 |
+| Errors made with probability > .9 | 94 | 92 | 89 | 88 | 95 |
+| Grade errors where the outline points to the same wrong grade | 35 of 65 | 32 of 60 | 29 of 68 | 36 of 69 | 32 of 62 |
+| Training class loss (hard labels), epoch 60 | .0016 | .0022 | .0012 | .0024 | .0008 |
+
+1. **Memorisation was not stopped.** The class loss on the training labels still ends near zero (.0012). The reason is built into self-distillation: once the network has fitted a training femur, its own past prediction *is* the label, so the soft target becomes the hard label again. It slows memorisation in the early epochs; it cannot undo it.
+2. **The systematic errors are untouched.** The full method fixed 2 of the 79 errors that at least 22 of our 28 runs make, fewer than simply training the ConvNeXt U-Net a second time (5). It also made 32 new errors, which is the usual run-to-run turnover (29 for the second training).
+3. **The confident errors remain.** 89 of 129 errors still have probability > .9.
+4. **The size shortcut moved only a little.** With both modules, the outline agrees with the wrong grade in 29 of 68 grade errors instead of 35 of 65. Fewer errors follow the outline size, but the grade errors did not fall (68 against 65): the network made different grade mistakes, not fewer.
+
+### 9.4 What this adds to the evidence
+
+This is the tenth approach to tie the ConvNeXt U-Net, and the first that changed only *how its class head learns*, not *what the network is*. Together with sections 2 and 3:
+
+- the errors that remain are the same for every architecture (10 families), every training change (label smoothing, logit adjustment, self-distillation, re-weighting) and every encoder (ImageNet, DINOv3, RAD-DINO);
+- these errors are made with high confidence, and a second training of the same network repeats 86 of the 121;
+- averaging all 20 mask networks gives .842 (p = .089), and the best possible re-weighting of the scores gives .845.
+
+On HUSJA-UA the ConvNeXt U-Net sits at the level the released labels allow from one front view. The next direction is the person's decision.
