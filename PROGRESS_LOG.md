@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-06 · Step 44: Why the ConvNeXt U-Net wins, and a method aimed at its remaining errors
+
+**Done (you)**
+- Chose one more in-domain model aimed at the dataset's own weak spots.
+
+**Done (me)**
+1. Measured why the ConvNeXt U-Net does well (`scripts/baseline_strength_check.py`, `results/analysis/baseline_strength/report.txt`, `Analysis/18` sections 1-3):
+   - detection AUC .995, location AUC .985, grade AUC .941 (Garden) and .918 (Evans) from one front view; a 2025 study with two views and CT-checked labels reached .93 to .95;
+   - the class loss on training femurs is below .01 by epoch 18-23 of 60: the grades are memorised;
+   - 79 of its 121 errors are made by at least 22 of our 28 runs; 94 have probability > .9; no re-weighting of its scores beats .845;
+   - small fractures fail twice as often; misgraded femurs have the outline size of the other grade.
+2. Designed the Self-Distilled, Outline-Debiased ConvNeXt U-Net (`Analysis/18` section 5): the network is unchanged; its class head learns with progressive self-distillation and with double weight on femurs whose grade their outline contradicts.
+3. Fixed Rule A before any code (section 7, committed first). Honest estimate: about 1 in 10.
+4. Built it (`src/femurseg/sdonet.py`, `--net sdo:...`), 8 unit tests and a CPU smoke run; 151 unit tests pass. Added the Kaggle runs `N6_sdo_full` (decides), `N6_sdo_sd` and `N6_sdo_ow` (one-module ablations, optional).
+
+**Next**
+- You: after the pull request is merged, launch `N6_sdo_full` from main (and, if the quota allows, the two ablations in parallel, each in its own notebook).
+
+---
+
 ## 2026-12-06 · Step 43: Verdict on the three new models: none passes Rule A
 
 **Done (you)**

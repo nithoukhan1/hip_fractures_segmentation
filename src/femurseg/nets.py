@@ -58,14 +58,14 @@ TOPK = 500  # pixels at 768 x 512; the smallest released fracture mask has 1,722
 
 @dataclass(frozen=True)
 class NetSpec:
-    kind: str          # cls | seg | m0 | slg | ref | zoom | bgc | wst | vit | pdn
+    kind: str          # cls | seg | m0 | slg | ref | zoom | bgc | wst | vit | pdn | sdo
     arch: str          # timm model name (cls, m0, slg, ref) or smp architecture (seg)
     encoder: str       # smp encoder (seg); "" otherwise
     variant: str = ""  # SLG-Net variant A2..A6 (slg), RefFrac variant R1..R7 (ref), bgc variant; "" otherwise
 
     @property
     def has_mask(self) -> bool:
-        return self.kind in ("seg", "m0", "slg", "ref", "zoom", "bgc", "wst", "vit", "pdn")
+        return self.kind in ("seg", "m0", "slg", "ref", "zoom", "bgc", "wst", "vit", "pdn", "sdo")
 
     @property
     def text(self) -> str:
@@ -117,8 +117,15 @@ def parse_net(text: str) -> NetSpec:
         if parts[2] not in PEERS:
             raise ValueError(f"--net '{text}': the peer must be one of {', '.join(PEERS)}")
         return NetSpec("pdn", parts[1], parts[2])
+    if parts[0] == "sdo" and len(parts) == 3:
+        from .sdonet import VARIANTS as SDO_VARIANTS
+
+        if parts[2] not in SDO_VARIANTS:
+            raise ValueError(f"--net '{text}': Self-Distilled, Outline-Debiased ConvNeXt U-Net variant must be one of "
+                             f"{', '.join(SDO_VARIANTS)}")
+        return NetSpec("sdo", parts[1], "", parts[2])
     raise ValueError(f"--net '{text}': expected cls:<timm model>, m0:<timm model>, seg:<smp arch>:<encoder>, "
-                     "slg:<timm model>:<A2..A6>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> wst:<timm model>:<variant>, vit:<rad-dino|tiny> or pdn:<timm model>:<mit_b0..b3>")
+                     "slg:<timm model>:<A2..A6>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> wst:<timm model>:<variant>, vit:<rad-dino|tiny>, pdn:<timm model>:<mit_b0..b3> or sdo:<timm model>:<full|sd|ow>")
 
 
 def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, slg_scales=(16, 32),
@@ -131,6 +138,8 @@ def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, sl
     (zoomnet.build_zoomnet)."""
     import torch.nn as nn
 
+    if spec.kind == "sdo":  # the ConvNeXt U-Net itself; only its training differs (sdonet)
+        return build_net(NetSpec("m0", spec.arch, ""), pretrained=pretrained, drop_rate=drop_rate)
     if spec.kind == "vit":
         from .vitunet import build_vitunet
 
@@ -209,6 +218,10 @@ def make_loss(spec: NetSpec, seg_weight: float = 1.0, priors: dict | None = None
     import torch.nn.functional as F
     from segmentation_models_pytorch.losses import DiceLoss
 
+    if spec.kind == "sdo":
+        from .sdonet import make_sdo_loss
+
+        return make_sdo_loss(seg_weight=seg_weight)
     if spec.kind == "pdn":
         from .pdnet import make_pdn_loss
 
@@ -271,11 +284,11 @@ def postprocess(spec: NetSpec, out: dict, topk: int = TOPK) -> dict:
         from .pdnet import postprocess_pdn
 
         return postprocess_pdn(out)
-    if spec.kind in ("cls", "m0", "slg", "ref", "zoom", "bgc", "vit"):
+    if spec.kind in ("cls", "m0", "slg", "ref", "zoom", "bgc", "vit", "sdo"):
         p = torch.softmax(out["cls"].float(), dim=1)  # SLG-Net A4-A6: "cls" = log-probabilities, softmax returns them
         conf = p[:, 1:]
         res = {"conf": conf, "score": conf.sum(dim=1), "top_cls6": conf.argmax(dim=1) + 1, "fmap": None}
-        if spec.kind in ("m0", "slg", "ref", "zoom", "bgc", "vit"):
+        if spec.kind in ("m0", "slg", "ref", "zoom", "bgc", "vit", "sdo"):
             res["fmap"] = torch.sigmoid(out["seg"].float()[:, 0])
         if spec.kind == "ref":
             res["diff16"] = out.get("diff16")  # RefFrac: |T - R~| at 1/16, for the pointing game

@@ -1606,5 +1606,89 @@
     "expected_minutes": 260,
     "estimate_note": "the ConvNeXt U-Net (140 min) and the SegFormer MiT-B2 (87 min) trained together, plus the distillation terms",
     "about": "Peer-Distilled Fracture Network, the recommended method (Analysis/17 sections 5 and 9.3): the DINOv3 ConvNeXt U-Net trained together with a SegFormer (MiT-B2) peer by two-way distillation of class and mask probabilities (temperature 2, weight 1, rising over the first 10 epochs); the decision uses the ConvNeXt U-Net alone. Also writes the peer alone and the pair average as secondary results. 5 folds and the test set, with the deletion test. Judged by Rule A for three models (Analysis/17 section 9.1, Holm across the three). Launch from main (BRANCH = \"main\") after the pull request that adds it; it can run at the same time as the other two N5 runs, each in its own notebook."
+  },
+  "N6_sdo_full": {
+    "step": "44",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "sdo:convnext_tiny.fb_in22k_ft_in1k:full",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion"
+    ],
+    "expected_minutes": 150,
+    "estimate_note": "the same network and size as the ConvNeXt U-Net (S10_m0_convnext_unet: 140 min measured); the two training modules add almost no time",
+    "about": "Self-Distilled, Outline-Debiased ConvNeXt U-Net (Analysis/18 section 8): the ConvNeXt U-Net unchanged, trained with progressive self-distillation of the class head (final weight 0.8) and outline-conflict class-loss weights (2 for training femurs whose grade the outline alone gets wrong). 5 folds and the test set, with the deletion test. THE method run: judged by Rule A (Analysis/18 section 7). Launch from main (BRANCH = \"main\") after the pull request that adds it."
+  },
+  "N6_sdo_sd": {
+    "step": "44",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "sdo:convnext_tiny.fb_in22k_ft_in1k:sd",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion"
+    ],
+    "expected_minutes": 150,
+    "estimate_note": "the same network and size as the ConvNeXt U-Net (S10_m0_convnext_unet: 140 min measured); the two training modules add almost no time",
+    "about": "Self-Distilled, Outline-Debiased ConvNeXt U-Net, self-distillation only (Analysis/18 section 7.2): ablation of the outline weights. Secondary, never part of the pass or fail. Can run at the same time as N6_sdo_full, each in its own notebook; optional if the weekly GPU quota is short."
+  },
+  "N6_sdo_ow": {
+    "step": "44",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "New method",
+    "args": [
+      "--net",
+      "sdo:convnext_tiny.fb_in22k_ft_in1k:ow",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion"
+    ],
+    "expected_minutes": 150,
+    "estimate_note": "the same network and size as the ConvNeXt U-Net (S10_m0_convnext_unet: 140 min measured); the two training modules add almost no time",
+    "about": "Self-Distilled, Outline-Debiased ConvNeXt U-Net, outline weights only (Analysis/18 section 7.2): ablation of the self-distillation. Secondary, never part of the pass or fail. Can run at the same time as N6_sdo_full, each in its own notebook; optional if the weekly GPU quota is short."
   }
 }
