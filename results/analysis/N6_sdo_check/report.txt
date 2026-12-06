@@ -1,0 +1,16 @@
+SELF-DISTILLED, OUTLINE-DEBIASED CONVNEXT U-NET: WHAT THE MODULES DID (out of fold, 1,043 femurs)
+systematic errors of the ConvNeXt U-Net (made by >= 22 of the 28 earlier runs): 79
+
+run                                              macroF1 correct missed falseAl locat grade | per-class F1          | syst fixed  new errors  errors p>.9  grade errors: outline agrees
+ConvNeXt U-Net                                   0.825    922     19      3    34    65 | 0.97 0.62 0.91 0.75 0.86 0.84 |    0          0          94   35 of 65
+ConvNeXt U-Net, 2nd training                     0.825    921     20      4    38    60 | 0.97 0.67 0.92 0.74 0.85 0.81 |    5         29          92   32 of 60
+Self-Distilled, Outline-Debiased (both modules)  0.809    914     17      5    39    68 | 0.97 0.62 0.89 0.77 0.84 0.76 |    2         32          89   29 of 68
+self-distillation only                           0.819    917     17      3    37    69 | 0.97 0.66 0.90 0.75 0.84 0.79 |    2         25          88   36 of 69
+outline weights only                             0.817    920     16      5    40    62 | 0.97 0.65 0.90 0.77 0.85 0.76 |    3         30          95   32 of 62
+
+Training class loss on the training femurs with the hard labels (fold means; ConvNeXt U-Net for reference)
+   ConvNeXt U-Net                                   epoch 20: 0.0162   epoch 60: 0.0016
+   ConvNeXt U-Net, 2nd training                     epoch 20: 0.0209   epoch 60: 0.0022
+   Self-Distilled, Outline-Debiased (both modules)  epoch 20: 0.0176   epoch 60: 0.0012
+   self-distillation only                           epoch 20: 0.0111   epoch 60: 0.0024
+   outline weights only                             epoch 20: 0.0207   epoch 60: 0.0008
