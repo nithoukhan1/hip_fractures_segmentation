@@ -4,6 +4,58 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-07 · Step 49: The full SLG-Net story, and how it becomes a Q3/Q4 article
+
+**Done (you)**
+- Asked for the whole story of SLG-Net in detail: how it gets a full article shape, how it can become a Q3/Q4 article, what the novelty and contributions are, how it compares with the baselines and its ablations, and how a standard SCI paper presents it.
+
+**Done (me)**
+1. Re-read the SLG-Net protocol (`Analysis/06`), the code and every filed SLG-Net result: development on fold 0, the second-seed check, the ablation chain, the interpretability tests, the main table, FracAtlas.
+2. Checked the novelty against the literature (web and PubMed): no published hip-fracture network grades from features pooled inside its own predicted region plus differentiable geometry of that region; the closest work (a 2026 breast-mass preprint) uses soft mask-weighted pooling with no geometry.
+3. Found that the name "SLG-Net" is already used (IEEE Access 2025, ultrasound segmentation), so the article needs a new name; suggested three.
+4. Wrote `Analysis/21_SLG-Net_Full_Story_and_Article_Blueprint.md`: the story in order, every module in plain words and exactly, all results, the novelty check, four contributions, the comparison, ablation, seed, explainability and FracAtlas plans, the article section by section with 7 tables and 8 figures, candidate journals, limitations and the next steps.
+5. Corrected one count in `Analysis/20` and the Step 48 entry: the geometry model is significantly better on accuracy than 7 of the 10 baselines, not 8.
+
+**Next**
+- You: choose the plan (the open card) and, if Plan 1, the article's name.
+
+---
+
+## 2026-12-07 · Step 48: Full review of metrics, baselines, new models and the way forward
+
+**Done (you)**
+- Asked which metrics we use (the article reports Dice .77, accuracy 86.19%, AUC .981), what Rule A is, a full account of the baselines and of every new model with tables, and what to do now for a novel-method paper in an SCI JCR Q3/Q4 journal.
+
+**Done (me)**
+1. Collected every 5-fold run (11 baselines, 25 new-model runs) on the article's three metrics and ours, out of fold and on the test set (`scripts/all_runs_table.py` → `results/analysis/all_runs_table/`).
+2. Checked against the article: fracture AUC is beaten by every model (.985–1.000 against .981); 6-class accuracy is beaten by several (best ensemble 88.6%, best single model 86.8%, against 86.19%; not significant on 210 femurs); test Dice .77 is reached by none (best .754), the article's own method re-trained included (.741–.751), because the test outlines are drawn smaller.
+3. Out of fold, our best models beat the article's method by +.08–.09 macro-F1 and +5–6 accuracy points (p < .001; `results/analysis/review_step48_key_pairs/`).
+4. Explained why every new model failed Rule A: it asked each to beat our own strongest model, the ConvNeXt U-Net, significantly, a stricter bar than the field's usual comparison with the published state of the art.
+5. Tested the best out-of-fold model, SLG-Net with region geometry (macro-F1 .838), against all 10 baselines (`results/analysis/review_step48_geometry_model_vs_baselines/`): significantly better than the article's method and 5 more baselines after Holm on macro-F1 (7 of 10 on accuracy; first written as 8, corrected in Step 49); level with SegFormer-B2 and the ConvNeXt U-Net.
+6. Wrote `Analysis/20` with all tables and three plans; recommended Plan 1 (the standard novel-method paper with SLG-Net with region geometry, confirmed by two new seeds).
+
+**Next**
+- You: choose the plan.
+
+---
+
+## 2026-12-07 · Step 47: Verdict on the Fracture-Pretrained ConvNeXt U-Net: fails Rule A
+
+**Done (you)**
+- Ran `N7_fracture_pretrained` on Kaggle (195 min) and put the zip and notebook on the PC.
+
+**Done (me)**
+1. Filed the run (register line 59) with NOTES.md; all 5 folds and the test set, exit code 0.
+2. Checked the wrist stage: all 20,327 wrist x-rays downloaded and prepared inside the run; held-out fracture AUC .991, box Dice .831 (held out by image, because the patient column was not found).
+3. Compared it with both ConvNeXt U-Net runs and all 10 baselines (`results/analysis/N7_fracture_pretrained_vs_baselines/`).
+4. Applied Rule A (`Analysis/19` section 9.1): out-of-fold macro-F1 .810 (needed .845; ConvNeXt U-Net .825, difference −.015, p = .27); better than the three YOLO baselines and EfficientNet-B4 only; Dice .768 (holds, but significantly lower than the ConvNeXt U-Net); test ensemble level (holds). **Fails.**
+5. Checked what the pretraining did (`scripts/fpt_check.py`, `results/analysis/N7_fpt_check/report.txt`): missed fractures 25 against 19, location errors 34 against 34, grade errors 70 against 65; 8 of the 79 systematic errors fixed and 41 new errors; 102 of its 135 errors have probability > .9.
+
+**Next**
+- You: decide the next direction. As fixed before the run, nothing is retried under this rule.
+
+---
+
 ## 2026-12-06 · Step 46: One more in-domain model: the Fracture-Pretrained ConvNeXt U-Net
 
 **Done (you)**

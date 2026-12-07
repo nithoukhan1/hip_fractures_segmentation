@@ -1,0 +1,64 @@
+{
+  "source": "figshare 10.6084/m9.figshare.14825193",
+  "licence": "CC BY 4.0",
+  "files": [
+    {
+      "name": "dataset.csv",
+      "bytes": 1850724
+    },
+    {
+      "name": "folder_structure.zip",
+      "bytes": 26304897
+    },
+    {
+      "name": "images_part3.zip",
+      "bytes": 3851047067
+    },
+    {
+      "name": "images_part1.zip",
+      "bytes": 4046496654
+    },
+    {
+      "name": "images_part2.zip",
+      "bytes": 4122307169
+    },
+    {
+      "name": "images_part4.zip",
+      "bytes": 4207646096
+    }
+  ],
+  "class_names": [
+    "boneanomaly",
+    "bonelesion",
+    "foreignbody",
+    "fracture",
+    "metal",
+    "periostealreaction",
+    "pronatorsign",
+    "softtissue",
+    "text"
+  ],
+  "class_names_from": "default (Nagy et al. 2022)",
+  "images": 20327,
+  "labelled": 20327,
+  "label_source": "yolo",
+  "patients_known": 0,
+  "split": {
+    "train": 19269,
+    "val": 1058
+  },
+  "findings": {
+    "fracture": 13550,
+    "periostealreaction": 2235,
+    "metal": 707,
+    "pronatorsign": 566,
+    "softtissue": 439,
+    "boneanomaly": 192
+  },
+  "fracture_boxes": 18090,
+  "size_hw": [
+    640,
+    512
+  ],
+  "prepare_seconds": 340.8
+}

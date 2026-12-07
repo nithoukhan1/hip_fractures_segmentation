@@ -57,6 +57,11 @@ The documents call every model, run and analysis by its full name. The folders a
 | `N6_sdo_*_vs_baselines` | Statistics folders: each Self-Distilled, Outline-Debiased run against both ConvNeXt U-Net runs and the 10 baselines | Paired tests and Holm comparisons used for the verdict in `Analysis/18` section 9 |
 | `N6_sdo_check` | Analysis folder: what the two training modules did | `scripts/sdo_check.py`; `Analysis/18` section 9.3 |
 | `N7_fracture_pretrained` | Fracture-Pretrained ConvNeXt U-Net, 5 folds | The ConvNeXt U-Net unchanged, every fold started from weights first trained on the GRAZPEDWRI-DX wrist fracture x-rays (`Analysis/19`) |
+| `N7_fracture_pretrained_vs_baselines` | Statistics folder: the Fracture-Pretrained ConvNeXt U-Net against both ConvNeXt U-Net runs and the 10 baselines | Paired tests and Holm comparisons used for the verdict in `Analysis/19` section 9 |
+| `N7_fpt_check` | Analysis folder: what the wrist pretraining did | `scripts/fpt_check.py`; `Analysis/19` section 9.3 |
+| `all_runs_table` | Analysis folder: every 5-fold run on the article's metrics and ours | `scripts/all_runs_table.py`; `Analysis/20` sections 3–4 |
+| `review_step48_key_pairs`, `review_step48_geometry_model_vs_baselines` | Statistics folders of the full review | The ConvNeXt U-Net and SLG-Net with region geometry against the article's method and the baselines (`Analysis/20` sections 5 and 8) |
+| `Analysis/21` | The full SLG-Net story and the article blueprint (Step 49) | Proposed model = SLG-Net with region geometry (run folder `A3_geometry`); the name SLG-Net must change for the article |
 | `N_fracatlas_zero_shot` | FracAtlas zero-shot test | Every baseline and SLG-Net, as trained on HUSJA-UA, on the 148 FracAtlas hips (`scripts/eval_fracatlas.py`, `Analysis/11` section 8.4) |
 | `N_fracatlas_segzoom` | FracAtlas test of the segment-and-zoom network | The same zero-shot test for the 5-fold segment-and-zoom network (needs its weights) |
 

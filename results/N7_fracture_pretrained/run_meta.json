@@ -1,0 +1,9 @@
+{
+  "run": "N7_fracture_pretrained",
+  "step": "46",
+  "git_commit": "f1e9fa209214b7a8df943294fa948fe090966790",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net m0:convnext_tiny.fb_in22k_ft_in1k --fracture-pretrain grazpedwri --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --extra-tests deletion --out /kaggle/working/results/N7_fracture_pretrained",
+  "started_utc": "2026-12-06T21:56:48Z",
+  "runtime_minutes": 195.33,
+  "exit_code": 0
+}

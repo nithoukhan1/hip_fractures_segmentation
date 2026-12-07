@@ -1,0 +1,35 @@
+{
+  "net": "m0:convnext_tiny.fb_in22k_ft_in1k",
+  "epochs": 5,
+  "batch": 16,
+  "lr": 0.0002,
+  "weight_decay": 0.05,
+  "warmup_epochs": 0.5,
+  "seed": 2026,
+  "amp": true,
+  "gpus": 2,
+  "train_images": 19269,
+  "val_images": 1058,
+  "findings": [
+    "fracture",
+    "periostealreaction",
+    "metal",
+    "pronatorsign",
+    "softtissue",
+    "boneanomaly"
+  ],
+  "mask": "filled 'fracture' boxes",
+  "final": {
+    "epoch": 5,
+    "lr": 0.0,
+    "loss": 0.23365,
+    "seg_bce": 0.01701,
+    "seg_dice": 0.15992,
+    "findings_bce": 0.05672,
+    "seconds": 568.8,
+    "val_fracture_auc": 0.9906,
+    "val_box_dice": 0.8307
+  },
+  "weights": "/kaggle/working/work/N7_fracture_pretrained/fracture_pretrained.pt",
+  "minutes": 49.63
+}

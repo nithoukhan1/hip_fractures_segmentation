@@ -9,6 +9,7 @@
 - **Name:** Fracture-Pretrained ConvNeXt U-Net. **Run:** `N7_fracture_pretrained` (one Kaggle run, about 4 hours, the dataset is downloaded inside the run).
 - **Rule A** (section 6) is the same as for the last two methods and is fixed here before any code.
 - **Honest odds:** about 1 in 10 that it passes Rule A. It is the only kind of change not yet tried, and it aims at the missed fractures and the location errors (53 of the 121 errors), but most remaining errors are grade errors (65), which the wrist data does not teach directly.
+- **Verdict (2026-12-07, section 9): fails Rule A.** Out-of-fold macro-F1 .810 (ConvNeXt U-Net .825, p = .27); the wrist stage learnt fractures (held-out AUC .991), but the missed and location errors it aimed at did not fall.
 
 ## 1. Why new information, and not another change to the network
 
@@ -140,3 +141,44 @@ The run is `N7_fracture_pretrained`, the **Fracture-Pretrained ConvNeXt U-Net**.
 - SKELEX: https://www.arxiv.org/abs/2602.03076 ; XR-0: https://arxiv.org/html/2509.12146v2 ; DINO-Ortho: https://link.springer.com/article/10.1007/s00256-026-05442-6
 - Roboflow projects: https://universe.roboflow.com/kmitl-medai/hip-fracture-detection/dataset/3 ; https://universe.roboflow.com/thesisyolo-v8/proximal-femur-fracture/dataset/26
 - Mei X et al. RadImageNet: an open radiologic deep learning research dataset for effective transfer learning. Radiology: Artificial Intelligence 2022.
+
+## 9. Verdict against Rule A: the Fracture-Pretrained ConvNeXt U-Net fails (2026-12-07)
+
+*Step 47. Run `N7_fracture_pretrained` (register line 59, code f1e9fa2, 195 min on Kaggle T4 x2, all 5 folds and the test set, exit code 0). Statistics: `results/analysis/N7_fracture_pretrained_vs_baselines/`; module check: `scripts/fpt_check.py` -> `results/analysis/N7_fpt_check/report.txt`.*
+
+### 9.1 Rule A (section 6.1)
+
+| Condition | Needed | Result | Holds? |
+|---|---|---|---|
+| 1. Out-of-fold macro-F1 | at least .845 | **.810** (95% interval .776–.841) | **No** |
+| 2. Better than both ConvNeXt U-Net runs | larger p < .05 | −.015 (p = .27) and −.015 (p = .32): lower, not significant | **No** |
+| 3. Better than all 10 baselines after Holm | 10 of 10 | 4 of 10 (the three YOLO baselines and EfficientNet-B4); level with the other six | **No** |
+| 4. Out-of-fold Dice (missed = 0) | at least .767 | .768; but significantly lower than both ConvNeXt U-Net runs (−.008, p < .001; −.010, p = .003) | yes, barely |
+| 5. Test ensemble not significantly lower | p ≥ .05 | accuracy 84.8% against 86.7% (p = .39); macro-F1 .748 against .779 (p = .31) | yes |
+
+**Fails.** As fixed before the run, nothing is retried under this rule; we stop and decide together.
+
+### 9.2 Did the wrist stage learn fractures? Yes
+
+All 20,327 wrist x-rays were downloaded and prepared inside the run (four image archives, 16.2 GB; 340 s). The label counts match the dataset paper exactly (13,550 images with a fracture, 18,090 fracture boxes). After 5 epochs (50 min), the held-out wrist x-rays gave a fracture AUC of .991 and a box Dice of .831. One deviation from section 6.3: the patient column of dataset.csv was not found, so the 5% held out were chosen by image, not by child; a child's other x-rays may sit in training, which can make this check optimistic. It does not touch the hip results.
+
+### 9.3 Did it fix what it aimed at? No
+
+| | ConvNeXt U-Net | ConvNeXt U-Net, 2nd training | Fracture-Pretrained |
+|---|---|---|---|
+| Errors (of 1,043) | 121 | 122 | 135 |
+| Missed fractures (aimed at) | 19 | 20 | **25** |
+| Location errors (aimed at) | 34 | 38 | **34** |
+| Grade errors | 65 | 60 | 70 |
+| Systematic errors fixed (of 79) | – | 5 | 8 |
+| New errors on femurs the ConvNeXt U-Net got right | – | 29 | 41 |
+| Errors with probability > .9 | 94 | 92 | 102 |
+| Hip class loss on the training femurs, epoch 60 | .0016 | .0022 | .0001 |
+
+The wrist knowledge did not carry over to the errors it was aimed at: more fractures were missed, not fewer (Garden III-IV misses rose from 5 to 9), and the location errors stayed at 34. The hip class head memorised the training grades even more completely (class loss .0001), and the errors stayed confident.
+
+### 9.4 What this adds to the evidence
+
+- This is the eleventh approach, and the first that brought in new labelled data. Like the ten before it, it ties the ConvNeXt U-Net on classification and is slightly lower on Dice.
+- Starting features were changed three ways now: general self-supervised features (DINOv3), chest x-ray features (RAD-DINO) and supervised fracture features from 20,000 wrist x-rays. None helped; the ImageNet-22k start of the ConvNeXt U-Net remains the best.
+- Together with section 3 of `Analysis/18` (79 errors shared by almost every network, all made with high confidence), this makes it very likely that the remaining errors are set by what one front-view radiograph and its labels can show, not by the network or its starting knowledge.
