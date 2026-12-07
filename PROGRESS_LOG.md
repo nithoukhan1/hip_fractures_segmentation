@@ -4,6 +4,25 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-07 · Step 50: The remaining runs for the paper, prepared and ready to launch
+
+**Done (you)**
+- Chose the standard paper with SLG-Net with region geometry (Plan 1) and asked for the remaining Kaggle runs, in parallel in separate notebooks, with step-by-step launch guidance.
+
+**Done (me)**
+1. Wrote the evaluation rule before any run (`Analysis/22`): the proposed model is fixed; three seeds (2026, 3026, 4026); "significantly better than a baseline" only if the Holm-adjusted p < .05 in at least two of three seeds; the ablation, deletion, FracAtlas and test-set results reported as they come.
+2. Checked that today's code trains the proposed model exactly as the frozen code (tag `A-v1-frozen`) did: identical per-case predictions, byte for byte, on the synthetic test dataset.
+3. Added the ablation "geometry without region pooling" (variant `A3G` in `src/femurseg/slg.py`), with a unit test and a CPU training test.
+4. Added a FracAtlas test after training to the launcher (`kaggle/run.py`, `"fracatlas": true`): it checks for the crops before training and tests the run's 5 fold models on FracAtlas afterwards; two launcher tests; an end-to-end check (training, FracAtlas, filing).
+5. Added five runs to `kaggle/runs.json` and `kaggle/README.md`; made the PC folder `FracAtlas_kaggle_geometry` (the FracAtlas crops and the filed proposed model's 5 fold weights, 653 MB) for one Kaggle dataset that all five notebooks use.
+6. Updated `Analysis/21` (seeds 3026 and 4026, the ablation variant, about 11.7 h).
+
+**Next**
+- You: upload the dataset and launch the five notebooks (guide in the thread).
+- Me: file each zip, run the statistics of `Analysis/22`, write `Analysis/23`.
+
+---
+
 ## 2026-12-07 · Step 49: The full SLG-Net story, and how it becomes a Q3/Q4 article
 
 **Done (you)**

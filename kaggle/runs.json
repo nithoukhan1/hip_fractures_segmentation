@@ -1720,5 +1720,148 @@
     "expected_minutes": 255,
     "estimate_note": "wrist stage about 80 min (15.2 GB download, about 20,000 images prepared, 5 epochs at 640 x 512 on two GPUs: the ConvNeXt U-Net does about 17.5 images per second per T4 at 768 x 512, register line 5), then the ConvNeXt U-Net with the deletion test (A1_m0_deletion: about 175 min)",
     "about": "Fracture-Pretrained ConvNeXt U-Net (Analysis/19): the ConvNeXt U-Net unchanged, every fold started from weights first trained on the GRAZPEDWRI-DX wrist fracture x-rays (figshare, CC BY 4.0, downloaded inside the run: Internet must be ON) to fill the radiologists' fracture boxes and name six findings; only the class head's last layer starts fresh. 5 folds and the test set, with the deletion test. THE method run: judged by Rule A (Analysis/19 section 6.1)."
+  },
+  "A3_geometry_s3026": {
+    "step": "50",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (SLG-Net with region geometry)",
+    "fracatlas": true,
+    "args": [
+      "--net",
+      "slg:convnext_tiny.fb_in22k_ft_in1k:A3",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle,deletion",
+      "--seed",
+      "3026"
+    ],
+    "expected_minutes": 185,
+    "estimate_note": "A3_geometry took 143 min with the oracle test (register line 23); the deletion test adds about 30 min (A6_slgnet 175 min with both); the FracAtlas test after training about 3 min",
+    "about": "The proposed model, SLG-Net with region geometry (= A3_geometry, same code: checked bit for bit against the tag A-v1-frozen on a synthetic dataset, Step 50), trained again with seed 3026 (each fold uses seed 3026 + fold), with the oracle and region-deletion tests, then tested zero-shot on FracAtlas. One of the two new seeds of Analysis/22 (the evaluation rule for the paper, fixed before these runs). 5 folds and the test set. Needs the FracAtlas crops attached. Launch from main (BRANCH = \"main\")."
+  },
+  "A3_geometry_s4026": {
+    "step": "50",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (SLG-Net with region geometry)",
+    "fracatlas": true,
+    "args": [
+      "--net",
+      "slg:convnext_tiny.fb_in22k_ft_in1k:A3",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle,deletion",
+      "--seed",
+      "4026"
+    ],
+    "expected_minutes": 185,
+    "estimate_note": "A3_geometry took 143 min with the oracle test (register line 23); the deletion test adds about 30 min (A6_slgnet 175 min with both); the FracAtlas test after training about 3 min",
+    "about": "The proposed model, SLG-Net with region geometry (= A3_geometry, same code: checked bit for bit against the tag A-v1-frozen on a synthetic dataset, Step 50), trained again with seed 4026 (each fold uses seed 4026 + fold), with the oracle and region-deletion tests, then tested zero-shot on FracAtlas. One of the two new seeds of Analysis/22 (the evaluation rule for the paper, fixed before these runs). 5 folds and the test set. Needs the FracAtlas crops attached. Launch from main (BRANCH = \"main\")."
+  },
+  "A3G_geometry_no_region": {
+    "step": "50",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (SLG-Net with region geometry)",
+    "fracatlas": true,
+    "args": [
+      "--net",
+      "slg:convnext_tiny.fb_in22k_ft_in1k:A3G",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle"
+    ],
+    "expected_minutes": 150,
+    "estimate_note": "as A3_geometry (143 min with the oracle test), minus the region pooling; plus about 3 min of FracAtlas",
+    "about": "Ablation of the proposed model: SLG-Net with region geometry WITHOUT region pooling (variant A3G: the head reads the global context and the region geometry only; everything else as A3_geometry, same seed 2026). Answers: does measuring the outline help on its own, or only together with pooling inside it? Analysis/22 (the evaluation rule for the paper, fixed before these runs). 5 folds and the test set, oracle test, then FracAtlas. Needs the FracAtlas crops attached. Launch from main (BRANCH = \"main\")."
+  },
+  "S09_segformer_b2_s3026": {
+    "step": "50",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Shared",
+    "fracatlas": true,
+    "args": [
+      "--net",
+      "seg:Segformer:mit_b2",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--seed",
+      "3026"
+    ],
+    "expected_minutes": 175,
+    "estimate_note": "S09_segformer_b2 took 169 min (register line 18); plus about 3 min of FracAtlas",
+    "about": "Second seed of baseline 9, SegFormer-B2, the strongest outside baseline: S09_segformer_b2 trained again with seed 3026, then tested zero-shot on FracAtlas. Analysis/22 (the evaluation rule for the paper, fixed before these runs). 5 folds and the test set. Needs the FracAtlas crops attached. Launch from main (BRANCH = \"main\")."
+  },
+  "N_fracatlas_geometry": {
+    "step": "50",
+    "script": "scripts/eval_fracatlas.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "one T4 (T4 x2 is fine; the first GPU is used)",
+    "track": "Paper (SLG-Net with region geometry)",
+    "args": [
+      "A3_geometry",
+      "--gpus",
+      "0"
+    ],
+    "expected_minutes": 6,
+    "estimate_note": "N_fracatlas_zero_shot tested 10 models in 5 min",
+    "about": "FracAtlas zero-shot test of the proposed model as filed (A3_geometry, seed 2026): its 5 fold models and its own HUSJA-UA threshold on the 148 FracAtlas hips, exactly as N_fracatlas_zero_shot tested the baselines. Analysis/22 (the evaluation rule for the paper, fixed before these runs). Needs two inputs: the FracAtlas crops and the dataset made from the PC folder FracAtlas_kaggle_geometry (weights/A3_geometry/fold0.pt ... fold4.pt). Launch from main (BRANCH = \"main\")."
   }
 }

@@ -106,6 +106,31 @@ def test_variants_have_their_components():
     assert n["A5"] == n["A6"] and n["A4"] > n["A5"] > n["A3"] > n["A2"]
 
 
+def test_a3g_is_a3_without_region_pooling():
+    """Step 50 ablation: A3G = A3 minus region pooling. Same trunk and geometry embedding; the head reads [c, g] only;
+    building A3G does not change the random initialisation of A3's shared parts."""
+    import torch
+
+    torch.manual_seed(0)
+    a3 = _net("A3")
+    torch.manual_seed(0)
+    a3g = _net("A3G")
+    assert not hasattr(a3g, "region_norm") and hasattr(a3g, "geom_embed") and hasattr(a3, "region_norm")
+    d_r = sum(ln.normalized_shape[0] for ln in a3.region_norm.values())
+    assert a3g.fc.in_features == a3.fc.in_features - d_r
+    sa, sg = a3.state_dict(), a3g.state_dict()
+    for k, v in sg.items():
+        if k.startswith(("unet.", "geom_embed.", "ctx_norm.")):
+            assert torch.equal(v, sa[k]), k
+    x, mask, y = _batch()
+    out = a3g(x, gt=(mask > 0).float()[:, None], tf_prob=0.5)
+    assert out["cls"].shape == (x.shape[0], 6) and out["geom"].shape == (x.shape[0], G.N_GEOM)
+    loss, parts = G.make_slg_loss("A3G")(out, mask, y)
+    loss.backward()
+    assert set(parts) == {"seg_bce", "seg_dice", "ce"} and torch.isfinite(loss)
+    assert a3g.unet.segmentation_head[0].weight.grad.abs().sum() > 0  # the decision loss reaches the mask
+
+
 def test_outputs_losses_and_postprocess():
     import torch
 

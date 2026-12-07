@@ -22,6 +22,7 @@
 3. When the version shows *Complete*, open it → **Output** → download `results_<RUN>.zip`.
 4. Put the zip in `results/_inbox/` in your local folder and tell Claude, or run `python scripts/register_run.py results/_inbox/results_<RUN>.zip --version <n>`. It files the run into `results/<RUN>/`, adds a notes stub and a line to `results/EXPERIMENTS.md`. The zip of a parallel group is filed as separate runs, each with its own line. Then the same files go to the repository.
 5. **If the log says `NO DATASET FOUND`**, the notebook has no dataset attached (this happened to SegFormer-B2's first launch on 2026-11-27). The run stops within seconds, before installing anything, and the log shows what `/kaggle/input` holds. Attach **utopianstar/dataset** (right panel → **Input** → **Add Input**) and Save Version again with the same `RUN`. The zip of such a run holds only `run_meta.json`; `register_run.py` refuses it, so rename it (for example `..._failed_no_data.zip`) and keep the name free for the real run. Every notebook you launch from needs the dataset attached, so check its Input panel first.
+6. **FracAtlas after training (Step 50).** A run whose `runs.json` entry has `"fracatlas": true` also tests its trained models on FracAtlas when training ends (results in `results/<RUN>/fracatlas/`). It needs the FracAtlas crops attached as an input as well; without them it stops within seconds with `NO DATASET FOUND ... no FracAtlas crops`.
 
 ## Runs available now
 | RUN | Step | GPU time | What it does |
@@ -79,6 +80,11 @@
 | `N6_sdo_sd` | 44 | ~2.5 h (estimate) | Ablation: self-distillation only. Secondary; optional; can run in parallel in its own notebook |
 | `N6_sdo_ow` | 44 | ~2.5 h (estimate) | Ablation: outline-conflict weights only. Secondary; optional; can run in parallel in its own notebook |
 | `N7_fracture_pretrained` | 46 | ~4.3 h (estimate) | **Fracture-Pretrained ConvNeXt U-Net, the method run** (`Analysis/19`): first trains the ConvNeXt U-Net on the GRAZPEDWRI-DX wrist fracture x-rays (downloaded inside the run from figshare: **Internet must be ON**), then the ConvNeXt U-Net recipe on our hips from those weights. 5 folds and the test set, with the deletion test. Judged by Rule A. **Launch with `BRANCH = "main"`** |
+| `A3_geometry_s3026` | 50 | ~3.1 h (estimate) | **The proposed model, SLG-Net with region geometry, second seed** (`Analysis/22`): the filed `A3_geometry` trained again with seed 3026, with the oracle and region-deletion tests, then tested on FracAtlas. **Inputs: utopianstar/dataset and the FracAtlas crops** (dataset made from the PC folder `FracAtlas_kaggle_geometry`). **Launch with `BRANCH = "main"`**; own notebook, in parallel with the others |
+| `A3_geometry_s4026` | 50 | ~3.1 h (estimate) | The same, third seed (4026). Same inputs. Own notebook |
+| `A3G_geometry_no_region` | 50 | ~2.5 h (estimate) | **Ablation: geometry without region pooling** (variant `A3G`): the head reads the global context and the eight outline measurements only; seed 2026 as the filed model; oracle test, then FracAtlas. Same inputs. Own notebook |
+| `S09_segformer_b2_s3026` | 50 | ~2.9 h (estimate) | **SegFormer-B2, second seed** (3026), then FracAtlas. Same inputs. Own notebook |
+| `N_fracatlas_geometry` | 50 | ~6 min (estimate) | **FracAtlas test of the filed proposed model** (`A3_geometry`, seed 2026). Input: the dataset made from `FracAtlas_kaggle_geometry` (it holds the crops and `weights/A3_geometry/fold0-4.pt`). GPU T4; Internet on |
 
 **About Kaggle's val/ folder:** the Kaggle copy moved 104 of the 1,043 training femurs into `val/`, without keeping both femurs of an x-ray together. All code pools `val/` back into train (`src/femurseg/paths.py`), so Kaggle and the local copy give the same 1,043 training femurs and the same 5 folds.
 

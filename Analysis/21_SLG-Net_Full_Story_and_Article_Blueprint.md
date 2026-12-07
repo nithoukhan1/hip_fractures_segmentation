@@ -16,7 +16,7 @@
 1. **What SLG-Net is.** "Segment, Locate, Grade." One network outlines the fracture, then decides the location and the grade **from what is inside its own outline and from the outline's shape and position**. The base article (González et al. 2025) instead takes the class from the YOLO class branch, and the other hip-fracture papers classify the whole image or a box crop.
 2. **Can it be a Q3/Q4 article? Yes, if it is presented as the field presents methods**, not by our internal Rule A. The model to propose is **SLG-Net with region geometry** (in our files, the "geometry model", run `A3_geometry`). Out of fold it is the best of all 36 five-fold runs (macro-F1 .838, accuracy 88.9%). It is significantly better than the article's own method re-trained on our folds (+.093 macro-F1, +5.7 accuracy points, +.037 Dice, every p < .01 after Holm); counting that one, it is significantly better than 6 of our 10 re-trained baselines on macro-F1 and 7 of 10 on accuracy. It is level with the two strongest (SegFormer-B2 and its own backbone, the ConvNeXt U-Net).
 3. **The novelty, in one sentence.** As far as our search shows, it is the first hip-fracture network that grades from the encoder features pooled inside its own predicted fracture region **plus differentiable geometric measurements of that region** (area, centroid, height, width, orientation, confidence), trained end to end with the segmentation. The measurements were chosen from the dataset: the outline height separates the Garden grades, the area separates the Evans grades, and the centroid gives the location.
-4. **What must still be done for the article** (Plan 1 of `Analysis/20`, about 17 h of Kaggle):
+4. **What must still be done for the article** (Plan 1 of `Analysis/20`; prepared in Step 50 as five runs, about 11.7 h of Kaggle, `Analysis/22`):
    - fix the article's evaluation rule in writing first;
    - two new seeds of the proposed model, with the oracle and deletion tests switched on;
    - one new ablation run, "geometry without region pooling";
@@ -351,7 +351,7 @@ The likely reviewer objection is "the gain over SegFormer-B2 and over the backbo
 | 5 | + region pooling + geometry (**proposed**) | the full method |
 | 6–8 | + hierarchy; + shared trunk; + logit adjustment | extensions examined |
 
-Row 4 is the one missing piece. Without it, a reviewer can say the geometry helps only together with pooling. It is one 5-fold run (about 4.5 h), and its code needs one flag (`--slg-no-region`, to be added: the head reads [c, e_g] only). Supplementary Table S2 holds the fold-0 development (teacher forcing, detached mask, pooling scale), each with two seeds where they exist.
+Row 4 is the one missing piece. Without it, a reviewer can say the geometry helps only together with pooling. It is one 5-fold run (about 2.5 h), added in Step 50 as the variant `A3G` (run `A3G_geometry_no_region`; the head reads [c, e_g] only). Supplementary Table S2 holds the fold-0 development (teacher forcing, detached mask, pooling scale), each with two seeds where they exist.
 
 **Per-class view (Figure 5):** recall per class for rows 2, 3 and 5, showing where the geometry helps: Garden I-II (31 → 39 of 57) and the grade errors (65 → 60).
 
@@ -360,7 +360,7 @@ Row 4 is the one missing piece. Without it, a reviewer can say the geometry help
 ## 10. Seeds and the evaluation rule written before the new runs
 
 1. **The rule, written and committed first** (as every rule in this project was):
-   - primary endpoint: out-of-fold macro-F1 and accuracy, mean of three seeds (seed 2026 = the existing run, plus 2027 and 2028);
+   - primary endpoint: out-of-fold macro-F1 and accuracy, mean of three seeds (seed 2026 = the existing run, plus 3026 and 4026, chosen in `Analysis/22` so that no fold seed repeats);
    - claim of superiority only where the Holm-adjusted p < .05 against a baseline;
    - the test set is reported on the article's three metrics and macro-F1 as confirmation, not used to choose anything;
    - nothing is re-tuned after the new seeds; whatever they give is reported.
@@ -472,7 +472,7 @@ Recommendation: write for **Physical and Engineering Sciences in Medicine** or *
 | 1 | Choose the article's name (section 6.4) | you | – |
 | 2 | Write and commit the evaluation rule of section 10 | Claude | same day |
 | 3 | Add the flag for "geometry without region pooling" with a unit test; add the four runs to `kaggle/runs.json` | Claude | same day |
-| 4 | Launch the runs with Save Version: two seeds of the proposed model, geometry without pooling, SegFormer-B2 second seed, FracAtlas zero-shot | you | ≈ 18 h of Kaggle, about 3 sessions |
+| 4 | Launch the runs with Save Version: two seeds of the proposed model, geometry without pooling, SegFormer-B2 second seed, FracAtlas zero-shot | you | ≈ 11.7 h of Kaggle in five notebooks (`Analysis/22`) |
 | 5 | File the results, statistics with Holm, the seed means, the deletion test on the proposed model | Claude | 1 day |
 | 6 | Figures 1–8 and Tables 1–7 | Claude | 1–2 days |
 | 7 | Manuscript draft, CLAIM 2024 checklist, cover letter | Claude, you review | 3–4 days |
