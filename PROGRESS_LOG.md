@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-07 · Step 48: Full review of metrics, baselines, new models and the way forward
+
+**Done (you)**
+- Asked which metrics we use (the article reports Dice .77, accuracy 86.19%, AUC .981), what Rule A is, a full account of the baselines and of every new model with tables, and what to do now for a novel-method paper in an SCI JCR Q3/Q4 journal.
+
+**Done (me)**
+1. Collected every 5-fold run (11 baselines, 25 new-model runs) on the article's three metrics and ours, out of fold and on the test set (`scripts/all_runs_table.py` → `results/analysis/all_runs_table/`).
+2. Checked against the article: fracture AUC is beaten by every model (.985–1.000 against .981); 6-class accuracy is beaten by several (best ensemble 88.6%, best single model 86.8%, against 86.19%; not significant on 210 femurs); test Dice .77 is reached by none (best .754), the article's own method re-trained included (.741–.751), because the test outlines are drawn smaller.
+3. Out of fold, our best models beat the article's method by +.08–.09 macro-F1 and +5–6 accuracy points (p < .001; `results/analysis/review_step48_key_pairs/`).
+4. Explained why every new model failed Rule A: it asked each to beat our own strongest model, the ConvNeXt U-Net, significantly, a stricter bar than the field's usual comparison with the published state of the art.
+5. Tested the best out-of-fold model, SLG-Net with region geometry (macro-F1 .838), against all 10 baselines (`results/analysis/review_step48_geometry_model_vs_baselines/`): significantly better than the article's method and 5 more baselines after Holm on macro-F1 (8 of 10 on accuracy); level with SegFormer-B2 and the ConvNeXt U-Net.
+6. Wrote `Analysis/20` with all tables and three plans; recommended Plan 1 (the standard novel-method paper with SLG-Net with region geometry, confirmed by two new seeds).
+
+**Next**
+- You: choose the plan.
+
+---
+
 ## 2026-12-07 · Step 47: Verdict on the Fracture-Pretrained ConvNeXt U-Net: fails Rule A
 
 **Done (you)**
