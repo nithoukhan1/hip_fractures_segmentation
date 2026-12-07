@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-07 · Step 49: The full SLG-Net story, and how it becomes a Q3/Q4 article
+
+**Done (you)**
+- Asked for the whole story of SLG-Net in detail: how it gets a full article shape, how it can become a Q3/Q4 article, what the novelty and contributions are, how it compares with the baselines and its ablations, and how a standard SCI paper presents it.
+
+**Done (me)**
+1. Re-read the SLG-Net protocol (`Analysis/06`), the code and every filed SLG-Net result: development on fold 0, the second-seed check, the ablation chain, the interpretability tests, the main table, FracAtlas.
+2. Checked the novelty against the literature (web and PubMed): no published hip-fracture network grades from features pooled inside its own predicted region plus differentiable geometry of that region; the closest work (a 2026 breast-mass preprint) uses soft mask-weighted pooling with no geometry.
+3. Found that the name "SLG-Net" is already used (IEEE Access 2025, ultrasound segmentation), so the article needs a new name; suggested three.
+4. Wrote `Analysis/21_SLG-Net_Full_Story_and_Article_Blueprint.md`: the story in order, every module in plain words and exactly, all results, the novelty check, four contributions, the comparison, ablation, seed, explainability and FracAtlas plans, the article section by section with 7 tables and 8 figures, candidate journals, limitations and the next steps.
+5. Corrected one count in `Analysis/20` and the Step 48 entry: the geometry model is significantly better on accuracy than 7 of the 10 baselines, not 8.
+
+**Next**
+- You: choose the plan (the open card) and, if Plan 1, the article's name.
+
+---
+
 ## 2026-12-07 · Step 48: Full review of metrics, baselines, new models and the way forward
 
 **Done (you)**
@@ -14,7 +31,7 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 2. Checked against the article: fracture AUC is beaten by every model (.985–1.000 against .981); 6-class accuracy is beaten by several (best ensemble 88.6%, best single model 86.8%, against 86.19%; not significant on 210 femurs); test Dice .77 is reached by none (best .754), the article's own method re-trained included (.741–.751), because the test outlines are drawn smaller.
 3. Out of fold, our best models beat the article's method by +.08–.09 macro-F1 and +5–6 accuracy points (p < .001; `results/analysis/review_step48_key_pairs/`).
 4. Explained why every new model failed Rule A: it asked each to beat our own strongest model, the ConvNeXt U-Net, significantly, a stricter bar than the field's usual comparison with the published state of the art.
-5. Tested the best out-of-fold model, SLG-Net with region geometry (macro-F1 .838), against all 10 baselines (`results/analysis/review_step48_geometry_model_vs_baselines/`): significantly better than the article's method and 5 more baselines after Holm on macro-F1 (8 of 10 on accuracy); level with SegFormer-B2 and the ConvNeXt U-Net.
+5. Tested the best out-of-fold model, SLG-Net with region geometry (macro-F1 .838), against all 10 baselines (`results/analysis/review_step48_geometry_model_vs_baselines/`): significantly better than the article's method and 5 more baselines after Holm on macro-F1 (7 of 10 on accuracy; first written as 8, corrected in Step 49); level with SegFormer-B2 and the ConvNeXt U-Net.
 6. Wrote `Analysis/20` with all tables and three plans; recommended Plan 1 (the standard novel-method paper with SLG-Net with region geometry, confirmed by two new seeds).
 
 **Next**

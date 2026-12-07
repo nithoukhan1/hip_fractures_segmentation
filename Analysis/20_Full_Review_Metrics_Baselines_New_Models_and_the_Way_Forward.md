@@ -26,7 +26,7 @@
    What is missing is a fixed choice of the proposed model, two more seeds, the FracAtlas run for that model, figures, and the manuscript.
 5. **Recommendation (section 8):** write the standard novel-method paper now, with **SLG-Net in its geometry form** as the proposed method:
    - **The method:** the ConvNeXt U-Net plus a grading head that decides from inside the predicted fracture region and its shape.
-   - **Its results:** it has the best out-of-fold macro-F1 (.838) and accuracy (88.9%) of all 36 runs. It is significantly better than the article's method and than 6 of the 10 baselines after Holm correction (8 of 10 on accuracy).
+   - **Its results:** it has the best out-of-fold macro-F1 (.838) and accuracy (88.9%) of all 36 runs. It is significantly better than the article's method and than 6 of the 10 baselines after Holm correction (7 of 10 on accuracy; corrected 2026-12-07 in Step 49, it first said 8).
    - **The honest caveat:** it ties the plain ConvNeXt U-Net, which in the paper becomes the "without the grading head" ablation, and it ties SegFormer-B2.
    - **What it needs:** two more seeds to confirm it, because it was picked after seeing the results.
    - The alternative is a method aimed at unseen hospitals. FracAtlas shows large differences between models there, but it takes more work (section 8, Plan 2).
