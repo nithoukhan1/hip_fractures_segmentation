@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-07 · Step 47: Verdict on the Fracture-Pretrained ConvNeXt U-Net: fails Rule A
+
+**Done (you)**
+- Ran `N7_fracture_pretrained` on Kaggle (195 min) and put the zip and notebook on the PC.
+
+**Done (me)**
+1. Filed the run (register line 59) with NOTES.md; all 5 folds and the test set, exit code 0.
+2. Checked the wrist stage: all 20,327 wrist x-rays downloaded and prepared inside the run; held-out fracture AUC .991, box Dice .831 (held out by image, because the patient column was not found).
+3. Compared it with both ConvNeXt U-Net runs and all 10 baselines (`results/analysis/N7_fracture_pretrained_vs_baselines/`).
+4. Applied Rule A (`Analysis/19` section 9.1): out-of-fold macro-F1 .810 (needed .845; ConvNeXt U-Net .825, difference −.015, p = .27); better than the three YOLO baselines and EfficientNet-B4 only; Dice .768 (holds, but significantly lower than the ConvNeXt U-Net); test ensemble level (holds). **Fails.**
+5. Checked what the pretraining did (`scripts/fpt_check.py`, `results/analysis/N7_fpt_check/report.txt`): missed fractures 25 against 19, location errors 34 against 34, grade errors 70 against 65; 8 of the 79 systematic errors fixed and 41 new errors; 102 of its 135 errors have probability > .9.
+
+**Next**
+- You: decide the next direction. As fixed before the run, nothing is retried under this rule.
+
+---
+
 ## 2026-12-06 · Step 46: One more in-domain model: the Fracture-Pretrained ConvNeXt U-Net
 
 **Done (you)**

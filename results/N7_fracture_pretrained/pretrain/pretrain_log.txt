@@ -1,0 +1,11 @@
+GRAZPEDWRI-DX files: dataset.csv (0.00 GB), folder_structure.zip (0.03 GB), images_part3.zip (3.85 GB), images_part1.zip (4.05 GB), images_part2.zip (4.12 GB), images_part4.zip (4.21 GB)
+prepared: {"images": 20327, "labelled": 20327, "split": {"train": 19269, "val": 1058}, "findings": {"fracture": 13550, "periostealreaction": 2235, "metal": 707, "pronatorsign": 566, "softtissue": 439, "boneanomaly": 192}, "fracture_boxes": 18090, "prepare_seconds": 340.8}
+/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-<model_name>.<pretrained_tag>'. Got encoder_weights='imagenet'.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+fracture pretraining: 19269 training and 1058 held-out wrist x-rays, 5 epochs x 1204 steps of 16, 2 GPU
+fracture pretraining epoch 1 lr 0.00019397 loss 1.07754 seg_bce 0.26699 seg_dice 0.66512 findings_bce 0.14543 seconds 584.2 val_fracture_auc 0.9772 val_box_dice 0.7633
+fracture pretraining epoch 2 lr 0.00015 loss 0.34928 seg_bce 0.02486 seg_dice 0.23245 findings_bce 0.09198 seconds 566.0 val_fracture_auc 0.9877 val_box_dice 0.8159
+fracture pretraining epoch 3 lr 8.264e-05 loss 0.29252 seg_bce 0.02113 seg_dice 0.19437 findings_bce 0.07702 seconds 565.7 val_fracture_auc 0.9907 val_box_dice 0.8155
+fracture pretraining epoch 4 lr 2.34e-05 loss 0.25569 seg_bce 0.01853 seg_dice 0.173 findings_bce 0.06416 seconds 567.3 val_fracture_auc 0.9905 val_box_dice 0.8265
+fracture pretraining epoch 5 lr 0.0 loss 0.23365 seg_bce 0.01701 seg_dice 0.15992 findings_bce 0.05672 seconds 568.8 val_fracture_auc 0.9906 val_box_dice 0.8307
