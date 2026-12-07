@@ -16,6 +16,13 @@ Data check: a run of a script that reads the dataset (scripts/train_*.py, script
 data root (--data-root, default /kaggle/input) holds train/images and test/images. If not, for example because the dataset is not attached to the notebook, it
 stops within seconds, before any package install, with a message that says how to attach the dataset, and its
 run_meta.json records the error (exit code 2).
+
+FracAtlas after training (Step 50): a runs.json entry with "fracatlas": true also tests the trained run on the
+FracAtlas hips once training has finished with exit code 0 (scripts/eval_fracatlas.py on the run's own 5 fold models
+in work/<run>/ and its own out-of-fold threshold; results in results/<run>/fracatlas/). It needs the FracAtlas crops
+(cases.csv, images/, masks/) attached as an input: like the dataset, they are checked first, and without them the run
+stops within seconds. The FracAtlas step never changes the run's exit code; run_meta.json records its own
+(fracatlas_exit_code).
 """
 from __future__ import annotations
 
@@ -33,6 +40,10 @@ REPO = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_ROOT = "/kaggle/input"  # the default --data-root of the scripts that read the dataset
 DATA_SCRIPTS = ("scripts/train_", "scripts/build_")  # those scripts (training runs, Paper B's reference bank)
 NO_DATA_EXIT = 2
+FRACATLAS_ROOT = "/kaggle/input"  # where the FracAtlas crops are looked for (runs.json "fracatlas_root" for tests)
+FRACATLAS_HELP = ("Fix: in the Kaggle notebook editor, open the right panel -> Input -> Add Input and add the dataset "
+                  "with the FracAtlas crops (the PC folder FracAtlas_kaggle/crops: cases.csv, images/, masks/). Then "
+                  "click Save Version -> Save & Run All (Commit) again.")
 ATTACH_HELP = ("Fix: in the Kaggle notebook editor, open the right panel -> Input -> Add Input, search for "
                "'utopianstar/dataset' and add it. Then click Save Version -> Save & Run All (Commit) again.")
 
@@ -58,9 +69,53 @@ def data_problem(spec: dict, extra: str) -> str:
     return ""
 
 
-def no_data_banner(problem: str) -> str:
+def find_fracatlas_crops(spec: dict) -> Path | None:
+    """The folder holding cases.csv with images/ and masks/ beside it (as scripts/eval_fracatlas.py looks for it)."""
+    root = Path(spec.get("fracatlas_root", FRACATLAS_ROOT))
+    if not root.is_dir():
+        return None
+    for p in sorted(root.rglob("cases.csv")):
+        if (p.parent / "images").is_dir() and (p.parent / "masks").is_dir():
+            return p.parent
+    return None
+
+
+def fracatlas_problem(spec: dict) -> str:
+    """'' if the run needs no FracAtlas test or its crops are attached, otherwise why not."""
+    if not spec.get("fracatlas") or find_fracatlas_crops(spec) is not None:
+        return ""
+    return (f"no FracAtlas crops (cases.csv with images/ and masks/) under {spec.get('fracatlas_root', FRACATLAS_ROOT)}"
+            "; this run tests the trained model on FracAtlas after training.")
+
+
+def option(args: list[str], name: str) -> str | None:
+    """The value of --name in an argument list (the last one wins), or None."""
+    val = None
+    for i, a in enumerate(args):
+        if a == name and i + 1 < len(args):
+            val = args[i + 1]
+        elif a.startswith(name + "="):
+            val = a.split("=", 1)[1]
+    return val
+
+
+def fracatlas_after(run: str, spec: dict, out: Path, extra: str) -> tuple[int, float]:
+    """Test the run's 5 trained fold models on FracAtlas (zero-shot, its own threshold); returns (exit code, minutes)."""
+    args = [*spec.get("args", []), *shlex.split(extra)]
+    work = Path(option(args, "--work") or out.parent.parent / "work" / run)  # train_net.py's default work folder
+    gpu = (option(args, "--gpus") or "0").split(",")[0]
+    crops = find_fracatlas_crops(spec)
+    cmd = [sys.executable, str(REPO / "scripts" / "eval_fracatlas.py"), run, "--results", str(out.parent),
+           "--weights", str(work), "--crops", str(crops), "--out", str(out / "fracatlas"), "--gpus", gpu]
+    print(f"\nFracAtlas test of '{run}': {' '.join(cmd)}", flush=True)
+    t0 = time.time()
+    rc = subprocess.run(cmd).returncode
+    return rc, round((time.time() - t0) / 60, 2)
+
+
+def no_data_banner(problem: str, help_text: str = ATTACH_HELP) -> str:
     line = "=" * 100
-    return "\n".join([line, "NO DATASET FOUND: nothing was trained.", problem, ATTACH_HELP, line])
+    return "\n".join([line, "NO DATASET FOUND: nothing was trained.", problem, help_text, line])
 
 
 def run_group(name: str, spec: dict, runs: dict, results: Path, extra: str, runs_file: Path) -> int:
@@ -71,13 +126,13 @@ def run_group(name: str, spec: dict, runs: dict, results: Path, extra: str, runs
         sys.exit(f"group '{name}': {unknown} are not single runs in runs.json")
     out = results / name
     out.mkdir(parents=True, exist_ok=True)
-    problem = next((p for p in (data_problem(runs[s], extra) for s in subs) if p), "")
+    problem = next((p for p in (data_problem(runs[s], extra) or fracatlas_problem(runs[s]) for s in subs) if p), "")
     if problem:  # the same data for every run of the group: stop before installing or starting anything
         meta = {"run": name, "step": spec.get("step"), "parallel": subs, "exit_codes": {s: NO_DATA_EXIT for s in subs},
                 "git_commit": git_commit(), "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "runtime_minutes": 0.0, "group_of_runs": True, "error": f"no dataset found: {problem}"}
         (out / "group_meta.json").write_text(json.dumps(meta, indent=2))
-        print(no_data_banner(problem), flush=True)
+        print(no_data_banner(problem, FRACATLAS_HELP if problem.startswith("no FracAtlas") else ATTACH_HELP), flush=True)
         return NO_DATA_EXIT
     pip = sorted({p for s in subs for p in runs[s].get("pip", [])})
     if pip:  # once for the whole group, so the runs do not install at the same time
@@ -136,7 +191,7 @@ def main() -> None:
         sys.exit(run_group(args.run, spec, runs, Path(args.results), args.extra, Path(args.runs).resolve()))
     out = Path(args.results) / args.run
     out.mkdir(parents=True, exist_ok=True)
-    problem = data_problem(spec, args.extra)
+    problem = data_problem(spec, args.extra) or fracatlas_problem(spec)
     if problem:
         meta = {"run": args.run, "step": spec.get("step"), "git_commit": git_commit(),
                 "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "runtime_minutes": 0.0,
@@ -144,7 +199,7 @@ def main() -> None:
         if args.group:
             meta["group"] = args.group
         (out / "run_meta.json").write_text(json.dumps(meta, indent=2))
-        print(no_data_banner(problem), flush=True)
+        print(no_data_banner(problem, FRACATLAS_HELP if problem.startswith("no FracAtlas") else ATTACH_HELP), flush=True)
         sys.exit(NO_DATA_EXIT)
 
     if spec.get("pip") and not args.no_pip:
@@ -160,6 +215,13 @@ def main() -> None:
     rc = subprocess.run(cmd).returncode
     meta.update(runtime_minutes=round((time.time() - t0) / 60, 2), exit_code=rc)
     (out / "run_meta.json").write_text(json.dumps(meta, indent=2))
+    if spec.get("fracatlas"):
+        if rc == 0:
+            frc, fmin = fracatlas_after(args.run, spec, out, args.extra)
+            meta.update(fracatlas_exit_code=frc, fracatlas_minutes=fmin)
+        else:
+            meta.update(fracatlas_exit_code=None, fracatlas_note="not run: training did not finish with exit code 0")
+        (out / "run_meta.json").write_text(json.dumps(meta, indent=2))
     print(f"\nrun '{args.run}' finished with exit code {rc} in {meta['runtime_minutes']} min; outputs in {out}")
     sys.exit(rc)
 

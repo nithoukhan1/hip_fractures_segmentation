@@ -8,6 +8,7 @@ protocol in Analysis/06):
   A2  + region pooling (C2): flat head on [c, r]; r = the 1/16 and 1/32 encoder features averaged inside the mask,
         each LayerNorm-ed and multiplied by the mask confidence q (so a femur without a predicted region gets r = 0)
   A3  + region geometry (C3): flat head on [c, r, g]; g = 8 differentiable numbers of the mask (below), embedded
+  A3G ablation of A3 without region pooling (Step 50, Analysis/22): flat head on [c, g] only; everything else as A3
   A4  + hierarchy (C4): P(fracture) <- [c, g]; P(location | fracture) <- [c, r, g]; P(high grade | location) <- [r, g]
         with one grade trunk per location (neck, pertrochanteric); 6-class probabilities by the chain rule
   A5  + shared severity trunk (C5): one grade trunk for both locations, which gets a location embedding
@@ -40,6 +41,7 @@ from __future__ import annotations
 VARIANTS: dict[str, dict[str, bool]] = {
     "A2": {"region": True, "geometry": False, "hier": False, "shared": False, "la": False},
     "A3": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False},
+    "A3G": {"region": False, "geometry": True, "hier": False, "shared": False, "la": False},  # A3 minus region pooling
     "A4": {"region": True, "geometry": True, "hier": True, "shared": False, "la": False},
     "A5": {"region": True, "geometry": True, "hier": True, "shared": True, "la": False},
     "A6": {"region": True, "geometry": True, "hier": True, "shared": True, "la": True},
@@ -121,7 +123,7 @@ def chain_logp(z_f, z_loc, z_sev):
 
 def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float = 0.2, scales=(16, 32),
               detach_mask: bool = False, hidden: int = 256):
-    """Create SLG-Net variant ``variant`` (A2..A6) on the timm model ``arch`` (downloads weights when ``pretrained``)."""
+    """Create SLG-Net variant ``variant`` (A2..A6, or the ablation A3G) on the timm model ``arch`` (downloads weights when ``pretrained``)."""
     import segmentation_models_pytorch as smp
     import timm
     import torch
@@ -132,6 +134,8 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
     cfg = VARIANTS[variant]
     if cfg["hier"] and not cfg["geometry"]:
         raise ValueError(f"{variant}: the hierarchical heads use the geometry embedding")
+    if cfg["hier"] and not cfg["region"]:
+        raise ValueError(f"{variant}: the hierarchical heads use the region features")
     scales = tuple(sorted({int(s) for s in scales}))
     if not scales or any(s not in (16, 32) for s in scales):
         raise ValueError(f"region-pooling scales {scales}: use 16 and/or 32")
@@ -151,8 +155,9 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
             chans = self.unet.encoder.out_channels
             self.level = {16: len(chans) - 2, 32: len(chans) - 1}  # index of the 1/16 and 1/32 features
             d_c = chans[-1]
-            d_r = sum(chans[self.level[s]] for s in scales)
-            self.region_norm = nn.ModuleDict({str(s): nn.LayerNorm(chans[self.level[s]]) for s in scales})
+            d_r = sum(chans[self.level[s]] for s in scales) if cfg["region"] else 0
+            if cfg["region"]:  # A3G has no region pooling (LayerNorm has no random init, so A2..A6 are unchanged)
+                self.region_norm = nn.ModuleDict({str(s): nn.LayerNorm(chans[self.level[s]]) for s in scales})
             d_g = 64 if cfg["geometry"] else 0
             if cfg["geometry"]:
                 self.geom_embed = nn.Sequential(nn.Linear(N_GEOM, d_g), nn.GELU())
@@ -191,9 +196,11 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
                 npix = m.shape[-2] * m.shape[-1]
                 q = mask_confidence(m, max(1, round(TOPK_REF * npix / REF_PIXELS)))
                 c = self.ctx_norm(self.ctx_pool(feats[-1].float())).flatten(1)
-                r = torch.cat([q[:, None] * self.region_norm[str(s)](region_pool(feats[self.level[s]], m))
-                               for s in self.scales], dim=1)
-                parts = [c, r]
+                parts = [c]
+                if self.cfg["region"]:
+                    r = torch.cat([q[:, None] * self.region_norm[str(s)](region_pool(feats[self.level[s]], m))
+                                   for s in self.scales], dim=1)
+                    parts.append(r)
                 if self.cfg["geometry"]:
                     g = geometry(m, q, EMPTY_MASS_REF * npix / REF_PIXELS)
                     e_g = self.geom_embed(g)
@@ -220,7 +227,7 @@ def make_slg_loss(variant: str, seg_weight: float = 1.0, joint_weight: float = 0
                   la_tau: float = 1.0):
     """Loss (outputs, mask (B, H, W) long, cls6 (B,) long) -> (total, {part: value}).
 
-    Mask: binary cross-entropy + Dice on every femur (as M0). Flat variants (A2, A3): cross-entropy of the 6 classes.
+    Mask: binary cross-entropy + Dice on every femur (as M0). Flat variants (A2, A3, A3G): cross-entropy of the 6 classes.
     Hierarchical variants (A4-A6): fracture BCE (all femurs) + location cross-entropy (fractured femurs) + grade BCE
     (neck and pertrochanteric fractures, at their own location) + joint_weight x the negative log-likelihood of the
     chain-rule 6-class probability (all femurs). A6 adds la_tau x the training-fold log-priors to the location and

@@ -6,7 +6,7 @@ Networks (--net, see src/femurseg/nets.py):
   seg:<smp arch>:<encoder>   S07 Unet:resnet34, S08 DeepLabV3Plus:resnet34, S09 Segformer:mit_b2
   m0:<timm model>            S10 = M0: U-Net with a ConvNeXt-T encoder, binary mask + 6-class head (= A1 = R0);
                              --extra-tests deletion adds the region-deletion test (run A1_m0_deletion, Analysis/06 §13)
-  slg:<timm model>:<A2..A6>  Paper A, SLG-Net and its ablation chain (src/femurseg/slg.py; protocol Analysis/06):
+  slg:<timm model>:<A2..A6|A3G>  Paper A, SLG-Net and its ablation chain (src/femurseg/slg.py; protocol Analysis/06):
                              M0 + region pooling (A2), + geometry (A3), + location -> grade hierarchy (A4), + shared
                              severity trunk (A5), + logit adjustment (A6). Teacher forcing over the first --tf-epochs
                              epochs; --extra-tests oracle,deletion adds the interpretability tests of the A6 models.

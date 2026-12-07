@@ -12,7 +12,7 @@ A network is named by a ``--net`` string:
                               6 outputs) on the encoder's last feature map. With the same timm model as an S06-type
                               classifier, the classification path is identical; M0 only adds the decoder and its loss.
   slg:<timm model>:<variant>  SLG-Net of Paper A (src/femurseg/slg.py): M0's encoder, decoder and mask, with heads that
-                              decide from the predicted region; variant A2..A6 (the ablation chain, Analysis/06). Its
+                              decide from the predicted region; variant A2..A6 (the ablation chain, Analysis/06) or A3G. Its
                               "cls" output holds 6-class log-probabilities (chain rule in A4-A6), so the M0 rule below
                               applies unchanged.
   ref:<timm model>:<variant>  RefFrac of Paper B (src/femurseg/refnet.py): M0 plus healthy reference femurs encoded by
@@ -125,7 +125,7 @@ def parse_net(text: str) -> NetSpec:
                              f"{', '.join(SDO_VARIANTS)}")
         return NetSpec("sdo", parts[1], "", parts[2])
     raise ValueError(f"--net '{text}': expected cls:<timm model>, m0:<timm model>, seg:<smp arch>:<encoder>, "
-                     "slg:<timm model>:<A2..A6>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> wst:<timm model>:<variant>, vit:<rad-dino|tiny>, pdn:<timm model>:<mit_b0..b3> or sdo:<timm model>:<full|sd|ow>")
+                     "slg:<timm model>:<A2..A6|A3G>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> wst:<timm model>:<variant>, vit:<rad-dino|tiny>, pdn:<timm model>:<mit_b0..b3> or sdo:<timm model>:<full|sd|ow>")
 
 
 def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, slg_scales=(16, 32),

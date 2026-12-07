@@ -172,3 +172,41 @@ if __name__ == "__main__":
         fn()
         print(f"ok  {name}")
     print(f"{len(tests)} launcher tests passed")
+
+
+def test_fracatlas_run_without_crops_stops_before_pip():
+    """Step 50: a run with "fracatlas": true checks for the FracAtlas crops first, like the dataset."""
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        root = _data_root(tmp)
+        (tmp / "no_crops").mkdir()
+        runs = {"R": {"step": "50", "script": "scripts/train_net.py", "pip": ["surely-not-a-real-package-0815"],
+                      "args": ["--data-root", str(root)], "fracatlas": True, "fracatlas_root": str(tmp / "no_crops")}}
+        rc, log, secs = _launch(tmp, runs, "R")
+        assert rc == 2 and "NO DATASET FOUND" in log and "FracAtlas" in log and "Add Input" in log, log
+        assert "no FracAtlas crops" in json.loads((tmp / "results" / "R" / "run_meta.json").read_text())["error"]
+        assert secs < 60, secs
+        runs = {"a": runs["R"], "b": {**runs["R"], "fracatlas": False}, "G": {"step": "50", "parallel": ["a", "b"]}}
+        rc, log, _ = _launch(tmp, runs, "G")
+        assert rc == 2 and "FracAtlas" in log and not (tmp / "results" / "G" / "a").exists(), log
+
+
+def test_fracatlas_test_runs_after_training():
+    """Step 50: after a run ends with exit code 0, run.py tests its fold models (work/<run>/) on FracAtlas and records
+    the FracAtlas exit code without changing the run's own exit code."""
+    sys.path.insert(0, str(REPO / "tests"))
+    from test_eval_fracatlas import make_crops, make_run
+
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        crops = make_crops(tmp / "fa")
+        make_run(tmp / "results", tmp / "work", "R", "m0:convnext_atto")  # stands for a finished training run
+        runs = {"R": {"step": "50", "script": "scripts/register_run.py", "pip": [], "args": ["--help", "--gpus", "cpu"],
+                      "fracatlas": True, "fracatlas_root": str(crops.parent)}}
+        rc, log, _ = _launch(tmp, runs, "R")
+        assert rc == 0, log
+        meta = json.loads((tmp / "results" / "R" / "run_meta.json").read_text())
+        assert meta["exit_code"] == 0 and meta["fracatlas_exit_code"] == 0, (meta, log[-3000:])
+        rep = json.loads((tmp / "results" / "R" / "fracatlas" / "metrics.json").read_text())
+        assert rep["done"] == ["R"] and rep["n_hips"] == 5, rep
+        assert (tmp / "results" / "R" / "fracatlas" / "R" / "per_hip.csv").exists()
