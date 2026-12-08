@@ -4,6 +4,22 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-08 · Step 52: Article name, complete briefing and defence guide
+
+**Done (you)**
+- Asked for name suggestions with full titles, a checklist to the finished manuscript, and a complete explanation of the work for your supervisor and for the defence.
+
+**Done (me)**
+1. Checked eight candidate names on the web and PubMed; recommended **MaskGeo-Net** (no clash found); RegGeo-Net, MGG-Net, FRAG-Net and FRG-Net are taken or too close.
+2. Re-checked the literature: one new 2026 paper (Han et al., *Frontiers in Medicine*) uses boxes, not masks, so the novelty stands.
+3. Wrote `Analysis/24`: names and full titles, the done/remaining checklist, the task, datasets, cross-validation, base article, idea and novelty, contributions, the model and every change, implementation, experiments, baselines, metrics and statistics, results, comparison with the article, explainability, limitations, 20 defence questions with answers, and a glossary.
+4. Corrected a wording error in `Analysis/20`, `21`, `23` and the all-runs table: the folds are grouped by x-ray, not by patient (patient identifiers are not released).
+
+**Next**
+- Your choice of the name; then tables, figures and the manuscript (about 8–10 working days).
+
+---
+
 ## 2026-12-08 · Step 51: The five paper runs filed and judged by the fixed rule
 
 **Done (you)**

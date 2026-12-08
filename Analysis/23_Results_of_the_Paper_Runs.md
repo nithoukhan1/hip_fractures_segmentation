@@ -42,7 +42,7 @@ All five Kaggle runs finished with exit code 0; the four training runs also fini
 
 ## 2. The proposed model over three seeds
 
-Out of fold, 1,043 femurs of 701 x-rays, five-fold patient cross-validation. Source: `results/analysis/P_segformer_seed2_ablation_backbone/stats.md`.
+Out of fold, 1,043 femurs of 701 x-rays, five-fold cross-validation grouped by x-ray (corrected 2026-12-08: the release has no patient IDs; `Analysis/24` section 6). Source: `results/analysis/P_segformer_seed2_ablation_backbone/stats.md`.
 
 | Metric | Seed 2026 | Seed 3026 | Seed 4026 | Mean ± SD |
 |---|---|---|---|---|
@@ -216,7 +216,7 @@ The 10% least confident decisions hold **38.8%, 42.2% and 42.5%** of all errors 
 
 **May write (each backed by a table above):**
 
-1. "Across three seeds, the proposed model reached a macro-F1 of 0.829 ± 0.009 and a 6-class accuracy of 88.4% ± 0.6% in five-fold patient cross-validation."
+1. "Across three seeds, the proposed model reached a macro-F1 of 0.829 ± 0.009 and a 6-class accuracy of 88.4% ± 0.6% in five-fold cross-validation."
 2. "It was significantly better than the published method (YOLOv8s-seg) and four further baselines on macro-F1, and than seven of ten baselines on accuracy (Holm-adjusted, in at least two of three seeds)."
 3. "It was numerically higher than SegFormer-B2 and DenseNet-121 and comparable with its ConvNeXt U-Net backbone."
 4. "Removing the predicted region removed 71–76% of correct fracture decisions, against about 1% for a same-sized control region, and 22–27 points more than for the backbone (p < .001 in both seeds)."
