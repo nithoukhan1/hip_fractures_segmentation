@@ -77,7 +77,7 @@ Rule A was the pass rule we fixed before each of the last five new models (`Anal
 ## 2. The protocol, confirmed
 
 - **Data:** HUSJA-UA as released. Training and validation sets pooled into 1,043 femurs (701 x-rays). The test set is the released one, 210 femurs (146 x-rays), **the same test set as the article**.
-- **Five-fold cross-validation by patient** (`splits/folds_v1.csv`): each femur is predicted once by a model that never saw it. This gives 1,043 out-of-fold predictions, five times more than a single validation set. The two femurs of one x-ray always stay in the same fold.
+- **Five-fold cross-validation grouped by x-ray** (`splits/folds_v1.csv`; patient IDs are not released, see `Analysis/24` section 6): each femur is predicted once by a model that never saw it. This gives 1,043 out-of-fold predictions, five times more than a single validation set. The two femurs of one x-ray always stay in the same fold.
 - **Test set:** each of the 5 fold models predicts it. We report the mean of the five models (comparable with the article's single model) and the five-model ensemble.
 - **Decision threshold:** the fracture threshold is fitted on the out-of-fold predictions only (Youden), never on the test set.
 - **Same recipe for every network** of our own code (`Analysis/05`): 768 × 512 px, the same augmentations, AdamW (lr 2 × 10⁻⁴, weight decay .05), 2 warm-up epochs then cosine, 60 epochs, final weights (no epoch picked on held-out data), batch 16, mixed precision, seed 2026 + fold. The YOLO baselines use the article's own recipe: Ultralytics defaults, 100 epochs, COCO weights.

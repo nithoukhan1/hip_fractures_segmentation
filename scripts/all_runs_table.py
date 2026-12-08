@@ -87,7 +87,7 @@ def f3(v, pct=False, mark=None):
 
 
 lines = ["# Every 5-fold run on the base article's metrics and ours", "",
-         "Out of fold: 1,043 femurs (701 x-rays) of the released training and validation sets, 5 folds by patient. "
+         "Out of fold: 1,043 femurs (701 x-rays) of the released training set, 5 folds grouped by x-ray (patient identifiers are not released). "
          "Test: the released test set, 210 femurs (146 x-rays), the same test set as the article. Accuracy = 6-class "
          "accuracy; Dice (detected) = mean over fractures the model found, the article's definition; Dice (all) = "
          "every fractured femur, a missed one counts 0. Test, one model = mean of the 5 fold models (comparable with "

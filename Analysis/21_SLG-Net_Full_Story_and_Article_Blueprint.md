@@ -138,7 +138,7 @@ The original plan went further. These are reported in the article as "extensions
 | Item | Setting | Why |
 |---|---|---|
 | Data | HUSJA-UA, released train + val pooled: 1,043 femurs from 701 x-rays; released test set as published: 210 femurs from 146 x-rays (the article's test set) | The article's validation split is not released |
-| Splits | 5-fold cross-validation by patient (`splits/folds_v1.csv`), the same for every model | No patient in two folds; every femur is predicted once out of fold |
+| Splits | 5-fold cross-validation grouped by x-ray (`splits/folds_v1.csv`), the same for every model (corrected 2026-12-08: the release has no patient IDs, so folds are grouped by x-ray, not by patient; `Analysis/24` section 6) | No x-ray in two folds; every femur is predicted once out of fold |
 | Input | one hip crop, 768 × 512, same augmentations for every model | The same recipe for every network |
 | Optimiser | AdamW, learning rate 2 × 10⁻⁴, weight decay 0.05, 2 warm-up epochs then cosine, 60 epochs, final weights, batch 16, fp16, seed 2026 + fold | No early stopping on the test set |
 | Threshold | the fracture threshold that maximises Youden's index on the pooled out-of-fold predictions | The test set is never used for any choice |
@@ -273,7 +273,7 @@ The ConvNeXt models **rank** FracAtlas hips well (AUC .97, above the article's m
   1. a hip-fracture network whose grade is decided from the features inside its **own predicted** fracture region **and** from **differentiable geometric measurements of that region**, trained end to end, so the grading loss also shapes the outline;
   2. measurements chosen from the dataset's measurable link between outline shape and grade (height ↔ Garden, area ↔ Evans, centroid ↔ location), which turns a known radiological intuition into a network input;
   3. a **counterfactual test** that shows the decision depends on the fracture region (deletion vs a matched control), compared head-to-head with a standard multi-task network; most fracture papers show only heat maps;
-  4. the first independent study of HUSJA-UA (no other paper has used it as of 2026-11-26, `Analysis/02`), with the article's method re-trained on patient-level 5-fold cross-validation and ten baselines.
+  4. the first independent study of HUSJA-UA (no other paper has used it as of 2026-11-26, `Analysis/02`), with the article's method re-trained on 5-fold cross-validation grouped by x-ray and ten baselines.
 - **Honest strength of the claim:** this is an *incremental* architectural novelty, the normal level for Q3/Q4 journals, not a new learning paradigm. It is stronger when the article stresses the evidence that the decision uses the region (section 11), not only the accuracy.
 
 ### 5.3 The search, so it can be repeated
@@ -285,7 +285,7 @@ Web and PubMed, 2026-12-07: "segmentation-guided classification hip fracture Gar
 
 ### 6.1 The contributions as the article will list them
 1. **Method.** A segmentation-guided grading network for hip fractures that classifies from the features inside its own predicted fracture region and from eight differentiable geometric measurements of that region, trained end to end with the segmentation, at the cost of about 0.02 M parameters.
-2. **Benchmark.** The first patient-level 5-fold benchmark on HUSJA-UA: the article's YOLOv8-seg re-trained, and ten baselines (three YOLO segmenters, three image classifiers, four segmentation networks), with the article's metrics plus macro-F1, kappa, per-class results and paired statistics with Holm correction.
+2. **Benchmark.** The first 5-fold cross-validated benchmark on HUSJA-UA (folds grouped by x-ray): the article's YOLOv8-seg re-trained, and ten baselines (three YOLO segmenters, three image classifiers, four segmentation networks), with the article's metrics plus macro-F1, kappa, per-class results and paired statistics with Holm correction.
 3. **Evidence of what the decision uses.** Oracle-mask, region-deletion-with-control, risk–coverage and geometry-consistency tests showing that the location and grade come from the segmented fracture.
 4. **Generalisation and limits.** Zero-shot evaluation on FracAtlas, and an analysis of why the test Dice is capped (outline-size shift between the released training and test annotations).
 
