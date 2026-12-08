@@ -67,6 +67,13 @@ The documents call every model, run and analysis by its full name. The folders a
 | `A3G_geometry_no_region` | Run folder: ablation, SLG-Net with region geometry without region pooling | Head reads the global context and the outline measurements only |
 | `S09_segformer_b2_s3026` | Run folder: SegFormer-B2, second seed | Same as `S09_segformer_b2`, seed 3026; FracAtlas in `fracatlas/` |
 | `N_fracatlas_geometry` | Run folder: FracAtlas test of the filed proposed model (`A3_geometry`) | PC folder `FracAtlas_kaggle_geometry` (crops + its 5 fold weights) uploaded as a Kaggle dataset |
+| `Analysis/23` | Results of the five paper runs (Step 51) | Every paper table, judged by the rule of `Analysis/22` |
+| `P_A3_geometry_vs_baselines`, `P_A3_geometry_s3026_vs_baselines`, `P_A3_geometry_s4026_vs_baselines` | Statistics folders: each seed of the proposed model against the ten baselines | Paired tests, Holm across the ten baselines within the seed (`Analysis/23` section 3) |
+| `P_rule_verdict` | Analysis folder: the two-of-three-seeds verdict per baseline | `scripts/paper_rule_check.py` (`Analysis/23` section 3) |
+| `P_segformer_seed2_ablation_backbone` | Statistics folder: against the SegFormer-B2 second seed, the ablation, and the deletion pairs | `Analysis/23` sections 2, 4 and 6 |
+| `P_seed_ensemble_vs_baselines` | Statistics folder: the three seeds of the proposed model averaged, against the baselines | `scripts/seed_ensemble.py`; secondary result (`Analysis/23` section 5) |
+| `P_interp_s3026`, `P_interp_s4026`, `P_interp_oracle_risk` | Analysis folders: region deletion, oracle and risk–coverage tests of the new seeds | `scripts/run_interpretability.py` (`Analysis/23` section 7) |
+| `P_fracatlas_table` | Analysis folder: FracAtlas table of every model | `scripts/fracatlas_table.py` (`Analysis/23` section 8) |
 | `N_fracatlas_zero_shot` | FracAtlas zero-shot test | Every baseline and SLG-Net, as trained on HUSJA-UA, on the 148 FracAtlas hips (`scripts/eval_fracatlas.py`, `Analysis/11` section 8.4) |
 | `N_fracatlas_segzoom` | FracAtlas test of the segment-and-zoom network | The same zero-shot test for the 5-fold segment-and-zoom network (needs its weights) |
 

@@ -1,0 +1,11 @@
+{
+  "run": "A3_geometry_seed_ensemble",
+  "seed_ensemble_of": [
+    "A3_geometry",
+    "A3_geometry_s3026",
+    "A3_geometry_s4026"
+  ],
+  "thresholds": {
+    "oof_youden": 0.35413977
+  }
+}

@@ -47,6 +47,10 @@ RUNS = [  # (folder, full name, group)
     ("N6_sdo_sd", "  ablation: self-distillation only", "New method"),
     ("N6_sdo_ow", "  ablation: outline weights only", "New method"),
     ("N7_fracture_pretrained", "Fracture-Pretrained ConvNeXt U-Net", "New method"),
+    ("A3_geometry_s3026", "SLG-Net with region geometry (proposed), second seed", "Paper runs (Step 50)"),
+    ("A3_geometry_s4026", "SLG-Net with region geometry (proposed), third seed", "Paper runs (Step 50)"),
+    ("A3G_geometry_no_region", "Ablation: region geometry without region pooling", "Paper runs (Step 50)"),
+    ("S09_segformer_b2_s3026", "SegFormer-B2, second seed", "Paper runs (Step 50)"),
 ]
 
 
