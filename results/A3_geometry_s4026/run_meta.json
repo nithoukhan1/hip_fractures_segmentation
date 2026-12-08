@@ -1,0 +1,11 @@
+{
+  "run": "A3_geometry_s4026",
+  "step": "50",
+  "git_commit": "79a9797681756d8576320bffec766ec773bf44a4",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net slg:convnext_tiny.fb_in22k_ft_in1k:A3 --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --slg-scales 32 --extra-tests oracle,deletion --seed 4026 --out /kaggle/working/results/A3_geometry_s4026",
+  "started_utc": "2026-12-07T06:38:15Z",
+  "runtime_minutes": 143.14,
+  "exit_code": 0,
+  "fracatlas_exit_code": 0,
+  "fracatlas_minutes": 0.98
+}

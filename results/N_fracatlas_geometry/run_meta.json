@@ -1,0 +1,9 @@
+{
+  "run": "N_fracatlas_geometry",
+  "step": "50",
+  "git_commit": "79a9797681756d8576320bffec766ec773bf44a4",
+  "command": "/usr/bin/python3 /tmp/code/scripts/eval_fracatlas.py A3_geometry --gpus 0 --out /kaggle/working/results/N_fracatlas_geometry",
+  "started_utc": "2026-12-08T03:17:11Z",
+  "runtime_minutes": 1.12,
+  "exit_code": 0
+}

@@ -41,3 +41,7 @@ Out of fold: 1,043 femurs (701 x-rays) of the released training and validation s
 |   ablation: self-distillation only | New method | 0.994 | 87.9% | 0.819 | 0.776 | 0.796 | **0.998** | 85.0% | 0.745 | **0.999** | 85.2% | 0.767 | 0.748 |
 |   ablation: outline weights only | New method | 0.995 | 88.2% | 0.817 | 0.776 | 0.795 | **0.998** | **86.4%** | 0.742 | **0.999** | 84.8% | 0.754 | 0.744 |
 | Fracture-Pretrained ConvNeXt U-Net | New method | 0.995 | 87.1% | 0.810 | 0.768 | 0.797 | **0.998** | 84.2% | 0.748 | **0.999** | 84.8% | 0.748 | 0.747 |
+| SLG-Net with region geometry (proposed), second seed | Paper runs (Step 50) | 0.996 | 87.7% | 0.821 | 0.774 | 0.785 | **0.998** | **86.5%** | 0.742 | **0.999** | 84.8% | 0.774 | 0.747 |
+| SLG-Net with region geometry (proposed), third seed | Paper runs (Step 50) | 0.996 | 88.5% | 0.827 | 0.768 | 0.795 | **0.998** | **87.0%** | 0.751 | **0.999** | **87.1%** | 0.792 | 0.759 |
+| Ablation: region geometry without region pooling | Paper runs (Step 50) | 0.993 | 87.4% | 0.811 | 0.779 | 0.796 | **0.999** | 85.3% | 0.745 | **1.000** | **87.1%** | 0.801 | 0.745 |
+| SegFormer-B2, second seed | Paper runs (Step 50) | 0.993 | 86.8% | 0.802 | 0.766 | 0.792 | **0.996** | 84.7% | 0.741 | **0.999** | **87.1%** | 0.817 | 0.757 |

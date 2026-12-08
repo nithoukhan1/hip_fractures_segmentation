@@ -4,6 +4,29 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-08 · Step 51: The five paper runs filed and judged by the fixed rule
+
+**Done (you)**
+- Ran the five notebooks in parallel on Kaggle and put the five result zips and notebooks in `results/_inbox/filed/` on the PC.
+
+**Done (me)**
+1. Filed the five runs (`scripts/register_run.py`, register lines 60–64); all finished with exit code 0, FracAtlas tests too. Filled `NOTES.md` for each.
+2. Ran the statistics for each seed of the proposed model against the ten baselines (Holm across ten), the SegFormer-B2 second seed, the ablation and the deletion pairs; wrote `scripts/paper_rule_check.py` (two-of-three-seeds rule), `scripts/seed_ensemble.py` (secondary seed ensemble) and `scripts/fracatlas_table.py`.
+3. Wrote `Analysis/23` with every table for the paper.
+
+**Key results**
+- Proposed model (SLG-Net with region geometry), three seeds, out of fold: macro-F1 .829 ± .009, accuracy 88.4% ± 0.6, AUC .996, Dice .773.
+- By the rule: significantly better than 5 of 10 baselines on macro-F1 (the article's YOLOv8s-seg, YOLOv8s-seg 640, YOLO11s-seg, EfficientNet-B4, ConvNeXt-Tiny classifier) and 7 of 10 on accuracy (plus ResNet-34 U-Net and DeepLabV3+); numerically higher than DenseNet-121 and SegFormer-B2; comparable with the ConvNeXt U-Net backbone.
+- Ablation: geometry without region pooling .811; its head ignores the outline, so both parts are needed.
+- Region deletion passes in both new seeds: 70.9% and 76.2% of correct fracture decisions lost (controls about 1%), +21.5 and +27.0 points over the ConvNeXt U-Net, p < .001.
+- FracAtlas: specificity at the HUSJA-UA threshold .82 mean (backbone .57), 22 of 23 fractures at specificity .90 in every seed; SegFormer-B2 transfers as well or slightly better.
+- Released test set: 86.7% accuracy per single model, 87.6% seed ensemble (article 86.19%).
+
+**Next**
+- Your choice of the article name (SLG-Net is taken), then figures and the manuscript. No more training runs are needed.
+
+---
+
 ## 2026-12-07 · Step 50: The remaining runs for the paper, prepared and ready to launch
 
 **Done (you)**

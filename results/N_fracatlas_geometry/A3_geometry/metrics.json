@@ -1,0 +1,51 @@
+{
+  "run": "A3_geometry",
+  "weights": "/kaggle/input/datasets/utopianstar/hipfx-geometry/FracAtlas_kaggle_geometry/weights/A3_geometry",
+  "n": 148,
+  "n_fractured": 23,
+  "n_images": 82,
+  "n_patient_groups": 63,
+  "threshold": 0.05769913,
+  "tp": 23,
+  "fn": 0,
+  "tn": 95,
+  "fp": 30,
+  "accuracy": 0.7972972972972973,
+  "accuracy_ci": [
+    0.7074829931972789,
+    0.8807986439608956
+  ],
+  "sensitivity": 1.0,
+  "sensitivity_ci": [
+    1.0,
+    1.0
+  ],
+  "specificity": 0.76,
+  "specificity_ci": [
+    0.6637396292455277,
+    0.8560606060606061
+  ],
+  "precision": 0.4339622641509434,
+  "f1": 0.6052631578947368,
+  "auc": {
+    "auc": 0.9735652173913043,
+    "se": 0.012427072128726232,
+    "lo": 0.9492086035857193,
+    "hi": 0.9979218311968893
+  },
+  "dice": {
+    "estimate": 0.5104635468735653,
+    "lo": 0.42058887057705613,
+    "hi": 0.6239026749369296
+  },
+  "iou": 0.3647062271964325,
+  "hd95_median": 107.76176372456007,
+  "hd95_iqr": [
+    68.62903721853593,
+    148.94164761937657
+  ],
+  "pointing_game": {
+    "hits": 15,
+    "n": 23
+  }
+}

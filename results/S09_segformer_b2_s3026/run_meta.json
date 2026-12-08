@@ -1,0 +1,11 @@
+{
+  "run": "S09_segformer_b2_s3026",
+  "step": "50",
+  "git_commit": "79a9797681756d8576320bffec766ec773bf44a4",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net seg:Segformer:mit_b2 --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --seed 3026 --out /kaggle/working/results/S09_segformer_b2_s3026",
+  "started_utc": "2026-12-07T06:40:29Z",
+  "runtime_minutes": 167.77,
+  "exit_code": 0,
+  "fracatlas_exit_code": 0,
+  "fracatlas_minutes": 0.77
+}
