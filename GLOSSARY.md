@@ -69,6 +69,10 @@ The documents call every model, run and analysis by its full name. The folders a
 | `N_fracatlas_geometry` | Run folder: FracAtlas test of the filed proposed model (`A3_geometry`) | PC folder `FracAtlas_kaggle_geometry` (crops + its 5 fold weights) uploaded as a Kaggle dataset |
 | `Analysis/23` | Results of the five paper runs (Step 51) | Every paper table, judged by the rule of `Analysis/22` |
 | `Analysis/24` | Complete briefing and defence guide (Step 52) | Names and titles, checklist to the manuscript, full explanation, 20 defence questions, glossary of terms |
+| `Analysis/25` | Detailed explanations, question by question (Step 53) | Dataset, FracAtlas, cross-validation, baselines, metrics, statistics, deletion, modules, ablation, visualisation, training setup, checklist, next plan |
+| MaskGeo-Net | The proposed model's article name (chosen 2026-12-09) | Run folders `A3_geometry`, `A3_geometry_s3026`, `A3_geometry_s4026`; working name "SLG-Net with region geometry" |
+| `P_full_tables` | Analysis folder: every comparison table of the paper | `scripts/paper_full_tables.py`; every model on every standard metric, per class, error types, ablation with segmentation metrics |
+| `figures/explainer` | Explanatory diagrams and charts (drafts of the paper's method figures) | `scripts/draw_explainer_figures.py`; nine PNGs used in `Analysis/25` |
 | `P_A3_geometry_vs_baselines`, `P_A3_geometry_s3026_vs_baselines`, `P_A3_geometry_s4026_vs_baselines` | Statistics folders: each seed of the proposed model against the ten baselines | Paired tests, Holm across the ten baselines within the seed (`Analysis/23` section 3) |
 | `P_rule_verdict` | Analysis folder: the two-of-three-seeds verdict per baseline | `scripts/paper_rule_check.py` (`Analysis/23` section 3) |
 | `P_segformer_seed2_ablation_backbone` | Statistics folder: against the SegFormer-B2 second seed, the ablation, and the deletion pairs | `Analysis/23` sections 2, 4 and 6 |

@@ -4,6 +4,27 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-09 · Step 53: Name chosen (MaskGeo-Net) and every question answered in depth
+
+**Done (you)**
+- Chose the name and title: *MaskGeo-Net: mask-guided region and geometry features for explainable femoral fracture classification and segmentation on radiographs*.
+- Asked for a deeper, plain explanation of the dataset, FracAtlas, cross-validation, baselines, metrics, statistics, deletion test, outline-size shift, every module, the framework, validation versus test, seed ensemble, ablation, explainability, visualisation and Grad-CAM, the non-significant comparisons, the training setup, the whole project, the checklist, plagiarism and AI detectors, and the next plan.
+
+**Done (me)**
+1. `scripts/paper_full_tables.py` → `results/analysis/P_full_tables/`: every model on every standard metric (out of fold, test one model, test ensemble), per class, error types, and the ablation chain with segmentation metrics.
+2. `scripts/draw_explainer_figures.py` → `figures/explainer/`: nine figures (architecture, region pooling, region geometry, head, training, cross-validation, deletion test, outline-size shift, forest plot of paired differences).
+3. Wrote `Analysis/25`: 26 sections, one per question.
+
+**Key points**
+- Out of fold (primary): significantly better than 5 of 10 baselines on macro-F1 and 7 of 10 on accuracy, including the article's method in every seed; level with SegFormer-B2 and the backbone. Dice level along the whole ablation chain (the new parts do not harm segmentation).
+- Test set (confirmation): the article's method retrained as a five-fold ensemble scores higher test macro-F1 (.845 vs .784; not significant, p .07–.31). Reported openly.
+- Grad-CAM recommended as a picture beside the outline, with the share of heat inside the predicted region as a number; the deletion test stays the proof.
+
+**Next**
+- Your journal short list; the Kaggle figures run (overlays, Grad-CAM, deletion example); confusion matrices and ROC curves; then the manuscript.
+
+---
+
 ## 2026-12-08 · Step 52: Article name, complete briefing and defence guide
 
 **Done (you)**
