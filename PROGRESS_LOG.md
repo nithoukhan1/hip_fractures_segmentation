@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-09 · Step 54: Follow-up answers, ranked tables, and the push round prepared
+
+**Done (you)**
+- Asked about the image size, epochs, YOLO versus other recipes, SegFormer-B2 and the backbone being level, ablation rows 6–8, table readability, SCI-standard figures, and asked to try pushing MaskGeo-Net further before writing.
+
+**Done (me)**
+1. Checked the facts: the article used 100 epochs with the best-validation checkpoint (validation set not released); YOLO "1024" means the long side (about 683 × 1024), so our 512 × 768 sits between the article's best sizes; our earlier 768 × 1152 screen lost .031 macro-F1; MaskGeo-Net's class loss is below .006 by epoch 40 in every fold.
+2. Literature: resolution studies (Sabottke 2020; Wollek 2023), Garden reader agreement (κ .18–.73), masked attention (Mask2Former), EMA.
+3. Tables: every results table now ranked best to worst with the best value in bold (`scripts/paper_full_tables.py`, `scripts/fracatlas_table.py`; report 25 tables replaced). Corrected one claim in report 25 (the backbone, not MaskGeo-Net, has the highest single-model test AUC).
+4. Editable draw.io architecture: `figures/drawio/maskgeo_net_architecture.drawio`.
+5. Push round built: two new variants of MaskGeo-Net (mask-guided attention pooling; outline-shape encoder) in `src/femurseg/slg.py`, with a unit test and a CPU end-to-end run; MaskGeo-Net itself checked bit for bit unchanged. Four Kaggle runs in `kaggle/runs.json`: `A3A_attention_pool`, `A3S_shape_encoder`, `A3_geometry_e100`, `A3_geometry_1152` (about 14.5 GPU hours).
+6. Wrote `Analysis/26` with the answers and the pass rule, fixed before any run (stage 1: macro-F1 ≥ .850, p < .05 against the backbone, accuracy ≥ 88.4%, Dice ≥ .767; stage 2: two more seeds, recipe-matched baselines, the rule of report 22).
+
+**Next**
+- You merge the pull request and launch the four runs in parallel; I file them and apply the rule.
+
+---
+
 ## 2026-12-09 · Step 53: Name chosen (MaskGeo-Net) and every question answered in depth
 
 **Done (you)**

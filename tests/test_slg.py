@@ -230,3 +230,42 @@ if __name__ == "__main__":
         fn()
         print(f"ok  {name}")
     print(f"{len(tests)} SLG-Net tests passed")
+
+
+def test_push_candidates_a3a_and_a3s():
+    """Step 54 push candidates: A3A (mask-guided attention pooling) and A3S (mask shape encoder) are A3 plus one part.
+    A3's own modules are created first, so their initialisation equals A3's; the new parts read the predicted map and
+    pass the decision loss back into it; masked attention reads (almost) only cells inside the map."""
+    import torch
+
+    torch.manual_seed(0)
+    a3 = _net("A3")
+    assert not hasattr(a3, "attn_kv") and not hasattr(a3, "shape_enc")
+    sa = a3.state_dict()
+    for v, extra in (("A3A", G.ATTN_QUERIES * G.ATTN_DIM), ("A3S", G.SHAPE_DIM)):
+        torch.manual_seed(0)
+        net = _net(v)
+        assert net.fc.in_features == a3.fc.in_features + extra
+        for k, val in net.state_dict().items():
+            if k.startswith(("unet.", "geom_embed.", "ctx_norm.", "region_norm.")):
+                assert torch.equal(val, sa[k]), (v, k)
+        x, mask, y = _batch()
+        out = net.train()(x, gt=(mask > 0).float()[:, None], tf_prob=0.0)
+        assert out["cls"].shape == (3, 6)
+        loss, parts = G.make_slg_loss(v)(out, mask, y)
+        loss.backward()
+        assert set(parts) == {"seg_bce", "seg_dice", "ce"} and torch.isfinite(loss)
+        assert net.unet.segmentation_head[0].weight.grad.abs().sum() > 0
+        new = net.attn_kv if v == "A3A" else net.shape_enc[0]
+        assert new.weight.grad is not None and new.weight.grad.abs().sum() > 0
+    # masked attention: a map covering one cell of a 4 x 3 grid puts nearly all attention there
+    tok = torch.randn(1, 8, 4, 3)
+    m = torch.zeros(1, 1, 8, 6)
+    m[0, 0, 2:4, 2:4] = 1.0   # cell (1, 1)
+    kv = torch.nn.Linear(8, 8)
+    norm = torch.nn.LayerNorm(8)
+    qy = torch.randn(2, 4)
+    t = norm(tok.flatten(2).transpose(1, 2))
+    k, val = kv(t).chunk(2, dim=-1)
+    got = G.mask_attention_pool(tok, m, qy, kv, norm).view(2, 4)
+    assert torch.allclose(got, val[0, 1 * 3 + 1].expand(2, 4), atol=1e-3)

@@ -1,6 +1,6 @@
 [
   {
-    "model": "SLG-Net with region geometry (proposed), seed 2026",
+    "model": "MaskGeo-Net (proposed), seed 2026",
     "run": "A3_geometry",
     "n": 148,
     "n_fractured": 23,
@@ -15,7 +15,7 @@
     "cut_at_specificity_090": 0.47716142000000006
   },
   {
-    "model": "SLG-Net with region geometry (proposed), seed 3026",
+    "model": "MaskGeo-Net (proposed), seed 3026",
     "run": "A3_geometry_s3026",
     "n": 148,
     "n_fractured": 23,
@@ -30,7 +30,7 @@
     "cut_at_specificity_090": 0.33424485000000004
   },
   {
-    "model": "SLG-Net with region geometry (proposed), seed 4026",
+    "model": "MaskGeo-Net (proposed), seed 4026",
     "run": "A3_geometry_s4026",
     "n": 148,
     "n_fractured": 23,
@@ -210,7 +210,7 @@
     "cut_at_specificity_090": 0.8139658100000001
   },
   {
-    "model": "Full SLG-Net (with hierarchy and logit adjustment)",
+    "model": "Full first design (hierarchy, shared trunk, logit adjustment)",
     "run": "A6_slgnet",
     "n": 148,
     "n_fractured": 23,

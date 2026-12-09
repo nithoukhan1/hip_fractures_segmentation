@@ -9,6 +9,12 @@ protocol in Analysis/06):
         each LayerNorm-ed and multiplied by the mask confidence q (so a femur without a predicted region gets r = 0)
   A3  + region geometry (C3): flat head on [c, r, g]; g = 8 differentiable numbers of the mask (below), embedded
   A3G ablation of A3 without region pooling (Step 50, Analysis/22): flat head on [c, g] only; everything else as A3
+  A3A push candidate (Step 54, Analysis/26): A3 + mask-guided attention pooling: 4 learned queries attend to the 1/32
+        tokens with the log of the predicted map as an attention bias (soft masked attention), so the head gets
+        several region summaries (for example fragments or the fracture line) instead of one average
+  A3S push candidate (Step 54, Analysis/26): A3 + mask shape encoder: a small CNN reads the predicted map itself
+        (1/4 size, with coordinate channels) and gives 64 learned shape numbers beside the 8 measured ones
+  A3 itself is unchanged: the new parts exist only in A3A and A3S and are created after every A3 module.
   A4  + hierarchy (C4): P(fracture) <- [c, g]; P(location | fracture) <- [c, r, g]; P(high grade | location) <- [r, g]
         with one grade trunk per location (neck, pertrochanteric); 6-class probabilities by the chain rule
   A5  + shared severity trunk (C5): one grade trunk for both locations, which gets a location embedding
@@ -42,6 +48,8 @@ VARIANTS: dict[str, dict[str, bool]] = {
     "A2": {"region": True, "geometry": False, "hier": False, "shared": False, "la": False},
     "A3": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False},
     "A3G": {"region": False, "geometry": True, "hier": False, "shared": False, "la": False},  # A3 minus region pooling
+    "A3A": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "attn": True},
+    "A3S": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "shape": True},
     "A4": {"region": True, "geometry": True, "hier": True, "shared": False, "la": False},
     "A5": {"region": True, "geometry": True, "hier": True, "shared": True, "la": False},
     "A6": {"region": True, "geometry": True, "hier": True, "shared": True, "la": True},
@@ -51,6 +59,8 @@ HIGH_CLS6 = (2, 4)                              # Garden III-IV, Evans III-V
 REF_PIXELS = 768 * 512                          # K and the pseudo-mass are set for this input size, scaled otherwise
 TOPK_REF, EMPTY_MASS_REF = 500, 100.0
 N_GEOM = 8
+ATTN_QUERIES, ATTN_DIM = 4, 128   # A3A: mask-guided attention pooling
+SHAPE_DIM = 64                    # A3S: mask shape encoder output
 GEOM_NAMES = ("q", "pbar", "log_area", "cy", "cx", "h", "w", "rho")
 
 
@@ -106,6 +116,31 @@ def region_pool(feat, m):
     return (feat.float() * ms).sum(dim=(2, 3)) / mass.clamp_min(1e-3)
 
 
+def mask_attention_pool(tokens, m, queries, to_kv, norm_in, eps: float = 1e-4):
+    """A3A. Soft masked attention (as Mask2Former's masked attention, made differentiable): tokens (B, C, h, w),
+    predicted map m (B, 1, H, W), queries (K, d). Each query attends over the h*w cells with the bias log(cell share
+    inside the map), so it reads almost only the predicted region, and the map still receives gradients. -> (B, K*d)."""
+    import torch
+    import torch.nn.functional as F
+
+    ms = F.adaptive_avg_pool2d(m.float(), tokens.shape[-2:]).flatten(1)            # (B, N)
+    t = norm_in(tokens.float().flatten(2).transpose(1, 2))                         # (B, N, C)
+    k, v = to_kv(t).chunk(2, dim=-1)                                               # (B, N, d) each
+    logits = torch.einsum("kd,bnd->bkn", queries.float(), k) / k.shape[-1] ** 0.5
+    attn = torch.softmax(logits + torch.log(ms.clamp_min(eps))[:, None, :], dim=-1)  # (B, K, N)
+    return torch.einsum("bkn,bnd->bkd", attn, v).flatten(1)
+
+
+def coord_channels(m):
+    """(B, 1, H, W) -> (B, 3, H, W): the map with y and x coordinates in [0, 1] (CoordConv)."""
+    import torch
+
+    b, _, h, w = m.shape
+    ys = ((torch.arange(h, device=m.device, dtype=torch.float32) + 0.5) / h).view(1, 1, h, 1).expand(b, 1, h, w)
+    xs = ((torch.arange(w, device=m.device, dtype=torch.float32) + 0.5) / w).view(1, 1, 1, w).expand(b, 1, h, w)
+    return torch.cat([m.float(), ys, xs], dim=1)
+
+
 def chain_logp(z_f, z_loc, z_sev):
     """6-class log-probabilities (B, 6) from the node logits: fracture (B,), location (B, 3), high grade at the neck
     and pertrochanteric nodes (B, 2)."""
@@ -128,6 +163,7 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
     import timm
     import torch
     import torch.nn as nn
+    import torch.nn.functional as F
 
     if variant not in VARIANTS:
         raise ValueError(f"unknown SLG-Net variant '{variant}'; expected one of {', '.join(VARIANTS)}")
@@ -175,6 +211,24 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
                     self.sev_trunks = nn.ModuleList([nn.Linear(d_r + d_g, hidden) for _ in range(2)])
                     self.sev_outs = nn.ModuleList([nn.Linear(hidden, 1) for _ in range(2)])
             self.act = nn.GELU()
+            # push candidates (Step 54): created after every A3 module, so A3's own initialisation is unchanged
+            self.extra_dim = 0
+            if cfg.get("attn"):
+                self.attn_norm_in = nn.LayerNorm(d_c)
+                self.attn_kv = nn.Linear(d_c, 2 * ATTN_DIM)
+                self.attn_queries = nn.Parameter(torch.randn(ATTN_QUERIES, ATTN_DIM) * ATTN_DIM ** -0.5)
+                self.attn_norm_out = nn.LayerNorm(ATTN_QUERIES * ATTN_DIM)
+                self.extra_dim += ATTN_QUERIES * ATTN_DIM
+            if cfg.get("shape"):
+                self.shape_enc = nn.Sequential(
+                    nn.Conv2d(3, 16, 3, stride=2, padding=1), nn.GELU(),
+                    nn.Conv2d(16, 32, 3, stride=2, padding=1), nn.GELU(),
+                    nn.Conv2d(32, 64, 3, stride=2, padding=1), nn.GELU(),
+                    nn.Conv2d(64, 64, 3, stride=2, padding=1), nn.GELU())
+                self.shape_fc = nn.Sequential(nn.Linear(128, SHAPE_DIM), nn.GELU())
+                self.extra_dim += SHAPE_DIM
+            if self.extra_dim:
+                self.fc = nn.Linear(d_c + d_r + d_g + self.extra_dim, 6)
 
         def forward(self, x, gt=None, tf_prob: float = 0.0):
             """x (B, 3, H, W); gt (B, 1, H, W) released mask in {0, 1} (training: teacher forcing with probability
@@ -206,6 +260,12 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
                     e_g = self.geom_embed(g)
                     parts.append(e_g)
                     out["geom"] = g
+                if self.cfg.get("attn"):
+                    a = mask_attention_pool(feats[-1], m, self.attn_queries, self.attn_kv, self.attn_norm_in)
+                    parts.append(q[:, None] * self.attn_norm_out(a))
+                if self.cfg.get("shape"):
+                    z = self.shape_enc(coord_channels(F.avg_pool2d(m.float(), 4)))
+                    parts.append(self.shape_fc(torch.cat([z.mean(dim=(2, 3)), z.amax(dim=(2, 3))], dim=1)))
                 if not self.cfg["hier"]:
                     out["cls"] = self.fc(self.drop(torch.cat(parts, dim=1)))
                     return out
