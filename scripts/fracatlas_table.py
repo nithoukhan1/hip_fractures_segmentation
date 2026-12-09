@@ -6,6 +6,8 @@ Dice on the fractured hips (missed = 0, as filed); and, added by the rule, the s
 0.90: the threshold is the lowest score that still calls at most 10% of the 125 healthy hips fractured (at least 113
 of 125 healthy hips below it), so it compares how well each model ranks the hips without its HUSJA-UA threshold.
 Nothing is fitted on FracAtlas for the paper's main numbers; the 0.90 operating point is a threshold-free summary.
+Reading aids (Step 54): rows ranked by AUC (threshold-free), ties by the sensitivity at specificity 0.90; the best
+value of each column (rounded as printed) is in bold.
 
     python scripts/fracatlas_table.py --name P_fracatlas_table
 """
@@ -22,9 +24,9 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 # (name in the table, per_hip.csv, metrics.json holding "runs"/<run>)
 SOURCES = [
-    ("SLG-Net with region geometry (proposed), seed 2026", "N_fracatlas_geometry", "A3_geometry"),
-    ("SLG-Net with region geometry (proposed), seed 3026", "A3_geometry_s3026/fracatlas", "A3_geometry_s3026"),
-    ("SLG-Net with region geometry (proposed), seed 4026", "A3_geometry_s4026/fracatlas", "A3_geometry_s4026"),
+    ("MaskGeo-Net (proposed), seed 2026", "N_fracatlas_geometry", "A3_geometry"),
+    ("MaskGeo-Net (proposed), seed 3026", "A3_geometry_s3026/fracatlas", "A3_geometry_s3026"),
+    ("MaskGeo-Net (proposed), seed 4026", "A3_geometry_s4026/fracatlas", "A3_geometry_s4026"),
     ("Ablation: geometry without region pooling", "A3G_geometry_no_region/fracatlas", "A3G_geometry_no_region"),
     ("SegFormer-B2, seed 2026", "N_fracatlas_zero_shot", "S09_segformer_b2"),
     ("SegFormer-B2, seed 3026", "S09_segformer_b2_s3026/fracatlas", "S09_segformer_b2_s3026"),
@@ -36,7 +38,7 @@ SOURCES = [
     ("DenseNet-121 classifier", "N_fracatlas_zero_shot", "S04_densenet121"),
     ("EfficientNet-B4 classifier", "N_fracatlas_zero_shot", "S05_efficientnet_b4"),
     ("ConvNeXt-Tiny classifier", "N_fracatlas_zero_shot", "S06_convnext_tiny"),
-    ("Full SLG-Net (with hierarchy and logit adjustment)", "N_fracatlas_zero_shot", "A6_slgnet"),
+    ("Full first design (hierarchy, shared trunk, logit adjustment)", "N_fracatlas_zero_shot", "A6_slgnet"),
 ]
 SPEC = 0.90
 
@@ -79,14 +81,21 @@ def main(argv=None) -> int:
              "148 hips of another hospital (23 fractured, 125 healthy). Each model as trained on HUSJA-UA (5 fold "
              "models averaged). Accuracy, sensitivity and specificity at its own HUSJA-UA threshold; sensitivity at "
              "specificity 0.90 = threshold-free summary (the cut that calls at most 10% of the healthy hips fractured)."
-             " Dice: fractured hips, missed = 0.", "",
-             "| Model | Accuracy | Sensitivity | Specificity | AUC (95% CI) | Sensitivity at specificity 0.90 | Dice |",
-             "|---|---|---|---|---|---|---|"]
-    for r in rows:
-        lines.append(f"| {r['model']} | {f3(r['accuracy'])} | {f3(r['sensitivity'])} | {f3(r['specificity'])} | "
-                     f"{f3(r['auc'])} ({f3(r['auc_lo'])}–{f3(min(r['auc_hi'], 1.0))}) | "
-                     f"{f3(r['sensitivity_at_specificity_090'])} ({round(r['sensitivity_at_specificity_090'] * 23)} of 23) | "
-                     f"{f3(r['dice'])} |")
+             " Dice: fractured hips, missed = 0. Ranked by AUC (ties: sensitivity at specificity 0.90); bold = best "
+             "value of each column.", "",
+             "| Rank | Model | Accuracy | Sensitivity | Specificity | AUC (95% CI) | Sensitivity at specificity 0.90 | Dice |",
+             "|---|---|---|---|---|---|---|---|"]
+    order = sorted(rows, key=lambda r: (-round(r["auc"], 3), -r["sensitivity_at_specificity_090"]))
+    keys = ["accuracy", "sensitivity", "specificity", "auc", "sensitivity_at_specificity_090", "dice"]
+    best = {k: max(round(r[k], 3) for r in rows if r[k] is not None) for k in keys}
+    b = lambda r, k, txt: f"**{txt}**" if r[k] is not None and round(r[k], 3) == best[k] else txt  # noqa: E731
+    for i, r in enumerate(order):
+        lines.append(f"| {i + 1} | {r['model']} | {b(r, 'accuracy', f3(r['accuracy']))} | "
+                     f"{b(r, 'sensitivity', f3(r['sensitivity']))} | {b(r, 'specificity', f3(r['specificity']))} | "
+                     f"{b(r, 'auc', f3(r['auc']))} ({f3(r['auc_lo'])}–{f3(min(r['auc_hi'], 1.0))}) | "
+                     + b(r, 'sensitivity_at_specificity_090', f"{f3(r['sensitivity_at_specificity_090'])} "
+                         f"({round(r['sensitivity_at_specificity_090'] * 23)} of 23)") + " | "
+                     f"{b(r, 'dice', f3(r['dice']))} |")
     (out / "fracatlas_table.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     return 0

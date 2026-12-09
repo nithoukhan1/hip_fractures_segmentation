@@ -123,22 +123,25 @@ The six-class part cannot be tested on FracAtlas. The paper says so.
 ### 2.6 The results
 Source: `results/analysis/P_fracatlas_table/fracatlas_table.md`.
 
-| Model | Accuracy | Sensitivity | Specificity | AUC (95% interval) | Sensitivity at specificity .90 | Dice |
-|---|---|---|---|---|---|---|
-| **MaskGeo-Net, seed 2026** | .797 | 1.000 | .760 | .974 (.949–.998) | 22 of 23 | .510 |
-| **MaskGeo-Net, seed 3026** | .838 | 1.000 | .808 | .976 (.954–.998) | 22 of 23 | .521 |
-| **MaskGeo-Net, seed 4026** | .912 | .957 | .904 | .967 (.938–.995) | 22 of 23 | .490 |
-| **MaskGeo-Net, mean of 3** | **.849** | **.986** | **.824** | **.972** | 22 of 23 | **.507** |
-| ConvNeXt U-Net (backbone) | .635 | 1.000 | .568 | .972 | 22 of 23 | .485 |
-| YOLOv8s-seg 1024 (article's method) | .595 | 1.000 | .520 | .922 | 16 of 23 | .471 |
-| YOLO11s-seg 1024 | .561 | .957 | .488 | .886 | 15 of 23 | .474 |
-| SegFormer-B2, seed 2026 | .905 | .957 | .896 | .967 | 22 of 23 | .518 |
-| SegFormer-B2, seed 3026 | .939 | .870 | .952 | .981 | 23 of 23 | .479 |
-| ResNet-34 U-Net | .932 | .826 | .952 | .964 | 21 of 23 | .441 |
-| ResNet-34 DeepLabV3+ | .932 | .783 | .960 | .969 | 22 of 23 | .454 |
-| DenseNet-121 classifier | .655 | .957 | .600 | .956 | 22 of 23 | – |
-| EfficientNet-B4 classifier | .777 | .957 | .744 | .959 | 22 of 23 | – |
-| ConvNeXt-Tiny classifier | .635 | .957 | .576 | .956 | 21 of 23 | – |
+| Rank | Model | Accuracy | Sensitivity | Specificity | AUC (95% CI) | Sensitivity at specificity 0.90 | Dice |
+|---|---|---|---|---|---|---|---|
+| 1 | SegFormer-B2, seed 3026 | **0.939** | 0.870 | 0.952 | **0.981** (0.963–0.999) | **1.000 (23 of 23)** | 0.479 |
+| 2 | MaskGeo-Net (proposed), seed 3026 | 0.838 | **1.000** | 0.808 | 0.976 (0.954–0.998) | 0.957 (22 of 23) | **0.521** |
+| 3 | MaskGeo-Net (proposed), seed 2026 | 0.797 | **1.000** | 0.760 | 0.974 (0.949–0.998) | 0.957 (22 of 23) | 0.510 |
+| 4 | ConvNeXt U-Net (the backbone) | 0.635 | **1.000** | 0.568 | 0.972 (0.943–1.000) | 0.957 (22 of 23) | 0.485 |
+| 5 | ResNet-34 DeepLabV3+ | 0.932 | 0.783 | **0.960** | 0.969 (0.944–0.994) | 0.957 (22 of 23) | 0.454 |
+| 6 | MaskGeo-Net (proposed), seed 4026 | 0.912 | 0.957 | 0.904 | 0.967 (0.938–0.995) | 0.957 (22 of 23) | 0.490 |
+| 7 | Ablation: geometry without region pooling | 0.541 | **1.000** | 0.456 | 0.967 (0.934–1.000) | 0.957 (22 of 23) | 0.481 |
+| 8 | SegFormer-B2, seed 2026 | 0.905 | 0.957 | 0.896 | 0.967 (0.941–0.994) | 0.957 (22 of 23) | 0.518 |
+| 9 | Full first design (hierarchy, shared trunk, logit adjustment) | 0.405 | **1.000** | 0.296 | 0.967 (0.926–1.000) | 0.913 (21 of 23) | 0.494 |
+| 10 | ResNet-34 U-Net | 0.932 | 0.826 | 0.952 | 0.964 (0.932–0.996) | 0.913 (21 of 23) | 0.441 |
+| 11 | EfficientNet-B4 classifier | 0.777 | 0.957 | 0.744 | 0.959 (0.904–1.000) | 0.957 (22 of 23) | – |
+| 12 | DenseNet-121 classifier | 0.655 | 0.957 | 0.600 | 0.956 (0.913–0.999) | 0.957 (22 of 23) | – |
+| 13 | ConvNeXt-Tiny classifier | 0.635 | 0.957 | 0.576 | 0.956 (0.909–1.000) | 0.913 (21 of 23) | – |
+| 14 | YOLOv8s-seg 1024 (the article's method) | 0.595 | **1.000** | 0.520 | 0.922 (0.873–0.972) | 0.696 (16 of 23) | 0.471 |
+| 15 | YOLO11s-seg 1024 | 0.561 | 0.957 | 0.488 | 0.886 (0.816–0.957) | 0.652 (15 of 23) | 0.474 |
+
+*Mean of the three MaskGeo-Net seeds: accuracy .849, sensitivity .986, specificity .824, AUC .972, 22 of 23 at specificity .90, Dice .507.*
 
 **What it says:**
 - MaskGeo-Net **ranks** hips from another hospital as well as the best networks (AUC .97, 22 of 23 found at specificity .90).
@@ -610,17 +613,19 @@ Recommend it as a figure in the paper (or in the supplement if space is short), 
 ### 13.2 The honest test-set picture (you must know this)
 Source: `results/analysis/P_full_tables/tables.md`, tables B1 and B2.
 
-| Model | Test, one model: accuracy / macro-F1 | Test, five-fold ensemble: accuracy / macro-F1 |
-|---|---|---|
-| **MaskGeo-Net, mean of 3 seeds** | **86.6% / .789** | 85.9% / .784 |
-| **MaskGeo-Net, three-seed ensemble** | – | **87.6% / .806** |
-| YOLOv8s-seg 1024 (article's method, retrained) | 84.6% / .791 | **88.1% / .845** |
-| SegFormer-B2, seed 2026 | 86.8% / .797 | 88.1% / .804 |
-| ConvNeXt U-Net (backbone) | 86.0% / .776 | 86.7% / .779 |
-| The article's published model | 86.19% (macro-F1 not reported) | – |
+| Model | Test, one model: accuracy | Test, one model: macro-F1 | Test, five-fold ensemble: accuracy | Test, five-fold ensemble: macro-F1 |
+|---|---|---|---|---|
+| YOLOv8s-seg 1024 (article's method, retrained) | 84.6% | .791 | **88.1%** | **.845** |
+| SegFormer-B2, seed 2026 | **86.8%** | **.797** | **88.1%** | .804 |
+| MaskGeo-Net, three-seed ensemble | – | – | 87.6% | .806 |
+| MaskGeo-Net, mean of 3 seeds | 86.6% | .789 | 85.9% | .784 |
+| ConvNeXt U-Net (backbone) | 86.0% | .776 | 86.7% | .779 |
+| The article's published model | 86.19% | not reported | – | – |
+
+*Ranked by the ensemble macro-F1; bold = best value of each column.*
 
 **What this means:**
-1. **As one model** (the fair comparison with the article's single model), MaskGeo-Net has the best AUC (.998) and higher accuracy than the article's method (86.6% vs 84.6%), with equal macro-F1.
+1. **As one model** (the fair comparison with the article's single model), MaskGeo-Net has a higher AUC (.998 vs .985) and higher accuracy (86.6% vs 84.6%) than the article's method, with equal macro-F1 (.789 vs .791). On this small set, SegFormer-B2 is slightly higher still (86.8%, .797) and the backbone's AUC is .999.
 2. **As a five-fold ensemble**, the article's method retrained by us scores **higher** on the test set than MaskGeo-Net: macro-F1 .845 versus .784 (differences of .04 to .07 across our seeds). **The difference is not significant** (raw p .07 to .31; 1.0 after Holm). Even against our three-seed ensemble the difference (−.039) has p .31.
 3. **Why YOLO gains so much from ensembling:** single YOLO models vary a lot (84.6% ± 2.1 accuracy across folds), so averaging five of them helps a lot (+3.5 points). MaskGeo-Net's single models are already stable, so ensembling adds little.
 4. **The paper must report this**, and explain it: on 210 femurs, the two methods cannot be separated; out of fold, on five times more femurs, MaskGeo-Net is better in every seed (macro-F1 +.08 to +.09, p = .002 after Holm).
@@ -662,16 +667,16 @@ An ablation removes or adds one part at a time to see what each part contributes
 ### 15.2 The full ablation table (classification and segmentation)
 Source: `results/analysis/P_full_tables/tables.md`, table E.
 
-| Model | AUC | Accuracy | Macro-F1 | Kappa | Garden I-II recall | Dice (all fractures) | Dice (detected) | IoU |
-|---|---|---|---|---|---|---|---|---|
-| 1. ConvNeXt-Tiny classifier (no segmentation) | .990 | 86.4% | .784 | .820 | .47 | – | – | – |
-| 2. + decoder and mask loss = the backbone | .995 | 88.4% | .825 | .847 | .54 | .777 | .799 | .658 |
-| 3. + region pooling only | .996 | 88.3% | .820 | .846 | .54 | .772 | .790 | .652 |
-| 4. + region geometry only | .993 | 87.4% | .811 | .835 | .63 | .779 | .796 | .660 |
-| **5. + region pooling + region geometry = MaskGeo-Net** | **.996** | **88.9%** | **.838** | **.854** | **.68** | **.777** | .792 | .657 |
-| 6. + location-then-grade hierarchy | .994 | 87.8% | .823 | .840 | .65 | .770 | .786 | .651 |
-| 7. + shared grade trunk | .994 | 88.0% | .820 | .842 | .61 | .769 | .783 | .651 |
-| 8. + logit adjustment (= the full first design) | .996 | 87.0% | .806 | .829 | .61 | .774 | .796 | .655 |
+| Model | AUC | Sensitivity | Specificity | 6-class accuracy | Macro-F1 | Kappa | Balanced accuracy | Garden I-II recall | Dice (all fractures) | Dice (detected) | IoU (all fractures) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1. ConvNeXt-Tiny classifier (no segmentation) | 0.990 | 0.966 | 0.978 | 86.4% | 0.784 | 0.820 | 0.763 | 0.474 | – | – | – |
+| 2. + decoder and mask loss = ConvNeXt U-Net (backbone) | 0.995 | 0.972 | **0.992** | 88.4% | 0.825 | 0.847 | 0.804 | 0.544 | 0.777 | **0.799** | 0.658 |
+| 3. + region pooling only | **0.996** | 0.978 | 0.986 | 88.3% | 0.820 | 0.846 | 0.801 | 0.544 | 0.772 | 0.790 | 0.652 |
+| 4. + region geometry only (no region pooling) | 0.993 | 0.978 | 0.981 | 87.4% | 0.811 | 0.835 | 0.806 | 0.632 | **0.779** | 0.796 | **0.660** |
+| 5. + region pooling + region geometry = MaskGeo-Net (proposed, seed 2026) | **0.996** | 0.981 | 0.972 | **88.9%** | **0.838** | **0.854** | **0.825** | **0.684** | 0.777 | 0.792 | 0.657 |
+| 6. + location-then-grade hierarchy (extension) | 0.994 | 0.979 | 0.986 | 87.8% | 0.823 | 0.840 | 0.813 | 0.649 | 0.770 | 0.786 | 0.651 |
+| 7. + shared grade trunk (extension) | 0.994 | **0.982** | 0.986 | 88.0% | 0.820 | 0.842 | 0.805 | 0.614 | 0.769 | 0.783 | 0.651 |
+| 8. + logit adjustment = full first design (extension) | **0.996** | 0.972 | 0.983 | 87.0% | 0.806 | 0.829 | 0.802 | 0.614 | 0.774 | 0.796 | 0.655 |
 
 ### 15.3 What it shows
 1. **Row 1 → 2: segmentation helps classification.** Adding the decoder and the outline loss raises macro-F1 by +.042 (significant). The model learns better features when it must also draw the fracture.
@@ -748,69 +753,90 @@ Section 7. **Answer: yes, strongly.** 71–76% of correct decisions fail when th
 
 All from `results/analysis/P_full_tables/tables.md`. Decisions at each model's own out-of-fold threshold. Classifiers draw no outline, so they have no Dice.
 
+*Reading aid (added 9 December): rows are ranked from best to worst and the best value of each column is in **bold**. Model tables are ranked by macro-F1; the FracAtlas table by AUC; the error table by the number of errors; the ablation keeps its build-up order.*
+
 ### 18.1 Out of fold (1,043 femurs): the main table
 
-| Model | AUC | Sensitivity | Specificity | Accuracy | Macro-F1 | Kappa | Balanced accuracy | Garden I-II recall | Dice (all) | Dice (detected) | IoU |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| **MaskGeo-Net, mean ± SD of 3 seeds** | **.996 ± .000** | **.977 ± .010** | **.978 ± .012** | **88.4% ± 0.6** | **.829 ± .008** | **.847 ± .007** | **.815 ± .011** | **.637 ± .054** | **.773 ± .005** | **.791 ± .005** | **.653 ± .004** |
-| MaskGeo-Net, seed 2026 | .996 | .981 | .972 | 88.9% | .838 | .854 | .825 | .684 | .777 | .792 | .657 |
-| MaskGeo-Net, seed 3026 | .996 | .985 | .970 | 87.7% | .821 | .839 | .817 | .649 | .774 | .785 | .653 |
-| MaskGeo-Net, seed 4026 | .996 | .966 | .992 | 88.5% | .827 | .848 | .803 | .579 | .768 | .795 | .649 |
-| MaskGeo-Net, three-seed ensemble (secondary) | .997 | .976 | .983 | 89.0% | .834 | .855 | .817 | .614 | .775 | .794 | – |
-| YOLOv8s-seg 1024 (article's method) | .975 | .925 | .970 | 83.2% | .744 | .779 | .738 | .509 | .740 | .800 | .625 |
-| YOLOv8s-seg 640 | .975 | .935 | .970 | 82.6% | .751 | .772 | .765 | .544 | .746 | .798 | .630 |
-| YOLO11s-seg 1024 | .974 | .928 | .956 | 82.2% | .719 | .765 | .717 | .386 | .743 | .800 | .628 |
-| DenseNet-121 classifier | .992 | .962 | .983 | 86.8% | .802 | .825 | .787 | .579 | – | – | – |
-| EfficientNet-B4 classifier | .990 | .954 | .975 | 84.8% | .755 | .798 | .740 | .386 | – | – | – |
-| ConvNeXt-Tiny classifier | .990 | .966 | .978 | 86.4% | .784 | .820 | .763 | .474 | – | – | – |
-| ResNet-34 U-Net | .990 | .969 | .970 | 86.3% | .800 | .820 | .802 | .614 | .748 | .772 | .626 |
-| ResNet-34 DeepLabV3+ | .990 | .959 | .964 | 86.2% | .800 | .818 | .798 | .596 | .749 | .781 | .629 |
-| SegFormer-B2, seed 2026 | .994 | .976 | .970 | 87.9% | .817 | .841 | .810 | .579 | .766 | .784 | .644 |
-| SegFormer-B2, seed 3026 | .993 | .968 | .981 | 86.8% | .802 | .826 | .797 | .526 | .766 | .792 | .646 |
-| ConvNeXt U-Net (backbone) | .995 | .972 | .992 | 88.4% | .825 | .847 | .804 | .544 | .777 | .799 | .658 |
-| ConvNeXt U-Net, second training | .994 | .971 | .989 | 88.3% | .825 | .846 | .811 | .614 | .778 | .802 | .660 |
+| Rank | Model | AUC | Sensitivity | Specificity | 6-class accuracy | Macro-F1 | Kappa | Balanced accuracy | Garden I-II recall | Dice (all fractures) | Dice (detected) | IoU (all fractures) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | MaskGeo-Net, seed 2026 | 0.996 | 0.981 | 0.972 | 88.9% | **0.838** | 0.854 | **0.825** | **0.684** | 0.777 | 0.792 | 0.657 |
+| 2 | MaskGeo-Net, three-seed ensemble (secondary) | **0.997** | 0.976 | 0.983 | **89.0%** | 0.834 | **0.855** | 0.817 | 0.614 | 0.775 | 0.794 | – |
+| 3 | MaskGeo-Net, mean ± SD of 3 seeds | 0.996 ± 0.000 | 0.977 ± 0.010 | 0.978 ± 0.012 | 88.4% ± 0.6 | 0.829 ± 0.008 | 0.847 ± 0.007 | 0.815 ± 0.011 | 0.637 ± 0.054 | 0.773 ± 0.005 | 0.791 ± 0.005 | 0.653 ± 0.004 |
+| 4 | MaskGeo-Net, seed 4026 | 0.996 | 0.966 | **0.992** | 88.5% | 0.827 | 0.848 | 0.803 | 0.579 | 0.768 | 0.795 | 0.649 |
+| 5 | ConvNeXt U-Net (backbone) | 0.995 | 0.972 | **0.992** | 88.4% | 0.825 | 0.847 | 0.804 | 0.544 | 0.777 | 0.799 | 0.658 |
+| 6 | ConvNeXt U-Net, second training | 0.994 | 0.971 | 0.989 | 88.3% | 0.825 | 0.846 | 0.811 | 0.614 | **0.778** | **0.802** | **0.660** |
+| 7 | MaskGeo-Net, seed 3026 | 0.996 | **0.985** | 0.970 | 87.7% | 0.821 | 0.839 | 0.817 | 0.649 | 0.774 | 0.785 | 0.653 |
+| 8 | SegFormer-B2, seed 2026 | 0.994 | 0.976 | 0.970 | 87.9% | 0.817 | 0.841 | 0.810 | 0.579 | 0.766 | 0.784 | 0.644 |
+| 9 | SegFormer-B2, seed 3026 | 0.993 | 0.968 | 0.981 | 86.8% | 0.802 | 0.826 | 0.797 | 0.526 | 0.766 | 0.792 | 0.646 |
+| 10 | DenseNet-121 classifier | 0.992 | 0.962 | 0.983 | 86.8% | 0.802 | 0.825 | 0.787 | 0.579 | – | – | – |
+| 11 | ResNet-34 U-Net | 0.990 | 0.969 | 0.970 | 86.3% | 0.800 | 0.820 | 0.802 | 0.614 | 0.748 | 0.772 | 0.626 |
+| 12 | ResNet-34 DeepLabV3+ | 0.990 | 0.959 | 0.964 | 86.2% | 0.800 | 0.818 | 0.798 | 0.596 | 0.749 | 0.781 | 0.629 |
+| 13 | ConvNeXt-Tiny classifier | 0.990 | 0.966 | 0.978 | 86.4% | 0.784 | 0.820 | 0.763 | 0.474 | – | – | – |
+| 14 | EfficientNet-B4 classifier | 0.990 | 0.954 | 0.975 | 84.8% | 0.755 | 0.798 | 0.740 | 0.386 | – | – | – |
+| 15 | YOLOv8s-seg 640 px | 0.975 | 0.935 | 0.970 | 82.6% | 0.751 | 0.772 | 0.765 | 0.544 | 0.746 | 0.798 | 0.630 |
+| 16 | YOLOv8s-seg 1024 px (the article's method, retrained) | 0.975 | 0.925 | 0.970 | 83.2% | 0.744 | 0.779 | 0.738 | 0.509 | 0.740 | 0.800 | 0.625 |
+| 17 | YOLO11s-seg 1024 px | 0.974 | 0.928 | 0.956 | 82.2% | 0.719 | 0.765 | 0.717 | 0.386 | 0.743 | 0.800 | 0.628 |
 
 **Note on "Dice (detected)":** YOLO's Dice (detected) is high (.800) because YOLO **misses more fractures** (sensitivity .925), and the missed, harder ones are left out of that average. Dice (all fractures), which counts misses as 0, shows the true picture (.740). This is why Dice (all fractures) is our main segmentation metric.
 
 ### 18.2 Test set, one model and five-fold ensemble
 See section 13.2 for the summary and the full tables B1 and B2 in `results/analysis/P_full_tables/tables.md`. Key lines:
 
-| Model | One model: AUC / accuracy / macro-F1 / Dice (detected) | Ensemble: accuracy / macro-F1 |
-|---|---|---|
-| **MaskGeo-Net, mean of 3** | **.998** / **86.6%** / .789 / .745 | 85.9% / .784 |
-| MaskGeo-Net, three-seed ensemble | – | 87.6% / .806 |
-| YOLOv8s-seg 1024 (article's method, retrained) | .985 / 84.6% / .791 / .741 | 88.1% / .845 |
-| SegFormer-B2, seed 2026 | .997 / 86.8% / .797 / .735 | 88.1% / .804 |
-| ConvNeXt U-Net (backbone) | .999 / 86.0% / .776 / .746 | 86.7% / .779 |
-| DenseNet-121 classifier | .997 / 84.8% / .749 / – | 85.7% / .760 |
-| **The article's published model** | **.981 / 86.19% / – / .77** | – |
+| Model | One model: AUC | One model: accuracy | One model: macro-F1 | One model: Dice (detected) | Ensemble: accuracy | Ensemble: macro-F1 |
+|---|---|---|---|---|---|---|
+| SegFormer-B2, seed 2026 | .997 | **86.8%** | **.797** | .735 | **88.1%** | .804 |
+| YOLOv8s-seg 1024 (article's method, retrained) | .985 | 84.6% | .791 | .741 | **88.1%** | **.845** |
+| MaskGeo-Net, mean of 3 seeds | .998 | 86.6% | .789 | .745 | 85.9% | .784 |
+| ConvNeXt U-Net (backbone) | **.999** | 86.0% | .776 | .746 | 86.7% | .779 |
+| DenseNet-121 classifier | .997 | 84.8% | .749 | – | 85.7% | .760 |
+| MaskGeo-Net, three-seed ensemble | – | – | – | – | 87.6% | .806 |
+| The article's published model (one selected run) | .981 | 86.19% | not reported | **.77** | – | – |
+
+*Ranked by the one-model macro-F1; bold = best value of each column. The article's Dice is from one selected run and its counting of missed fractures is not stated.*
 
 ### 18.3 Per class, out of fold (recall / F1)
 
-| Model | No fracture | Garden I-II | Garden III-IV | Evans I-II | Evans III-V | Subtrochanteric |
-|---|---|---|---|---|---|---|
-| MaskGeo-Net, seed 2026 | .97 / .97 | **.68 / .70** | .91 / .91 | **.81 / .79** | .85 / .85 | .72 / .81 |
-| MaskGeo-Net, seed 3026 | .97 / .97 | .65 / .66 | .90 / .90 | .76 / .74 | .84 / .84 | .78 / .81 |
-| MaskGeo-Net, seed 4026 | .99 / .97 | .58 / .69 | .90 / .90 | .80 / .76 | .85 / .86 | .69 / .78 |
-| YOLOv8s-seg 1024 (article's method) | .97 / .92 | .51 / .49 | .83 / .88 | .72 / .72 | .79 / .82 | .61 / .64 |
-| DenseNet-121 classifier | .98 / .96 | .58 / .64 | .89 / .89 | .76 / .74 | .81 / .83 | .69 / .75 |
-| ResNet-34 U-Net | .97 / .96 | .61 / .60 | .87 / .89 | .78 / .75 | .79 / .83 | .78 / .78 |
-| SegFormer-B2, seed 2026 | .97 / .96 | .58 / .62 | .91 / .91 | .77 / .75 | .86 / .85 | .78 / .80 |
-| ConvNeXt U-Net (backbone) | .99 / .97 | .54 / .62 | .91 / .91 | .79 / .75 | .84 / .86 | .75 / .84 |
+| Rank | Model | No fracture recall / F1 | Neck Garden I-II recall / F1 | Neck Garden III-IV recall / F1 | Pertroch. Evans I-II recall / F1 | Pertroch. Evans III-V recall / F1 | Subtrochanteric recall / F1 |
+|---|---|---|---|---|---|---|---|
+| 1 | MaskGeo-Net, seed 2026 | **0.97 / 0.97** | **0.68 / 0.70** | 0.91 / 0.91 | **0.81 / 0.79** | 0.85 / 0.85 | 0.72 / 0.81 |
+| 2 | MaskGeo-Net, seed 4026 | **0.99 / 0.97** | 0.58 / 0.69 | 0.90 / 0.90 | 0.80 / 0.76 | **0.85 / 0.86** | 0.69 / 0.78 |
+| 3 | ConvNeXt U-Net (backbone) | **0.99 / 0.97** | 0.54 / 0.62 | 0.91 / 0.91 | 0.79 / 0.75 | **0.84 / 0.86** | **0.75 / 0.84** |
+| 4 | ConvNeXt U-Net, second training | **0.99 / 0.97** | 0.61 / 0.67 | **0.92 / 0.92** | 0.77 / 0.74 | 0.82 / 0.85 | 0.75 / 0.81 |
+| 5 | MaskGeo-Net, seed 3026 | **0.97 / 0.97** | 0.65 / 0.66 | 0.90 / 0.90 | 0.76 / 0.74 | 0.84 / 0.84 | 0.78 / 0.81 |
+| 6 | SegFormer-B2, seed 2026 | 0.97 / 0.96 | 0.58 / 0.62 | 0.91 / 0.91 | 0.77 / 0.75 | 0.86 / 0.85 | 0.78 / 0.80 |
+| 7 | SegFormer-B2, seed 3026 | 0.98 / 0.96 | 0.53 / 0.56 | 0.87 / 0.89 | 0.75 / 0.74 | 0.84 / 0.85 | 0.81 / 0.82 |
+| 8 | DenseNet-121 classifier | 0.98 / 0.96 | 0.58 / 0.64 | 0.89 / 0.89 | 0.76 / 0.74 | 0.81 / 0.83 | 0.69 / 0.75 |
+| 9 | ResNet-34 U-Net | 0.97 / 0.96 | 0.61 / 0.60 | 0.87 / 0.89 | 0.78 / 0.75 | 0.79 / 0.83 | 0.78 / 0.78 |
+| 10 | ResNet-34 DeepLabV3+ | 0.96 / 0.94 | 0.60 / 0.62 | 0.89 / 0.90 | 0.77 / 0.74 | 0.79 / 0.82 | 0.78 / 0.77 |
+| 11 | ConvNeXt-Tiny classifier | 0.98 / 0.96 | 0.47 / 0.57 | 0.92 / 0.89 | 0.76 / 0.74 | 0.80 / 0.83 | 0.64 / 0.71 |
+| 12 | EfficientNet-B4 classifier | 0.98 / 0.95 | 0.39 / 0.47 | 0.91 / 0.88 | 0.71 / 0.72 | 0.79 / 0.81 | 0.67 / 0.70 |
+| 13 | YOLOv8s-seg 640 px | 0.97 / 0.93 | 0.54 / 0.52 | 0.81 / 0.86 | 0.72 / 0.70 | 0.73 / 0.80 | 0.81 / 0.71 |
+| 14 | YOLOv8s-seg 1024 px (the article's method, retrained) | 0.97 / 0.92 | 0.51 / 0.49 | 0.83 / 0.88 | 0.72 / 0.72 | 0.79 / 0.82 | 0.61 / 0.64 |
+| 15 | YOLO11s-seg 1024 px | 0.96 / 0.91 | 0.39 / 0.42 | 0.86 / 0.88 | 0.75 / 0.72 | 0.74 / 0.79 | 0.61 / 0.59 |
 
-(All 15 rows are in table C of the tables file.)
+(Ranked by macro-F1; bold = the best F1 of each class.)
 
 **Reading:** the gains are in the **hard grading classes**, Garden I-II and Evans I-II, exactly where the region geometry was meant to help.
 
 ### 18.4 Error types
 
-| Model | Errors out of fold | Detection / location / grade |
-|---|---|---|
-| MaskGeo-Net, seed 2026 | **116** | 23 / 33 / 60 |
-| ConvNeXt U-Net (backbone) | 121 | 22 / 34 / 65 |
-| SegFormer-B2, seed 2026 | 126 | 27 / 34 / 65 |
-| DenseNet-121 classifier | 138 | 32 / 39 / 67 |
-| YOLOv8s-seg 1024 (article's method) | 175 | **62** / 37 / 76 |
+| Rank | Model | Errors, out of fold | Detection | Location | Grade | Errors, test ensemble | Detection | Location | Grade |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | MaskGeo-Net, seed 2026 | **116** | 23 | **33** | 60 | 30 | 7 | 6 | 17 |
+| 2 | MaskGeo-Net, seed 4026 | 120 | 26 | 37 | **57** | 27 | 5 | 4 | 18 |
+| 3 | ConvNeXt U-Net (backbone) | 121 | 22 | 34 | 65 | 28 | **1** | 7 | 20 |
+| 4 | ConvNeXt U-Net, second training | 122 | 24 | 38 | 60 | 31 | 4 | 7 | 20 |
+| 5 | SegFormer-B2, seed 2026 | 126 | 27 | 34 | 65 | **25** | 2 | 7 | 16 |
+| 6 | MaskGeo-Net, seed 3026 | 128 | **21** | 39 | 68 | 32 | 6 | 6 | 20 |
+| 7 | DenseNet-121 classifier | 138 | 32 | 39 | 67 | 30 | 4 | 9 | 17 |
+| 8 | SegFormer-B2, seed 3026 | 138 | 29 | 39 | 70 | 27 | 8 | 5 | **14** |
+| 9 | ConvNeXt-Tiny classifier | 142 | 31 | 43 | 68 | 32 | 3 | 9 | 20 |
+| 10 | ResNet-34 U-Net | 143 | 32 | 38 | 73 | 28 | 5 | 5 | 18 |
+| 11 | ResNet-34 DeepLabV3+ | 144 | 41 | 36 | 67 | 29 | 10 | 5 | **14** |
+| 12 | EfficientNet-B4 classifier | 159 | 40 | 44 | 75 | 40 | 12 | 8 | 20 |
+| 13 | YOLOv8s-seg 1024 px (the article's method, retrained) | 175 | 62 | 37 | 76 | **25** | 6 | **2** | 17 |
+| 14 | YOLOv8s-seg 640 px | 181 | 55 | 44 | 82 | 34 | 8 | 5 | 21 |
+| 15 | YOLO11s-seg 1024 px | 186 | 65 | 45 | 76 | 31 | 6 | 4 | 21 |
 
 **Reading:** the article's method makes almost three times as many **detection** errors as MaskGeo-Net (62 versus 23). MaskGeo-Net also makes fewer **grade** errors than its backbone (57–68 across the three seeds, 60 for seed 2026, versus 65). On the test set, the article's model made 29 errors (8 / 6 / 15).
 
