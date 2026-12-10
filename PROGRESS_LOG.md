@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-10 · Step 58: why every push idea failed, what we are missing, and one last plan
+
+**Done (you)**
+- Asked why each idea of the push phase failed, and for deep research on how MaskGeo-Net can beat its backbone (architecture, training or data level, including completely new directions such as unsupervised learning).
+
+**Done (me)**
+- Explained the six failures one by one (`Analysis/30` section 1): each changed how the network reads the same image with the same labels; none added information.
+- New headroom analysis over the 38 strong five-fold runs (`scripts/headroom_check.py`, `results/analysis/P_headroom_check/`):
+  - 62 femurs are wrong in at least 90% of runs; MaskGeo-Net and the backbone share them all;
+  - they are the decisions specialists disagree on (stable against unstable trochanteric 22, neck against trochanteric 17, Garden grade 9);
+  - the majority vote of all 38 networks reaches only .844, while significance over the backbone needs about .847.
+- Missing information: lateral view, CT-confirmed or second-reader labels, patient identifiers, more graded images; none is in the dataset.
+- Literature: architecture level exhausted; two untried training directions (early-learning regularisation, NeurIPS 2020; self-supervised masked-image pre-training on our own x-rays, CVPR 2023 / ICLR 2023); semi-supervised learning blocked (no openly downloadable adult hip x-rays).
+- Proposed one last round (4 runs, about 14 GPU h; each recipe on both MaskGeo-Net and the backbone), pass rule fixed in `Analysis/30` section 7, honest odds about 1 in 12; and writing in parallel with the interpretable-by-design framing.
+
+**Next**
+- Your choice on the decision card. If approved: build and check the code, then you launch the four runs.
+
+---
+
 ## 2026-12-10 · Step 57: final round filed (neither passes); fair three-seed comparison
 
 **Done (you)**
