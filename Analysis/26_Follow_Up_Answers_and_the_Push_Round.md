@@ -209,6 +209,8 @@ The images in `figures/explainer/` were made to **explain** the method to you; t
 
 ## 9. The push round: what we try, why, and the rule fixed in advance
 
+> **Results (10 December 2026, report 27):** three of the four candidates were run; none passes the rule below, so MaskGeo-Net stays unchanged. The 100-epoch candidate has no results yet.
+
 ### 9.1 What has already been tried (so we do not repeat it)
 Eleven methods have been trained and judged against the backbone since 28 November; none was significantly better:
 - segment-and-zoom (full-resolution crop);
