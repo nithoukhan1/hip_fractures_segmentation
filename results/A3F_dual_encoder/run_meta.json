@@ -1,0 +1,9 @@
+{
+  "run": "A3F_dual_encoder",
+  "step": "56",
+  "git_commit": "77d6bbf26f824326bf7995d87ba0181c2818a851",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net slg:convnext_tiny.fb_in22k_ft_in1k:A3F --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --slg-scales 32 --extra-tests oracle --seed 2026 --out /kaggle/working/results/A3F_dual_encoder",
+  "started_utc": "2026-12-10T06:22:48Z",
+  "runtime_minutes": 308.58,
+  "exit_code": 0
+}

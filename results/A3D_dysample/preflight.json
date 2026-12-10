@@ -1,0 +1,24 @@
+{
+  "net": "slg:convnext_tiny.fb_in22k_ft_in1k:A3D",
+  "ok": true,
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "pretrained": true,
+  "build_seconds": 5.7,
+  "params_m": 31.98,
+  "tried": [
+    {
+      "micro_batch": 16,
+      "s_per_step": 1.0326,
+      "peak_gb": 11.49
+    }
+  ],
+  "micro_batch": 16,
+  "accumulation": 1,
+  "s_per_micro_step": 1.0326,
+  "peak_gb": 11.49,
+  "gpu_total_gb": 15.6,
+  "s_per_image_inference": 0.02,
+  "est_fold_min": 61.0,
+  "log_tail": []
+}

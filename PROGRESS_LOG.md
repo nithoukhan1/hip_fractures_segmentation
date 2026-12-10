@@ -4,6 +4,31 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-10 · Step 57: final round filed (neither passes); fair three-seed comparison
+
+**Done (you)**
+- Ran the five final-round runs on Kaggle and sent the zips and notebooks: MaskGeo-Net with DySample (`A3D_dysample`), MaskGeo-Net with a dual encoder (`A3F_dual_encoder`), the backbone with seeds 3026 and 4026, and SegFormer-B2 with seed 4026.
+
+**Done (me)**
+- Checked and filed all five runs (exit code 0, five folds each; register lines 69–73). The three baseline runs also ran on FracAtlas.
+- Judged both candidates against the pass rule fixed in report 28. **Neither passes:**
+  - MaskGeo-Net with DySample: out-of-fold macro-F1 .834 (needs .850); against the backbone +.008, p = .54.
+  - MaskGeo-Net with a dual encoder: .793; significantly lower than MaskGeo-Net (p = .002).
+  - By the hard stop of report 28, the architecture search is closed. MaskGeo-Net stays unchanged; both candidates go in the supplement as extensions examined.
+- Redid the comparison with three seeds of the backbone and SegFormer-B2 (the rule of report 22, seed-matched):
+  - Mean out-of-fold macro-F1: MaskGeo-Net .829 ± .008, backbone .822 ± .003, SegFormer-B2 .812 ± .008.
+  - Verdicts unchanged: significantly better than 5 of 10 baselines on macro-F1 and 7 of 10 on accuracy; numerically higher than SegFormer-B2; comparable with the backbone.
+  - Three-seed ensembles: backbone .841, MaskGeo-Net .834 (not significant). Reported honestly.
+  - Region deletion against the new backbone seeds: +15.3 and +19.0 points (p < .001 both).
+  - FracAtlas, mean of three seeds: specificity .82 (MaskGeo-Net) against .67 (backbone) and .93 (SegFormer-B2).
+  - Test set, one model per fold, mean of three seeds: macro-F1 .789 (MaskGeo-Net), .784 (SegFormer-B2), .765 (backbone).
+- Wrote `Analysis/29`; new script `scripts/three_seed_rule.py`; `scripts/push_round_table.py` now also builds the final-round table; full tables, FracAtlas table and all-runs table regenerated with the new seeds.
+
+**Next**
+- Paper work: journal short list, Kaggle figures run (overlays, Grad-CAM, deletion example), confusion matrices and ROC curves, manuscript.
+
+---
+
 ## 2026-12-10 · Step 56: 100-epoch run filed (fails); research on how to push MaskGeo-Net further, and a final plan
 
 **Done (you)**

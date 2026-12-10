@@ -87,7 +87,7 @@ The same trained models; at test time the predicted outline is replaced by the a
 
 ## Table 7. Each candidate minus MaskGeo-Net seed 2026 (same seed, same folds)
 
-Macro-F1: randomisation test (whole x-rays swapped, 95% interval of the difference); p (Holm) adjusts across the four candidates. Accuracy: exact McNemar. Dice: Wilcoxon signed-rank on fractured femurs.
+Macro-F1: randomisation test (whole x-rays swapped, 95% interval of the difference); p (Holm) adjusts across the 4 candidates. Accuracy: exact McNemar. Dice: Wilcoxon signed-rank on fractured femurs.
 
 | Candidate | Macro-F1 difference, out of fold | p | p (Holm, 4) | 6-class accuracy | Dice (all fractures) | Macro-F1 difference, test ensemble |
 |---|---|---|---|---|---|---|

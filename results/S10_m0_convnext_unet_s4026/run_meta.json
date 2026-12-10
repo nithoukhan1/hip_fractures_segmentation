@@ -1,0 +1,11 @@
+{
+  "run": "S10_m0_convnext_unet_s4026",
+  "step": "56",
+  "git_commit": "77d6bbf26f824326bf7995d87ba0181c2818a851",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net m0:convnext_tiny.fb_in22k_ft_in1k --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --extra-tests deletion --seed 4026 --out /kaggle/working/results/S10_m0_convnext_unet_s4026",
+  "started_utc": "2026-12-10T06:26:57Z",
+  "runtime_minutes": 146.1,
+  "exit_code": 0,
+  "fracatlas_exit_code": 0,
+  "fracatlas_minutes": 0.96
+}

@@ -76,9 +76,10 @@ The documents call every model, run and analysis by its full name. The folders a
 | `Analysis/26` | Follow-up answers and the push round (Step 54) | Image size, epochs, recipes, SegFormer and backbone ties, ablation extensions, figure standards, push round and its pass rule |
 | `Analysis/27` | Results of the push round (Step 55) | The three filed candidates judged by the fixed pass rule: none passes; MaskGeo-Net stays unchanged |
 | `Analysis/28` | How to push MaskGeo-Net further: research and a final plan (Step 56) | Measured limits, every idea judged with literature and odds, final round and its pass rule |
-| `A3D_dysample` | Planned run: MaskGeo-Net with DySample upsampling in the decoder | `Analysis/28` section 6 |
-| `A3F_dual_encoder` | Planned run: MaskGeo-Net with ConvNeXt-Tiny and SegFormer MiT-B2 encoders fused | `Analysis/28` section 6 |
-| `S10_m0_convnext_unet_s3026`, `S10_m0_convnext_unet_s4026`, `S09_segformer_b2_s4026` | Planned runs: extra seeds of the backbone and SegFormer-B2 | `Analysis/28` sections 5–6 |
+| `Analysis/29` | Results of the final round and the three-seed comparison (Step 57) | Neither candidate passes; architecture search closed; verdicts with three seeds of every model |
+| `A3D_dysample` | Final-round run: MaskGeo-Net with DySample upsampling in the decoder (fails, .834) | `Analysis/28` section 6, `Analysis/29` |
+| `A3F_dual_encoder` | Final-round run: MaskGeo-Net with ConvNeXt-Tiny and SegFormer MiT-B2 encoders fused (fails, .793) | `Analysis/28` section 6, `Analysis/29` |
+| `S10_m0_convnext_unet_s3026`, `S10_m0_convnext_unet_s4026`, `S09_segformer_b2_s4026` | Extra seeds of the backbone and SegFormer-B2 (done; three seeds of each) | `Analysis/28` sections 5–6, `Analysis/29` |
 | `figures/drawio` | Editable draw.io diagrams | `maskgeo_net_architecture.drawio`: open at app.diagrams.net, export as PDF or SVG |
 | `A3A_attention_pool` | Push-round run: MaskGeo-Net + mask-guided attention pooling | Variant `A3A` in `src/femurseg/slg.py` (`Analysis/26` section 9) |
 | `A3S_shape_encoder` | Push-round run: MaskGeo-Net + outline-shape encoder | Variant `A3S` in `src/femurseg/slg.py` (`Analysis/26` section 9) |
@@ -86,6 +87,12 @@ The documents call every model, run and analysis by its full name. The folders a
 | `A3_geometry_1152` | Push-round run: MaskGeo-Net at 768 × 1152 input | Same code as `A3_geometry` (`Analysis/26` section 9) |
 | `P_push_round_vs_backbone` | Paired statistics of the push round | `results/analysis/`: each candidate against the backbone and against MaskGeo-Net seed 2026 (`Analysis/27`) |
 | `P_push_round_table` | Tables of the push round | `results/analysis/`: pass-rule verdicts and ranked tables, built by `scripts/push_round_table.py` (`Analysis/27`) |
+| `P_final_round_vs_backbone` | Statistics of the final round | `results/analysis/`: each final-round candidate against the backbone, MaskGeo-Net and SegFormer-B2 (`Analysis/29`) |
+| `P_final_round_table` | Tables of the final round | `results/analysis/`: pass-rule verdicts, built by `scripts/push_round_table.py --round final` (`Analysis/29`) |
+| `P_three_seed_s3026_vs_baselines`, `P_three_seed_s4026_vs_baselines` | MaskGeo-Net seeds 3026 and 4026 against the 10 baselines, seed-matched | `results/analysis/` (`Analysis/29`) |
+| `P_interp_three_seed_s3026`, `P_interp_three_seed_s4026` | Region deletion test against the seed-matched backbone | `results/analysis/` (`Analysis/29`) |
+| `P_three_seed_ensembles` | Three-seed ensembles of MaskGeo-Net, the backbone and SegFormer-B2 | `results/analysis/` (`Analysis/29`) |
+| `P_three_seed_rule_verdict` | The rule of report 22 applied over three seeds | `results/analysis/`, built by `scripts/three_seed_rule.py` (`Analysis/29`) |
 | `P_A3_geometry_vs_baselines`, `P_A3_geometry_s3026_vs_baselines`, `P_A3_geometry_s4026_vs_baselines` | Statistics folders: each seed of the proposed model against the ten baselines | Paired tests, Holm across the ten baselines within the seed (`Analysis/23` section 3) |
 | `P_rule_verdict` | Analysis folder: the two-of-three-seeds verdict per baseline | `scripts/paper_rule_check.py` (`Analysis/23` section 3) |
 | `P_segformer_seed2_ablation_backbone` | Statistics folder: against the SegFormer-B2 second seed, the ablation, and the deletion pairs | `Analysis/23` sections 2, 4 and 6 |

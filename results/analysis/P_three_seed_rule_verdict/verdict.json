@@ -1,0 +1,704 @@
+{
+  "seed_runs": [
+    "A3_geometry",
+    "A3_geometry_s3026",
+    "A3_geometry_s4026"
+  ],
+  "baselines": {
+    "S01_yolov8s_seg_1024": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S01_yolov8s_seg_1024",
+            "diff": 0.09313230398818195,
+            "p_holm_family": 0.001999600079984003
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S01_yolov8s_seg_1024",
+            "diff": 0.07691002798749835,
+            "p_holm_family": 0.001999600079984003
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S01_yolov8s_seg_1024",
+            "diff": 0.0824766080703726,
+            "p_holm_family": 0.001999600079984003
+          }
+        ],
+        "mean_diff": 0.08417298001535096,
+        "n_significant": 3,
+        "verdict": "significantly better"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S01_yolov8s_seg_1024",
+            "diff": 0.056567593480345124,
+            "p_holm_family": 1.6281381865144e-06
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S01_yolov8s_seg_1024",
+            "diff": 0.04506232023010548,
+            "p_holm_family": 0.0002542088313023008
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S01_yolov8s_seg_1024",
+            "diff": 0.052732502396931946,
+            "p_holm_family": 5.945601817835944e-06
+          }
+        ],
+        "mean_diff": 0.05145413870246085,
+        "n_significant": 3,
+        "verdict": "significantly better"
+      },
+      "dice_fractured": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S01_yolov8s_seg_1024",
+            "diff": 0.037097475000000005,
+            "p_holm_family": 3.827708703365931e-06
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S01_yolov8s_seg_1024",
+            "diff": 0.033694925,
+            "p_holm_family": 1.3349194157542781e-05
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S01_yolov8s_seg_1024",
+            "diff": 0.027984173529411766,
+            "p_holm_family": 0.00017361079247666847
+          }
+        ],
+        "mean_diff": 0.032925524509803926,
+        "n_significant": 3,
+        "verdict": "reported (not a primary endpoint)"
+      }
+    },
+    "S02_yolov8s_seg_640": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S02_yolov8s_seg_640",
+            "diff": 0.08632718015130092,
+            "p_holm_family": 0.001999600079984003
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S02_yolov8s_seg_640",
+            "diff": 0.07010490415061732,
+            "p_holm_family": 0.001999600079984003
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S02_yolov8s_seg_640",
+            "diff": 0.07567148423349157,
+            "p_holm_family": 0.001999600079984003
+          }
+        ],
+        "mean_diff": 0.07736785617846993,
+        "n_significant": 3,
+        "verdict": "significantly better"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S02_yolov8s_seg_640",
+            "diff": 0.06232023010546495,
+            "p_holm_family": 2.8980024747327813e-07
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S02_yolov8s_seg_640",
+            "diff": 0.0508149568552253,
+            "p_holm_family": 7.306624507630671e-05
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S02_yolov8s_seg_640",
+            "diff": 0.05848513902205177,
+            "p_holm_family": 6.606891282813739e-07
+          }
+        ],
+        "mean_diff": 0.05720677532758067,
+        "n_significant": 3,
+        "verdict": "significantly better"
+      },
+      "dice_fractured": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S02_yolov8s_seg_640",
+            "diff": 0.03077307647058823,
+            "p_holm_family": 8.76836000068727e-06
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S02_yolov8s_seg_640",
+            "diff": 0.02737052647058823,
+            "p_holm_family": 4.7446047948952845e-05
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S02_yolov8s_seg_640",
+            "diff": 0.021659775000000003,
+            "p_holm_family": 0.0002303454664832793
+          }
+        ],
+        "mean_diff": 0.026601125980392156,
+        "n_significant": 3,
+        "verdict": "reported (not a primary endpoint)"
+      }
+    },
+    "S03_yolo11s_seg_1024": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S03_yolo11s_seg_1024",
+            "diff": 0.11849554385244376,
+            "p_holm_family": 0.001999600079984003
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S03_yolo11s_seg_1024",
+            "diff": 0.10227326785176016,
+            "p_holm_family": 0.001999600079984003
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S03_yolo11s_seg_1024",
+            "diff": 0.10783984793463441,
+            "p_holm_family": 0.001999600079984003
+          }
+        ],
+        "mean_diff": 0.10953621987961278,
+        "n_significant": 3,
+        "verdict": "significantly better"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S03_yolo11s_seg_1024",
+            "diff": 0.06711409395973156,
+            "p_holm_family": 2.6876327763532747e-09
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S03_yolo11s_seg_1024",
+            "diff": 0.05560882070949191,
+            "p_holm_family": 1.1187721865433783e-06
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S03_yolo11s_seg_1024",
+            "diff": 0.06327900287631838,
+            "p_holm_family": 2.3795598280754504e-09
+          }
+        ],
+        "mean_diff": 0.062000639181847284,
+        "n_significant": 3,
+        "verdict": "significantly better"
+      },
+      "dice_fractured": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S03_yolo11s_seg_1024",
+            "diff": 0.034175591176470586,
+            "p_holm_family": 3.621358498742551e-06
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S03_yolo11s_seg_1024",
+            "diff": 0.030773041176470586,
+            "p_holm_family": 1.3349194157542781e-05
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S03_yolo11s_seg_1024",
+            "diff": 0.025062289705882358,
+            "p_holm_family": 0.0002303454664832793
+          }
+        ],
+        "mean_diff": 0.030003640686274508,
+        "n_significant": 3,
+        "verdict": "reported (not a primary endpoint)"
+      }
+    },
+    "S04_densenet121": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S04_densenet121",
+            "diff": 0.03545663036859936,
+            "p_holm_family": 0.05158968206358728
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S04_densenet121",
+            "diff": 0.019234354367915762,
+            "p_holm_family": 0.48490301939612074
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S04_densenet121",
+            "diff": 0.024800934450790013,
+            "p_holm_family": 0.2979404119176165
+          }
+        ],
+        "mean_diff": 0.026497306395768378,
+        "n_significant": 0,
+        "verdict": "numerically higher, not significant"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S04_densenet121",
+            "diff": 0.021093000958772756,
+            "p_holm_family": 0.059480747537524796
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S04_densenet121",
+            "diff": 0.009587727708533111,
+            "p_holm_family": 0.8663528412423147
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S04_densenet121",
+            "diff": 0.01725790987535958,
+            "p_holm_family": 0.1421789265121553
+          }
+        ],
+        "mean_diff": 0.015979546180888482,
+        "n_significant": 0,
+        "verdict": "numerically higher, not significant"
+      }
+    },
+    "S05_efficientnet_b4": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S05_efficientnet_b4",
+            "diff": 0.08221735646710293,
+            "p_holm_family": 0.001999600079984003
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S05_efficientnet_b4",
+            "diff": 0.06599508046641933,
+            "p_holm_family": 0.001999600079984003
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S05_efficientnet_b4",
+            "diff": 0.07156166054929358,
+            "p_holm_family": 0.001999600079984003
+          }
+        ],
+        "mean_diff": 0.07325803249427194,
+        "n_significant": 3,
+        "verdict": "significantly better"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S05_efficientnet_b4",
+            "diff": 0.04122722914669219,
+            "p_holm_family": 0.0002292874688120954
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S05_efficientnet_b4",
+            "diff": 0.029721955896452545,
+            "p_holm_family": 0.024704904249805402
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S05_efficientnet_b4",
+            "diff": 0.03739213806327901,
+            "p_holm_family": 0.0004526931683552637
+          }
+        ],
+        "mean_diff": 0.036113774368807916,
+        "n_significant": 3,
+        "verdict": "significantly better"
+      }
+    },
+    "S06_convnext_tiny": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S06_convnext_tiny",
+            "diff": 0.054049795859104965,
+            "p_holm_family": 0.0023995200959808036
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S06_convnext_tiny",
+            "diff": 0.037827519858421366,
+            "p_holm_family": 0.0647870425914817
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S06_convnext_tiny",
+            "diff": 0.043394099941295616,
+            "p_holm_family": 0.016796640671865627
+          }
+        ],
+        "mean_diff": 0.045090471886273985,
+        "n_significant": 2,
+        "verdict": "significantly better"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S06_convnext_tiny",
+            "diff": 0.024928092042185934,
+            "p_holm_family": 0.015915053144175365
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S06_convnext_tiny",
+            "diff": 0.01342281879194629,
+            "p_holm_family": 0.5825418176119308
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S06_convnext_tiny",
+            "diff": 0.021093000958772756,
+            "p_holm_family": 0.04771105712932738
+          }
+        ],
+        "mean_diff": 0.01981463726430166,
+        "n_significant": 2,
+        "verdict": "significantly better"
+      }
+    },
+    "S07_unet_r34": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S07_unet_r34",
+            "diff": 0.03751141645767209,
+            "p_holm_family": 0.049590081983603276
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S07_unet_r34",
+            "diff": 0.021289140456988487,
+            "p_holm_family": 0.48490301939612074
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S07_unet_r34",
+            "diff": 0.026855720539862737,
+            "p_holm_family": 0.2979404119176165
+          }
+        ],
+        "mean_diff": 0.028552092484841102,
+        "n_significant": 1,
+        "verdict": "numerically higher, not significant"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S07_unet_r34",
+            "diff": 0.025886864813039256,
+            "p_holm_family": 0.015915053144175365
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S07_unet_r34",
+            "diff": 0.014381591562799612,
+            "p_holm_family": 0.5267113443730241
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S07_unet_r34",
+            "diff": 0.02205177372962608,
+            "p_holm_family": 0.04771105712932738
+          }
+        ],
+        "mean_diff": 0.020773410035154982,
+        "n_significant": 2,
+        "verdict": "significantly better"
+      },
+      "dice_fractured": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S07_unet_r34",
+            "diff": 0.029112316176470594,
+            "p_holm_family": 6.783959452687179e-11
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S07_unet_r34",
+            "diff": 0.025709766176470583,
+            "p_holm_family": 1.3894914031590364e-08
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S07_unet_r34",
+            "diff": 0.019999014705882355,
+            "p_holm_family": 3.523704781939409e-07
+          }
+        ],
+        "mean_diff": 0.024940365686274512,
+        "n_significant": 3,
+        "verdict": "reported (not a primary endpoint)"
+      }
+    },
+    "S08_deeplabv3p_r34": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S08_deeplabv3p_r34",
+            "diff": 0.03781128195968908,
+            "p_holm_family": 0.020995800839832032
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S08_deeplabv3p_r34",
+            "diff": 0.02158900595900548,
+            "p_holm_family": 0.48490301939612074
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S08_deeplabv3p_r34",
+            "diff": 0.02715558604187973,
+            "p_holm_family": 0.2979404119176165
+          }
+        ],
+        "mean_diff": 0.028851957986858096,
+        "n_significant": 1,
+        "verdict": "numerically higher, not significant"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S08_deeplabv3p_r34",
+            "diff": 0.02684563758389258,
+            "p_holm_family": 0.00909734198569116
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S08_deeplabv3p_r34",
+            "diff": 0.015340364333652934,
+            "p_holm_family": 0.4830411445804925
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S08_deeplabv3p_r34",
+            "diff": 0.0230105465004794,
+            "p_holm_family": 0.047431080167158704
+          }
+        ],
+        "mean_diff": 0.021732182806008304,
+        "n_significant": 2,
+        "verdict": "significantly better"
+      },
+      "dice_fractured": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S08_deeplabv3p_r34",
+            "diff": 0.02800543235294118,
+            "p_holm_family": 3.1726765446746655e-08
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S08_deeplabv3p_r34",
+            "diff": 0.024602882352941176,
+            "p_holm_family": 1.5377473556355273e-07
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S08_deeplabv3p_r34",
+            "diff": 0.01889213088235294,
+            "p_holm_family": 1.2400314199545538e-06
+          }
+        ],
+        "mean_diff": 0.023833481862745098,
+        "n_significant": 3,
+        "verdict": "reported (not a primary endpoint)"
+      }
+    },
+    "S09_segformer_b2": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S09_segformer_b2",
+            "diff": 0.02018160627236354,
+            "p_holm_family": 0.3859228154369126
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S09_segformer_b2_s3026",
+            "diff": 0.018931937022936385,
+            "p_holm_family": 0.48490301939612074
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S09_segformer_b2_s4026",
+            "diff": 0.011413802174677468,
+            "p_holm_family": 0.8542291541691661
+          }
+        ],
+        "mean_diff": 0.016842448489992463,
+        "n_significant": 0,
+        "verdict": "numerically higher, not significant"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S09_segformer_b2",
+            "diff": 0.009587727708533111,
+            "p_holm_family": 0.6286131597278741
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S09_segformer_b2_s3026",
+            "diff": 0.009587727708533111,
+            "p_holm_family": 0.8663528412423147
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S09_segformer_b2_s4026",
+            "diff": 0.007670182166826467,
+            "p_holm_family": 0.8443822099846313
+          }
+        ],
+        "mean_diff": 0.008948545861297563,
+        "n_significant": 0,
+        "verdict": "comparable"
+      },
+      "dice_fractured": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S09_segformer_b2",
+            "diff": 0.011146610294117648,
+            "p_holm_family": 0.0020523547595776553
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S09_segformer_b2_s3026",
+            "diff": 0.007541522058823527,
+            "p_holm_family": 0.021321985941129173
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S09_segformer_b2_s4026",
+            "diff": -0.0010976749999999985,
+            "p_holm_family": 0.5946212906257817
+          }
+        ],
+        "mean_diff": 0.005863485784313726,
+        "n_significant": 2,
+        "verdict": "reported (not a primary endpoint)"
+      }
+    },
+    "S10_m0_convnext_unet": {
+      "macro_f1": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S10_m0_convnext_unet",
+            "diff": 0.012147426176027931,
+            "p_holm_family": 0.3859228154369126
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S10_m0_convnext_unet_s3026",
+            "diff": -0.0007045116698928267,
+            "p_holm_family": 0.9556088782243551
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S10_m0_convnext_unet_s4026",
+            "diff": 0.007311691858148395,
+            "p_holm_family": 0.8542291541691661
+          }
+        ],
+        "mean_diff": 0.006251535454761166,
+        "n_significant": 0,
+        "verdict": "comparable"
+      },
+      "accuracy_6class": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S10_m0_convnext_unet",
+            "diff": 0.0047938638542665,
+            "p_holm_family": 0.6286131597278741
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S10_m0_convnext_unet_s3026",
+            "diff": -0.0028763183125598557,
+            "p_holm_family": 0.8663528412423147
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S10_m0_convnext_unet_s4026",
+            "diff": 0.003835091083413289,
+            "p_holm_family": 0.8443822099846313
+          }
+        ],
+        "mean_diff": 0.0019175455417066445,
+        "n_significant": 0,
+        "verdict": "comparable"
+      },
+      "dice_fractured": {
+        "per_seed": [
+          {
+            "seed_run": "A3_geometry",
+            "baseline_run": "S10_m0_convnext_unet",
+            "diff": 0.00039041911764706074,
+            "p_holm_family": 0.32076817919961886
+          },
+          {
+            "seed_run": "A3_geometry_s3026",
+            "baseline_run": "S10_m0_convnext_unet_s3026",
+            "diff": -0.003846383823529415,
+            "p_holm_family": 0.021321985941129173
+          },
+          {
+            "seed_run": "A3_geometry_s4026",
+            "baseline_run": "S10_m0_convnext_unet_s4026",
+            "diff": -0.012416897058823526,
+            "p_holm_family": 0.053700709405817906
+          }
+        ],
+        "mean_diff": -0.005290953921568627,
+        "n_significant": 0,
+        "verdict": "reported (not a primary endpoint)"
+      }
+    }
+  }
+}

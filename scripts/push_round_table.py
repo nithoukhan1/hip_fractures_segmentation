@@ -11,7 +11,9 @@ and writes results/analysis/P_push_round_table/push_round.md and push_round.json
   4. the oracle test (true outline given at test time): how much each model gains from a perfect outline;
   5. paired comparisons of each candidate with MaskGeo-Net seed 2026, Holm-adjusted across the candidates.
 
-Usage: python scripts/push_round_table.py
+Usage: python scripts/push_round_table.py                 (push round, Analysis/27)
+       python scripts/push_round_table.py --round final   (final round, Analysis/29: rule of Analysis/28 section 7,
+              the same four criteria; statistics in results/analysis/P_final_round_vs_backbone/)
 """
 from __future__ import annotations
 
@@ -55,16 +57,36 @@ def holm(ps: list[float]) -> list[float]:
     return out
 
 
+ROUNDS = {
+    "push": dict(out="P_push_round_table", stats="P_push_round_vs_backbone", stem="push_round",
+                 title="The push round", rule="Analysis/26 section 9.4", candidates=CANDIDATES, context=CONTEXT),
+    "final": dict(out="P_final_round_table", stats="P_final_round_vs_backbone", stem="final_round",
+                  title="The final round", rule="Analysis/28 section 7",
+                  candidates=[("A3D_dysample", "MaskGeo-Net + DySample upsampling"),
+                              ("A3F_dual_encoder", "MaskGeo-Net + SegFormer encoder (dual encoder)")],
+                  context=CONTEXT),
+}
+
+
 def main() -> None:
+    import argparse
+
+    global OUT, STATS, CANDIDATES, CONTEXT
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--round", choices=sorted(ROUNDS), default="push")
+    cfg = ROUNDS[ap.parse_args().round]
+    OUT, STATS = RES / "analysis" / cfg["out"], RES / "analysis" / cfg["stats"] / "stats.json"
+    CANDIDATES, CONTEXT = cfg["candidates"], cfg["context"]
+    stem = cfg["stem"]
     OUT.mkdir(parents=True, exist_ok=True)
     stats = json.loads(STATS.read_text())
     comp, iv = stats["comparisons"], stats["intervals"]
     backbone = load(BACKBONE)["oof"]
     acc_bar = backbone["accuracy_6class"]
     data: dict = {"rule": {"macro_f1_min": RULE_F1, "p_max": RULE_P, "accuracy_min": acc_bar, "dice_min": RULE_DICE}}
-    md = ["# The push round: results against the pass rule fixed in advance", "",
+    md = [f"# {cfg['title']}: results against the pass rule fixed in advance", "",
           "Built by `scripts/push_round_table.py` from the filed runs and the paired statistics in "
-          "`results/analysis/P_push_round_vs_backbone/`. Out of fold = 1,043 femurs, five-fold cross-validation "
+          f"`results/analysis/{cfg['stats']}/`. Out of fold = 1,043 femurs, five-fold cross-validation "
           "grouped by x-ray; test = the released 210 femurs. Decisions at each run's own out-of-fold Youden threshold.",
           "", "**How to read:** model tables are ranked by macro-F1 (the primary endpoint), best first; the best value "
           "of each column is in **bold** (ties too).", ""]
@@ -77,7 +99,7 @@ def main() -> None:
         ci = iv[run]["oof"]["macro_f1"]
         checks = {
             "macro_f1": o["macro_f1"] >= RULE_F1,
-            "p_vs_backbone": c["p"] < RULE_P,
+            "p_vs_backbone": c["p"] < RULE_P and c["diff"] > 0,
             "accuracy": round(o["accuracy_6class"], 6) >= round(acc_bar, 6),
             "dice": o["dice_fractured_mean"] >= RULE_DICE,
         }
@@ -92,7 +114,7 @@ def main() -> None:
                      f"{100 * o['accuracy_6class']:.1f}%", yn(checks["accuracy"]),
                      f"{o['dice_fractured_mean']:.3f}", yn(checks["dice"]), "passes" if passed else "**fails**"])
     data["stage1"] = verdicts
-    md += ["## Table 1. Stage 1 of the pass rule (Analysis/26 section 9.4), seed 2026", "",
+    md += [f"## Table 1. Stage 1 of the pass rule ({cfg['rule']}), seed 2026", "",
            f"A candidate passes only if all four hold: macro-F1 ≥ {RULE_F1:.3f}; paired randomisation test against the "
            f"backbone (whole x-rays swapped) p < {RULE_P}; 6-class accuracy ≥ {100 * acc_bar:.1f}% (the backbone's); "
            f"Dice (all fractures) ≥ {RULE_DICE:.3f}. A second round is allowed only if a candidate reaches macro-F1 "
@@ -160,12 +182,12 @@ def main() -> None:
     data["vs_proposed"] = out5
     md += ["## Table 7. Each candidate minus MaskGeo-Net seed 2026 (same seed, same folds)", "",
            "Macro-F1: randomisation test (whole x-rays swapped, 95% interval of the difference); p (Holm) adjusts "
-           "across the four candidates. Accuracy: exact McNemar. Dice: Wilcoxon signed-rank on fractured femurs.", "",
-           table(["Candidate", "Macro-F1 difference, out of fold", "p", "p (Holm, 4)", "6-class accuracy",
+           f"across the {len(CANDIDATES)} candidates. Accuracy: exact McNemar. Dice: Wilcoxon signed-rank on fractured femurs.", "",
+           table(["Candidate", "Macro-F1 difference, out of fold", "p", f"p (Holm, {len(CANDIDATES)})", "6-class accuracy",
                   "Dice (all fractures)", "Macro-F1 difference, test ensemble"], rows), ""]
 
-    (OUT / "push_round.md").write_text("\n".join(md))
-    (OUT / "push_round.json").write_text(json.dumps(data, indent=2) + "\n")
+    (OUT / f"{stem}.md").write_text("\n".join(md))
+    (OUT / f"{stem}.json").write_text(json.dumps(data, indent=2) + "\n")
     print("\n".join(md))
 
 
