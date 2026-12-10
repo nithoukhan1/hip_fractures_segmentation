@@ -4,6 +4,22 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-10 · Step 59: last round built and checked; launch guide; datasets, augmentation and citing articles
+
+**Done (you)**
+- Chose all four runs of report 30 (`A3_selfpretrain`, `S10_selfpretrain`, `A3_elr`, `S10_elr`); put the write-up on hold; asked about augmentation, open datasets and the 25 citing articles.
+
+**Done (me)**
+- Built self-supervised pre-training (masked image modelling of the whole U-Net on each fold's training x-rays, mask re-applied after every encoder stage) and early-learning regularisation (NeurIPS 2020) as two training options, for both MaskGeo-Net and the backbone.
+- Checks: 6 new unit tests (no leak under hidden patches; only encoder and decoder change; the ELR term equals the paper's formula); 34 pass; CPU end-to-end run of all four runs passes; without the options, predictions are byte-identical to `main`.
+- Four runs added to `kaggle/runs.json`; launch guide in `Analysis/31` section 2.
+- Research (`Analysis/31` sections 4 to 6): augmentation (artifact simulation and random erasing fit, held until the round returns; mixup, CutMix and copy-paste conflict with the geometry or the labels); open datasets (no other graded hip set; Hip-35 is synthetic; the rest private or tiny); citing articles (none used HUSJA-UA; OccuNet, *Radiology* 2026, supports in-domain self-supervised pre-training).
+
+**Next**
+- You merge PR 46 and launch the four runs; then I file and judge them by the pass rule of report 30, section 7.
+
+---
+
 ## 2026-12-10 · Step 58: why every push idea failed, what we are missing, and one last plan
 
 **Done (you)**

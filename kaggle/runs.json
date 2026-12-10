@@ -2154,5 +2154,139 @@
     "expected_minutes": 175,
     "estimate_note": "S09_segformer_b2 took 169 min; plus about 3 min of FracAtlas",
     "about": "Third seed of SegFormer-B2 (Analysis/28 section 5), then FracAtlas zero-shot. Needs the FracAtlas crops attached. Launch from main."
+  },
+  "A3_selfpretrain": {
+    "step": "59",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net last round, Analysis/30)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "slg:convnext_tiny.fb_in22k_ft_in1k:A3",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle,deletion",
+      "--seed",
+      "2026",
+      "--selfpretrain-epochs",
+      "50"
+    ],
+    "expected_minutes": 290,
+    "estimate_note": "A3_geometry_s3026 (oracle and deletion tests) took about 150 min; 50 self-pretraining epochs cost about as much as 50 training epochs (about 125 min)",
+    "about": "Last round, self-supervised arm (Analysis/30 section 5): MaskGeo-Net whose U-Net first learns, without labels, to redraw hidden patches of its fold's training x-rays (50 epochs, 60% of 32 x 32 patches hidden), then trains exactly as MaskGeo-Net seed 2026. Judged by the pass rule of Analysis/30 section 7 against S10_selfpretrain. Launch from main."
+  },
+  "S10_selfpretrain": {
+    "step": "59",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net last round, Analysis/30)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "m0:convnext_tiny.fb_in22k_ft_in1k",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion",
+      "--seed",
+      "2026",
+      "--selfpretrain-epochs",
+      "50"
+    ],
+    "expected_minutes": 280,
+    "estimate_note": "A1_m0_deletion took 148 min; plus about 125 min of self-pretraining",
+    "about": "Last round, self-supervised arm: the backbone ConvNeXt U-Net with the same self-pretraining, so that a gain of MaskGeo-Net can be told apart from a gain of the recipe (Analysis/30 section 7, criterion 3). Launch from main."
+  },
+  "A3_elr": {
+    "step": "59",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net last round, Analysis/30)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "slg:convnext_tiny.fb_in22k_ft_in1k:A3",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle,deletion",
+      "--seed",
+      "2026",
+      "--elr"
+    ],
+    "expected_minutes": 160,
+    "estimate_note": "as A3_geometry_s3026 (about 150 min); the regularisation adds almost no time",
+    "about": "Last round, noise-robust arm (Analysis/30 section 5): MaskGeo-Net trained with early-learning regularisation of its class output (Liu et al., NeurIPS 2020; beta 0.7, lambda 3). Judged by the pass rule of Analysis/30 section 7 against S10_elr. Launch from main."
+  },
+  "S10_elr": {
+    "step": "59",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net last round, Analysis/30)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "m0:convnext_tiny.fb_in22k_ft_in1k",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion",
+      "--seed",
+      "2026",
+      "--elr"
+    ],
+    "expected_minutes": 155,
+    "estimate_note": "as A1_m0_deletion (148 min)",
+    "about": "Last round, noise-robust arm: the backbone ConvNeXt U-Net with the same early-learning regularisation (Analysis/30 section 7, criterion 3). Launch from main."
   }
 }
