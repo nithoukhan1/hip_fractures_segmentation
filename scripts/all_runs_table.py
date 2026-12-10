@@ -51,6 +51,9 @@ RUNS = [  # (folder, full name, group)
     ("A3_geometry_s4026", "SLG-Net with region geometry (proposed), third seed", "Paper runs (Step 50)"),
     ("A3G_geometry_no_region", "Ablation: region geometry without region pooling", "Paper runs (Step 50)"),
     ("S09_segformer_b2_s3026", "SegFormer-B2, second seed", "Paper runs (Step 50)"),
+    ("A3A_attention_pool", "MaskGeo-Net + mask-guided attention pooling", "Push round (Step 54)"),
+    ("A3S_shape_encoder", "MaskGeo-Net + outline-shape encoder", "Push round (Step 54)"),
+    ("A3_geometry_1152", "MaskGeo-Net at 768 x 1152 input", "Push round (Step 54)"),
 ]
 
 
