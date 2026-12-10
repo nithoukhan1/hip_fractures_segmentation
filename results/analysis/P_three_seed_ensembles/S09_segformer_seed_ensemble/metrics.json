@@ -1,0 +1,11 @@
+{
+  "run": "S09_segformer_seed_ensemble",
+  "seed_ensemble_of": [
+    "S09_segformer_b2",
+    "S09_segformer_b2_s3026",
+    "S09_segformer_b2_s4026"
+  ],
+  "thresholds": {
+    "oof_youden": 0.91361644
+  }
+}

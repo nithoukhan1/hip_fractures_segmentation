@@ -1,0 +1,11 @@
+{
+  "run": "S10_backbone_seed_ensemble",
+  "seed_ensemble_of": [
+    "S10_m0_convnext_unet",
+    "S10_m0_convnext_unet_s3026",
+    "S10_m0_convnext_unet_s4026"
+  ],
+  "thresholds": {
+    "oof_youden": 0.33153922
+  }
+}

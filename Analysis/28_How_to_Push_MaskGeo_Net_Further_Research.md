@@ -2,6 +2,7 @@
 
 **Date:** 10 December 2026 · **Step:** 56
 **Your question (10 December):** "we are still level with SegFormer-B2 and its backbone … we need and must push hard … attention or a better feature extractor, DySample? some new novel approach which fits us, and why?"
+**Result:** the final round ran on 10 December; neither candidate passed. See report 29.
 **Builds on:** reports 14, 16–19, 26 and 27; the all-runs table `results/analysis/all_runs_table/` (44 five-fold runs).
 
 ---

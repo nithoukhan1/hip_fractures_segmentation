@@ -4,6 +4,67 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-10 · Step 59: last round built and checked; launch guide; datasets, augmentation and citing articles
+
+**Done (you)**
+- Chose all four runs of report 30 (`A3_selfpretrain`, `S10_selfpretrain`, `A3_elr`, `S10_elr`); put the write-up on hold; asked about augmentation, open datasets and the 25 citing articles.
+
+**Done (me)**
+- Built self-supervised pre-training (masked image modelling of the whole U-Net on each fold's training x-rays, mask re-applied after every encoder stage) and early-learning regularisation (NeurIPS 2020) as two training options, for both MaskGeo-Net and the backbone.
+- Checks: 6 new unit tests (no leak under hidden patches; only encoder and decoder change; the ELR term equals the paper's formula); 34 pass; CPU end-to-end run of all four runs passes; without the options, predictions are byte-identical to `main`.
+- Four runs added to `kaggle/runs.json`; launch guide in `Analysis/31` section 2.
+- Research (`Analysis/31` sections 4 to 6): augmentation (artifact simulation and random erasing fit, held until the round returns; mixup, CutMix and copy-paste conflict with the geometry or the labels); open datasets (no other graded hip set; Hip-35 is synthetic; the rest private or tiny); citing articles (none used HUSJA-UA; OccuNet, *Radiology* 2026, supports in-domain self-supervised pre-training).
+
+**Next**
+- You merge PR 46 and launch the four runs; then I file and judge them by the pass rule of report 30, section 7.
+
+---
+
+## 2026-12-10 · Step 58: why every push idea failed, what we are missing, and one last plan
+
+**Done (you)**
+- Asked why each idea of the push phase failed, and for deep research on how MaskGeo-Net can beat its backbone (architecture, training or data level, including completely new directions such as unsupervised learning).
+
+**Done (me)**
+- Explained the six failures one by one (`Analysis/30` section 1): each changed how the network reads the same image with the same labels; none added information.
+- New headroom analysis over the 38 strong five-fold runs (`scripts/headroom_check.py`, `results/analysis/P_headroom_check/`):
+  - 62 femurs are wrong in at least 90% of runs; MaskGeo-Net and the backbone share them all;
+  - they are the decisions specialists disagree on (stable against unstable trochanteric 22, neck against trochanteric 17, Garden grade 9);
+  - the majority vote of all 38 networks reaches only .844, while significance over the backbone needs about .847.
+- Missing information: lateral view, CT-confirmed or second-reader labels, patient identifiers, more graded images; none is in the dataset.
+- Literature: architecture level exhausted; two untried training directions (early-learning regularisation, NeurIPS 2020; self-supervised masked-image pre-training on our own x-rays, CVPR 2023 / ICLR 2023); semi-supervised learning blocked (no openly downloadable adult hip x-rays).
+- Proposed one last round (4 runs, about 14 GPU h; each recipe on both MaskGeo-Net and the backbone), pass rule fixed in `Analysis/30` section 7, honest odds about 1 in 12; and writing in parallel with the interpretable-by-design framing.
+
+**Next**
+- Your choice on the decision card. If approved: build and check the code, then you launch the four runs.
+
+---
+
+## 2026-12-10 · Step 57: final round filed (neither passes); fair three-seed comparison
+
+**Done (you)**
+- Ran the five final-round runs on Kaggle and sent the zips and notebooks: MaskGeo-Net with DySample (`A3D_dysample`), MaskGeo-Net with a dual encoder (`A3F_dual_encoder`), the backbone with seeds 3026 and 4026, and SegFormer-B2 with seed 4026.
+
+**Done (me)**
+- Checked and filed all five runs (exit code 0, five folds each; register lines 69–73). The three baseline runs also ran on FracAtlas.
+- Judged both candidates against the pass rule fixed in report 28. **Neither passes:**
+  - MaskGeo-Net with DySample: out-of-fold macro-F1 .834 (needs .850); against the backbone +.008, p = .54.
+  - MaskGeo-Net with a dual encoder: .793; significantly lower than MaskGeo-Net (p = .002).
+  - By the hard stop of report 28, the architecture search is closed. MaskGeo-Net stays unchanged; both candidates go in the supplement as extensions examined.
+- Redid the comparison with three seeds of the backbone and SegFormer-B2 (the rule of report 22, seed-matched):
+  - Mean out-of-fold macro-F1: MaskGeo-Net .829 ± .008, backbone .822 ± .003, SegFormer-B2 .812 ± .008.
+  - Verdicts unchanged: significantly better than 5 of 10 baselines on macro-F1 and 7 of 10 on accuracy; numerically higher than SegFormer-B2; comparable with the backbone.
+  - Three-seed ensembles: backbone .841, MaskGeo-Net .834 (not significant). Reported honestly.
+  - Region deletion against the new backbone seeds: +15.3 and +19.0 points (p < .001 both).
+  - FracAtlas, mean of three seeds: specificity .82 (MaskGeo-Net) against .67 (backbone) and .93 (SegFormer-B2).
+  - Test set, one model per fold, mean of three seeds: macro-F1 .789 (MaskGeo-Net), .784 (SegFormer-B2), .765 (backbone).
+- Wrote `Analysis/29`; new script `scripts/three_seed_rule.py`; `scripts/push_round_table.py` now also builds the final-round table; full tables, FracAtlas table and all-runs table regenerated with the new seeds.
+
+**Next**
+- Paper work: journal short list, Kaggle figures run (overlays, Grad-CAM, deletion example), confusion matrices and ROC curves, manuscript.
+
+---
+
 ## 2026-12-10 · Step 56: 100-epoch run filed (fails); research on how to push MaskGeo-Net further, and a final plan
 
 **Done (you)**

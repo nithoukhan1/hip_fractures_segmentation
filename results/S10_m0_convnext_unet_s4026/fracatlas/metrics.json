@@ -1,0 +1,61 @@
+{
+  "runs": {
+    "S10_m0_convnext_unet_s4026": {
+      "n": 148,
+      "n_fractured": 23,
+      "n_images": 82,
+      "n_patient_groups": 63,
+      "threshold": 0.05222903,
+      "tp": 22,
+      "fn": 1,
+      "tn": 85,
+      "fp": 40,
+      "accuracy": 0.722972972972973,
+      "accuracy_ci": [
+        0.6423030132884148,
+        0.7971014492753623
+      ],
+      "sensitivity": 0.9565217391304348,
+      "sensitivity_ci": [
+        0.8461538461538461,
+        1.0
+      ],
+      "specificity": 0.68,
+      "specificity_ci": [
+        0.5908904619970194,
+        0.765625
+      ],
+      "precision": 0.3548387096774194,
+      "f1": 0.5176470588235295,
+      "auc": {
+        "auc": 0.9631304347826087,
+        "se": 0.020393807886675618,
+        "lo": 0.9231593058170956,
+        "hi": 1.0
+      },
+      "dice": {
+        "estimate": 0.48005317677944925,
+        "lo": 0.3940102697688679,
+        "hi": 0.6116692640073447
+      },
+      "iou": 0.34420106434411313,
+      "hd95_median": 117.6746539160259,
+      "hd95_iqr": [
+        74.35550199621053,
+        158.79222741607668
+      ],
+      "pointing_game": {
+        "hits": 14,
+        "n": 23
+      }
+    }
+  },
+  "done": [
+    "S10_m0_convnext_unet_s4026"
+  ],
+  "failed": {},
+  "minutes": 0.93,
+  "crops": "/kaggle/input/datasets/utopianstar/hipfx-geometry/FracAtlas_kaggle_geometry/crops",
+  "n_hips": 148,
+  "device": "cuda:0"
+}

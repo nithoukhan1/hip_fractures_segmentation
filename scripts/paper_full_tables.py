@@ -36,9 +36,18 @@ BASELINES = [
     ("S08_deeplabv3p_r34", "ResNet-34 DeepLabV3+"),
     ("S09_segformer_b2", "SegFormer-B2, seed 2026"),
     ("S09_segformer_b2_s3026", "SegFormer-B2, seed 3026"),
-    ("S10_m0_convnext_unet", "ConvNeXt U-Net (backbone)"),
-    ("A1_m0_deletion", "ConvNeXt U-Net, second training"),
+    ("S09_segformer_b2_s4026", "SegFormer-B2, seed 4026"),
+    ("S10_m0_convnext_unet", "ConvNeXt U-Net (backbone), seed 2026"),
+    ("S10_m0_convnext_unet_s3026", "ConvNeXt U-Net (backbone), seed 3026"),
+    ("S10_m0_convnext_unet_s4026", "ConvNeXt U-Net (backbone), seed 4026"),
+    ("A1_m0_deletion", "ConvNeXt U-Net, seed 2026, second training"),
 ]
+# three-seed groups of the two strongest baselines (Step 57, Analysis/29): mean +- SD rows and seed ensembles
+SEEDED = [("ConvNeXt U-Net (backbone)", ["S10_m0_convnext_unet", "S10_m0_convnext_unet_s3026",
+                                          "S10_m0_convnext_unet_s4026"], "S10_backbone_seed_ensemble"),
+          ("SegFormer-B2", ["S09_segformer_b2", "S09_segformer_b2_s3026", "S09_segformer_b2_s4026"],
+           "S09_segformer_seed_ensemble")]
+THREE_SEED_ENS = RES / "analysis" / "P_three_seed_ensembles" / "stats.json"
 CHAIN = [
     ("S06_convnext_tiny", "1. ConvNeXt-Tiny classifier (no segmentation)"),
     ("S10_m0_convnext_unet", "2. + decoder and mask loss = ConvNeXt U-Net (backbone)"),
@@ -159,6 +168,15 @@ def main() -> None:
             p = load(r)[part]
             entries.append((name, values(p, r), None))
             data[part][r] = {k: p.get(k) for k, _, _ in METRICS}
+        for gname, runs, ens in SEEDED:
+            raw, cells = mean_sd([load(r)[part] for r in runs])
+            entries.append((f"{gname}, mean ± SD of 3 seeds", raw, cells))
+            data[part][f"{gname} mean"] = dict(zip([k for k, _, _ in METRICS], raw))
+            if part != "test_models_mean":
+                iv = json.loads(THREE_SEED_ENS.read_text())["intervals"][ens][part]
+                se = {k: v["estimate"] for k, v in iv.items() if isinstance(v, dict) and "estimate" in v}
+                entries.append((f"{gname}, three-seed ensemble (secondary)", values(se), None))
+                data[part][ens] = {k: se.get(k) for k, _, _ in METRICS}
         md += [f"## {title}", "", model_table(entries), ""]
         if part == "test_models_mean":
             md += ["The article's own published row on this test set: AUC 0.981, 6-class accuracy 86.19%, "

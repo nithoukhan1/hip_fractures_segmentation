@@ -55,6 +55,11 @@ RUNS = [  # (folder, full name, group)
     ("A3S_shape_encoder", "MaskGeo-Net + outline-shape encoder", "Push round (Step 54)"),
     ("A3_geometry_1152", "MaskGeo-Net at 768 x 1152 input", "Push round (Step 54)"),
     ("A3_geometry_e100", "MaskGeo-Net trained 100 epochs", "Push round (Step 54)"),
+    ("A3D_dysample", "MaskGeo-Net + DySample upsampling", "Final round (Step 56)"),
+    ("A3F_dual_encoder", "MaskGeo-Net + SegFormer encoder (dual encoder)", "Final round (Step 56)"),
+    ("S10_m0_convnext_unet_s3026", "ConvNeXt U-Net, seed 3026", "Final round (Step 56)"),
+    ("S10_m0_convnext_unet_s4026", "ConvNeXt U-Net, seed 4026", "Final round (Step 56)"),
+    ("S09_segformer_b2_s4026", "SegFormer-B2, third seed", "Final round (Step 56)"),
 ]
 
 

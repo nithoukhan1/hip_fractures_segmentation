@@ -49,3 +49,8 @@ Out of fold: 1,043 femurs (701 x-rays) of the released training set, 5 folds gro
 | MaskGeo-Net + outline-shape encoder | Push round (Step 54) | 0.995 | 88.4% | 0.820 | 0.770 | 0.794 | **0.995** | 86.2% | 0.746 | **0.998** | 84.8% | 0.758 | 0.757 |
 | MaskGeo-Net at 768 x 1152 input | Push round (Step 54) | 0.996 | 87.9% | 0.817 | 0.767 | 0.794 | **0.998** | 86.2% | 0.750 | **0.999** | **86.7%** | 0.809 | 0.767 |
 | MaskGeo-Net trained 100 epochs | Push round (Step 54) | 0.993 | 87.3% | 0.810 | 0.772 | 0.801 | **0.997** | 85.5% | 0.749 | **0.999** | **86.7%** | 0.780 | 0.745 |
+| MaskGeo-Net + DySample upsampling | Final round (Step 56) | 0.997 | 89.1% | 0.834 | 0.771 | 0.801 | **0.997** | **86.5%** | 0.754 | **0.998** | **87.6%** | 0.791 | 0.763 |
+| MaskGeo-Net + SegFormer encoder (dual encoder) | Final round (Step 56) | 0.995 | 87.2% | 0.793 | 0.767 | 0.793 | **0.999** | 85.9% | 0.744 | **0.999** | **88.1%** | 0.818 | 0.746 |
+| ConvNeXt U-Net, seed 3026 | Final round (Step 56) | 0.995 | 88.0% | 0.822 | 0.777 | 0.805 | **0.997** | 84.6% | 0.748 | **0.998** | 85.7% | 0.770 | 0.751 |
+| ConvNeXt U-Net, seed 4026 | Final round (Step 56) | 0.997 | 88.1% | 0.820 | 0.780 | 0.800 | **0.999** | 85.3% | 0.748 | **0.999** | **86.7%** | 0.789 | 0.751 |
+| SegFormer-B2, third seed | Final round (Step 56) | 0.992 | 87.7% | 0.816 | 0.769 | 0.791 | **0.996** | 85.8% | 0.739 | **0.996** | 84.3% | 0.759 | 0.755 |

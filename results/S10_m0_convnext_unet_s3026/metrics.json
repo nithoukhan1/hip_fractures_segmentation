@@ -1,0 +1,1602 @@
+{
+  "run": "S10_m0_convnext_unet_s3026",
+  "net": "m0:convnext_tiny.fb_in22k_ft_in1k",
+  "gpu": "Tesla T4 x2",
+  "folds_requested": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "folds_completed": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "folds_skipped_time_guard": [],
+  "folds_failed": [],
+  "minutes_total": 151.4,
+  "micro_batch": 16,
+  "accumulation": 1,
+  "thresholds": {
+    "oof_youden": 0.11468393,
+    "plain": 0.5
+  },
+  "oof": {
+    "n": 1043,
+    "threshold": 0.114684,
+    "auc_fracture": 0.9950615783503484,
+    "fracture_sensitivity": 0.9661764705882353,
+    "fracture_specificity": 0.9944903581267218,
+    "fracture_ppv": 0.9969650986342944,
+    "fracture_npv": 0.9401041666666666,
+    "fracture_accuracy": 0.9760306807286673,
+    "fracture_f1": 0.9813293502613891,
+    "fracture_tp": 657,
+    "fracture_tn": 361,
+    "fracture_fp": 2,
+    "fracture_fn": 23,
+    "accuracy_6class": 0.8801534036433365,
+    "macro_f1": 0.8220597533731165,
+    "balanced_accuracy": 0.8003360348625556,
+    "kappa": 0.8417854009336936,
+    "garden12_recall": 0.5964912280701754,
+    "garden12_detected": 0.8596491228070176,
+    "errors": {
+      "detection": 25,
+      "location": 40,
+      "grade": 60
+    },
+    "per_class": {
+      "NF": {
+        "precision": 0.9401041666666666,
+        "recall": 0.9944903581267218,
+        "f1": 0.9665327978580991,
+        "support": 363
+      },
+      "2AB": {
+        "precision": 0.8095238095238095,
+        "recall": 0.5964912280701754,
+        "f1": 0.6868686868686869,
+        "support": 57
+      },
+      "2CD": {
+        "precision": 0.916,
+        "recall": 0.9015748031496063,
+        "f1": 0.9087301587301587,
+        "support": 254
+      },
+      "3AB": {
+        "precision": 0.7058823529411765,
+        "recall": 0.8059701492537313,
+        "f1": 0.7526132404181185,
+        "support": 134
+      },
+      "3CDE": {
+        "precision": 0.8655913978494624,
+        "recall": 0.8090452261306532,
+        "f1": 0.8363636363636363,
+        "support": 199
+      },
+      "4": {
+        "precision": 0.8928571428571429,
+        "recall": 0.6944444444444444,
+        "f1": 0.78125,
+        "support": 36
+      }
+    },
+    "confusion_matrix": [
+      [
+        361,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        34,
+        9,
+        6,
+        0,
+        0
+      ],
+      [
+        8,
+        6,
+        229,
+        11,
+        0,
+        0
+      ],
+      [
+        4,
+        1,
+        2,
+        108,
+        19,
+        0
+      ],
+      [
+        0,
+        1,
+        8,
+        26,
+        161,
+        3
+      ],
+      [
+        3,
+        0,
+        0,
+        2,
+        6,
+        25
+      ]
+    ],
+    "dice_fractured_mean": 0.7773987661764706,
+    "dice_fractured_median": 0.823126,
+    "dice_detected_mean": 0.8046136392694064,
+    "iou_fractured_mean": 0.6609551,
+    "nsd2_fractured_mean": 0.05649541617647059,
+    "hd95_detected_median": 60.261732788283865,
+    "n_fractured": 680,
+    "n_fractured_missed": 23,
+    "dice_per_class": {
+      "2AB": 0.6153779122807017,
+      "2CD": 0.7686098149606299,
+      "3AB": 0.7828055074626866,
+      "3CDE": 0.8538761155778893,
+      "4": 0.6530678333333334
+    },
+    "nsd10_fractured_mean": 0.24997791029411767,
+    "nsd20_fractured_mean": 0.4564871235294118,
+    "ece_derived": 0.10961889358391454,
+    "brier_derived": 0.22587201839319548
+  },
+  "oof_per_fold": {
+    "0": {
+      "n": 208,
+      "threshold": 0.114684,
+      "auc_fracture": 0.9983660130718954,
+      "fracture_sensitivity": 0.9485294117647058,
+      "fracture_specificity": 1.0,
+      "fracture_ppv": 1.0,
+      "fracture_npv": 0.9113924050632911,
+      "fracture_accuracy": 0.9663461538461539,
+      "fracture_f1": 0.9735849056603774,
+      "fracture_tp": 129,
+      "fracture_tn": 72,
+      "fracture_fp": 0,
+      "fracture_fn": 7,
+      "accuracy_6class": 0.8846153846153846,
+      "macro_f1": 0.817386403241905,
+      "balanced_accuracy": 0.7889551443473013,
+      "kappa": 0.8472506961231296,
+      "garden12_recall": 0.7272727272727273,
+      "garden12_detected": 0.8181818181818182,
+      "dice_fractured_mean": 0.7532451470588235,
+      "dice_fractured_median": 0.8172765,
+      "dice_detected_mean": 0.7941189147286821,
+      "iou_fractured_mean": 0.6390491397058824,
+      "nsd2_fractured_mean": 0.05374671323529412,
+      "hd95_detected_median": 60.36445290137795,
+      "n_fractured": 136,
+      "n_fractured_missed": 7,
+      "nsd10_fractured_mean": 0.24512528676470585,
+      "nsd20_fractured_mean": 0.4499440294117647,
+      "ece_derived": 0.10440795941651551,
+      "brier_derived": 0.2135017966097099
+    },
+    "1": {
+      "n": 209,
+      "threshold": 0.114684,
+      "auc_fracture": 0.9936543110394843,
+      "fracture_sensitivity": 0.9558823529411765,
+      "fracture_specificity": 0.9863013698630136,
+      "fracture_ppv": 0.9923664122137404,
+      "fracture_npv": 0.9230769230769231,
+      "fracture_accuracy": 0.9665071770334929,
+      "fracture_f1": 0.9737827715355806,
+      "fracture_tp": 130,
+      "fracture_tn": 72,
+      "fracture_fp": 1,
+      "fracture_fn": 6,
+      "accuracy_6class": 0.8803827751196173,
+      "macro_f1": 0.8229232712022881,
+      "balanced_accuracy": 0.7895029049004338,
+      "kappa": 0.8415514313440078,
+      "garden12_recall": 0.45454545454545453,
+      "garden12_detected": 0.9090909090909091,
+      "dice_fractured_mean": 0.7678463088235294,
+      "dice_fractured_median": 0.8198435,
+      "dice_detected_mean": 0.8032853692307692,
+      "iou_fractured_mean": 0.6522746544117647,
+      "nsd2_fractured_mean": 0.05367685294117647,
+      "hd95_detected_median": 62.14278228155382,
+      "n_fractured": 136,
+      "n_fractured_missed": 6,
+      "nsd10_fractured_mean": 0.2442508529411765,
+      "nsd20_fractured_mean": 0.44472344852941176,
+      "ece_derived": 0.11917943736190992,
+      "brier_derived": 0.23433364697380332
+    },
+    "2": {
+      "n": 209,
+      "threshold": 0.114684,
+      "auc_fracture": 0.9950644641418211,
+      "fracture_sensitivity": 0.9852941176470589,
+      "fracture_specificity": 0.9863013698630136,
+      "fracture_ppv": 0.9925925925925926,
+      "fracture_npv": 0.972972972972973,
+      "fracture_accuracy": 0.9856459330143541,
+      "fracture_f1": 0.988929889298893,
+      "fracture_tp": 134,
+      "fracture_tn": 72,
+      "fracture_fp": 1,
+      "fracture_fn": 2,
+      "accuracy_6class": 0.8564593301435407,
+      "macro_f1": 0.7946203817510723,
+      "balanced_accuracy": 0.7775209961047994,
+      "kappa": 0.8104766798657922,
+      "garden12_recall": 0.4166666666666667,
+      "garden12_detected": 0.9166666666666666,
+      "dice_fractured_mean": 0.7894967426470589,
+      "dice_fractured_median": 0.8166775,
+      "dice_detected_mean": 0.8012802761194031,
+      "iou_fractured_mean": 0.6692187647058824,
+      "nsd2_fractured_mean": 0.05670938235294118,
+      "hd95_detected_median": 61.43428220484998,
+      "n_fractured": 136,
+      "n_fractured_missed": 2,
+      "nsd10_fractured_mean": 0.24225936764705883,
+      "nsd20_fractured_mean": 0.44449197794117645,
+      "ece_derived": 0.1266961615348654,
+      "brier_derived": 0.2484930524978341
+    },
+    "3": {
+      "n": 209,
+      "threshold": 0.114684,
+      "auc_fracture": 0.9953365774533658,
+      "fracture_sensitivity": 0.948905109489051,
+      "fracture_specificity": 1.0,
+      "fracture_ppv": 1.0,
+      "fracture_npv": 0.9113924050632911,
+      "fracture_accuracy": 0.9665071770334929,
+      "fracture_f1": 0.9737827715355806,
+      "fracture_tp": 130,
+      "fracture_tn": 72,
+      "fracture_fp": 0,
+      "fracture_fn": 7,
+      "accuracy_6class": 0.861244019138756,
+      "macro_f1": 0.8040268932896656,
+      "balanced_accuracy": 0.808761282290694,
+      "kappa": 0.817818389491719,
+      "garden12_recall": 0.5833333333333334,
+      "garden12_detected": 0.75,
+      "dice_fractured_mean": 0.773787605839416,
+      "dice_fractured_median": 0.82379,
+      "dice_detected_mean": 0.8154530923076923,
+      "iou_fractured_mean": 0.6608929343065693,
+      "nsd2_fractured_mean": 0.05729739416058394,
+      "hd95_detected_median": 58.61125674500258,
+      "n_fractured": 137,
+      "n_fractured_missed": 7,
+      "nsd10_fractured_mean": 0.2515386496350365,
+      "nsd20_fractured_mean": 0.4520461386861313,
+      "ece_derived": 0.13617655087533817,
+      "brier_derived": 0.26388832264769707
+    },
+    "4": {
+      "n": 208,
+      "threshold": 0.114684,
+      "auc_fracture": 0.9971588026382547,
+      "fracture_sensitivity": 0.9925925925925926,
+      "fracture_specificity": 1.0,
+      "fracture_ppv": 1.0,
+      "fracture_npv": 0.9864864864864865,
+      "fracture_accuracy": 0.9951923076923077,
+      "fracture_f1": 0.9962825278810409,
+      "fracture_tp": 134,
+      "fracture_tn": 73,
+      "fracture_fp": 0,
+      "fracture_fn": 1,
+      "accuracy_6class": 0.9182692307692307,
+      "macro_f1": 0.8568483183698051,
+      "balanced_accuracy": 0.8390708674042008,
+      "kappa": 0.8922214094123384,
+      "garden12_recall": 0.8181818181818182,
+      "garden12_detected": 0.9090909090909091,
+      "dice_fractured_mean": 0.8028315851851853,
+      "dice_fractured_median": 0.834671,
+      "dice_detected_mean": 0.8088228656716419,
+      "iou_fractured_mean": 0.6835062814814815,
+      "nsd2_fractured_mean": 0.06107451111111112,
+      "hd95_detected_median": 58.81453629885428,
+      "n_fractured": 135,
+      "n_fractured_missed": 1,
+      "nsd10_fractured_mean": 0.2668278148148148,
+      "nsd20_fractured_mean": 0.4915202740740741,
+      "ece_derived": 0.08751174839581867,
+      "brier_derived": 0.16881106666510715
+    }
+  },
+  "test_models_mean": {
+    "n": 210.0,
+    "threshold": 0.11468399999999998,
+    "auc_fracture": 0.9974748010610079,
+    "fracture_sensitivity": 0.9682758620689654,
+    "fracture_specificity": 0.9846153846153847,
+    "fracture_ppv": 0.993026418026418,
+    "fracture_npv": 0.9336677156258826,
+    "fracture_accuracy": 0.9733333333333333,
+    "fracture_f1": 0.9804229993639917,
+    "fracture_tp": 140.4,
+    "fracture_tn": 64.0,
+    "fracture_fp": 1.0,
+    "fracture_fn": 4.6,
+    "accuracy_6class": 0.8457142857142858,
+    "macro_f1": 0.7581421123095173,
+    "balanced_accuracy": 0.7414312801418254,
+    "kappa": 0.8024314754540869,
+    "garden12_recall": 0.2625,
+    "garden12_detected": 0.8,
+    "dice_fractured_mean": 0.7239439103448276,
+    "dice_fractured_median": 0.7592274,
+    "dice_detected_mean": 0.7476959004983571,
+    "iou_fractured_mean": 0.5919623048275862,
+    "nsd2_fractured_mean": 0.04229018068965518,
+    "hd95_detected_median": 68.7865946991666,
+    "n_fractured": 145.0,
+    "n_fractured_missed": 4.6,
+    "nsd10_fractured_mean": 0.18878828137931034,
+    "nsd20_fractured_mean": 0.35668346482758617,
+    "ece_derived": 0.13891209125280324,
+    "brier_derived": 0.28123240360377244
+  },
+  "test_models_sd": {
+    "n": 0.0,
+    "threshold": 1.5515838457795457e-17,
+    "auc_fracture": 0.0025490702379535432,
+    "fracture_sensitivity": 0.012528208361782691,
+    "fracture_specificity": 0.015384615384615385,
+    "fracture_ppv": 0.006968818782221747,
+    "fracture_npv": 0.02360627943617034,
+    "fracture_accuracy": 0.0054294067861863525,
+    "fracture_f1": 0.0041267276303797295,
+    "fracture_tp": 1.816590212458495,
+    "fracture_tn": 1.0,
+    "fracture_fp": 1.0,
+    "fracture_fn": 1.816590212458495,
+    "accuracy_6class": 0.01241752839086218,
+    "macro_f1": 0.02896669565044447,
+    "balanced_accuracy": 0.02282125611849888,
+    "kappa": 0.015874797251593444,
+    "garden12_recall": 0.05229125165837972,
+    "garden12_detected": 0.05229125165837972,
+    "dice_fractured_mean": 0.0066547529674716955,
+    "dice_fractured_median": 0.0079747512374995,
+    "dice_detected_mean": 0.0038971736785557392,
+    "iou_fractured_mean": 0.005131433636628294,
+    "nsd2_fractured_mean": 0.0011870241457534317,
+    "hd95_detected_median": 1.1335068944458764,
+    "n_fractured": 0.0,
+    "n_fractured_missed": 1.816590212458495,
+    "nsd10_fractured_mean": 0.0033140462941718737,
+    "nsd20_fractured_mean": 0.005441429768033626,
+    "ece_derived": 0.007889416152499263,
+    "brier_derived": 0.0154064088627686
+  },
+  "test_ensemble": {
+    "n": 210,
+    "threshold": 0.114684,
+    "auc_fracture": 0.9983023872679045,
+    "fracture_sensitivity": 0.9862068965517241,
+    "fracture_specificity": 0.9538461538461539,
+    "fracture_ppv": 0.9794520547945206,
+    "fracture_npv": 0.96875,
+    "fracture_accuracy": 0.9761904761904762,
+    "fracture_f1": 0.9828178694158075,
+    "fracture_tp": 143,
+    "fracture_tn": 62,
+    "fracture_fp": 3,
+    "fracture_fn": 2,
+    "accuracy_6class": 0.8571428571428571,
+    "macro_f1": 0.7697119555954944,
+    "balanced_accuracy": 0.7616529304029305,
+    "kappa": 0.8177452483582608,
+    "garden12_recall": 0.1875,
+    "garden12_detected": 0.875,
+    "errors": {
+      "detection": 5,
+      "location": 6,
+      "grade": 19
+    },
+    "per_class": {
+      "NF": {
+        "precision": 0.96875,
+        "recall": 0.9538461538461539,
+        "f1": 0.9612403100775193,
+        "support": 65
+      },
+      "2AB": {
+        "precision": 0.75,
+        "recall": 0.1875,
+        "f1": 0.3,
+        "support": 16
+      },
+      "2CD": {
+        "precision": 0.7454545454545455,
+        "recall": 1.0,
+        "f1": 0.8541666666666666,
+        "support": 41
+      },
+      "3AB": {
+        "precision": 0.7555555555555555,
+        "recall": 1.0,
+        "f1": 0.8607594936708861,
+        "support": 34
+      },
+      "3CDE": {
+        "precision": 0.9411764705882353,
+        "recall": 0.7619047619047619,
+        "f1": 0.8421052631578947,
+        "support": 42
+      },
+      "4": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "f1": 0.8,
+        "support": 12
+      }
+    },
+    "confusion_matrix": [
+      [
+        62,
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        3,
+        10,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        41,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        34,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        9,
+        32,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        2,
+        8
+      ]
+    ],
+    "dice_fractured_mean": 0.7405416534257863,
+    "dice_fractured_median": 0.7564557495696167,
+    "dice_detected_mean": 0.7508988793478253,
+    "iou_fractured_mean": 0.6068044642199857,
+    "nsd2_fractured_mean": 0.0457924246738319,
+    "hd95_detected_median": 67.66276300976261,
+    "n_fractured": 145,
+    "n_fractured_missed": 2,
+    "dice_per_class": {
+      "2AB": 0.6016387451885714,
+      "2CD": 0.6947749273158679,
+      "3AB": 0.7607837105000548,
+      "3CDE": 0.8422723371419546,
+      "4": 0.6687052905672765
+    },
+    "nsd10_fractured_mean": 0.19707329407350252,
+    "nsd20_fractured_mean": 0.37060900168989014,
+    "ece_derived": 0.08614431209261586,
+    "brier_derived": 0.22266572898523926
+  },
+  "at_threshold_0.5": {
+    "oof": {
+      "n": 1043,
+      "threshold": 0.5,
+      "auc_fracture": 0.9950615783503484,
+      "fracture_sensitivity": 0.961764705882353,
+      "fracture_specificity": 0.9944903581267218,
+      "fracture_ppv": 0.9969512195121951,
+      "fracture_npv": 0.9328165374677002,
+      "fracture_accuracy": 0.9731543624161074,
+      "fracture_f1": 0.9790419161676647,
+      "fracture_tp": 654,
+      "fracture_tn": 361,
+      "fracture_fp": 2,
+      "fracture_fn": 26,
+      "accuracy_6class": 0.87823585810163,
+      "macro_f1": 0.8173415052397011,
+      "balanced_accuracy": 0.7944880816461812,
+      "kappa": 0.8390897451159989,
+      "garden12_recall": 0.5614035087719298,
+      "garden12_detected": 0.8245614035087719,
+      "errors": {
+        "detection": 28,
+        "location": 39,
+        "grade": 60
+      },
+      "per_class": {
+        "NF": {
+          "precision": 0.9328165374677002,
+          "recall": 0.9944903581267218,
+          "f1": 0.9626666666666667,
+          "support": 363
+        },
+        "2AB": {
+          "precision": 0.8,
+          "recall": 0.5614035087719298,
+          "f1": 0.6597938144329897,
+          "support": 57
+        },
+        "2CD": {
+          "precision": 0.916,
+          "recall": 0.9015748031496063,
+          "f1": 0.9087301587301587,
+          "support": 254
+        },
+        "3AB": {
+          "precision": 0.7105263157894737,
+          "recall": 0.8059701492537313,
+          "f1": 0.7552447552447553,
+          "support": 134
+        },
+        "3CDE": {
+          "precision": 0.8655913978494624,
+          "recall": 0.8090452261306532,
+          "f1": 0.8363636363636363,
+          "support": 199
+        },
+        "4": {
+          "precision": 0.8928571428571429,
+          "recall": 0.6944444444444444,
+          "f1": 0.78125,
+          "support": 36
+        }
+      },
+      "confusion_matrix": [
+        [
+          361,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          32,
+          9,
+          6,
+          0,
+          0
+        ],
+        [
+          8,
+          6,
+          229,
+          11,
+          0,
+          0
+        ],
+        [
+          4,
+          1,
+          2,
+          108,
+          19,
+          0
+        ],
+        [
+          0,
+          1,
+          8,
+          26,
+          161,
+          3
+        ],
+        [
+          4,
+          0,
+          0,
+          1,
+          6,
+          25
+        ]
+      ],
+      "dice_fractured_mean": 0.7754308029411765,
+      "dice_fractured_median": 0.823126,
+      "dice_detected_mean": 0.8062583272171254,
+      "iou_fractured_mean": 0.6594981529411765,
+      "nsd2_fractured_mean": 0.056403479411764705,
+      "hd95_detected_median": 60.040816798812244,
+      "n_fractured": 680,
+      "n_fractured_missed": 26,
+      "dice_per_class": {
+        "2AB": 0.5926387192982455,
+        "2CD": 0.7686098149606299,
+        "3AB": 0.7828055074626866,
+        "3CDE": 0.8538761155778893,
+        "4": 0.6518989166666667
+      },
+      "nsd10_fractured_mean": 0.24928128088235293,
+      "nsd20_fractured_mean": 0.45507940588235296,
+      "ece_derived": 0.10961889358391454,
+      "brier_derived": 0.22587201839319548
+    },
+    "oof_per_fold": {
+      "0": {
+        "n": 208,
+        "threshold": 0.5,
+        "auc_fracture": 0.9983660130718954,
+        "fracture_sensitivity": 0.9411764705882353,
+        "fracture_specificity": 1.0,
+        "fracture_ppv": 1.0,
+        "fracture_npv": 0.9,
+        "fracture_accuracy": 0.9615384615384616,
+        "fracture_f1": 0.9696969696969697,
+        "fracture_tp": 128,
+        "fracture_tn": 72,
+        "fracture_fp": 0,
+        "fracture_fn": 8,
+        "accuracy_6class": 0.8846153846153846,
+        "macro_f1": 0.8185441624404027,
+        "balanced_accuracy": 0.7889551443473013,
+        "kappa": 0.8470400784409854,
+        "garden12_recall": 0.7272727272727273,
+        "garden12_detected": 0.8181818181818182,
+        "dice_fractured_mean": 0.7529357279411765,
+        "dice_fractured_median": 0.8172765,
+        "dice_detected_mean": 0.7999942109375,
+        "iou_fractured_mean": 0.6388911029411765,
+        "nsd2_fractured_mean": 0.0536754705882353,
+        "hd95_detected_median": 60.0,
+        "n_fractured": 136,
+        "n_fractured_missed": 8,
+        "nsd10_fractured_mean": 0.24437727205882354,
+        "nsd20_fractured_mean": 0.4476847205882353,
+        "ece_derived": 0.10440795941651551,
+        "brier_derived": 0.2135017966097099
+      },
+      "1": {
+        "n": 209,
+        "threshold": 0.5,
+        "auc_fracture": 0.9936543110394843,
+        "fracture_sensitivity": 0.9558823529411765,
+        "fracture_specificity": 0.9863013698630136,
+        "fracture_ppv": 0.9923664122137404,
+        "fracture_npv": 0.9230769230769231,
+        "fracture_accuracy": 0.9665071770334929,
+        "fracture_f1": 0.9737827715355806,
+        "fracture_tp": 130,
+        "fracture_tn": 72,
+        "fracture_fp": 1,
+        "fracture_fn": 6,
+        "accuracy_6class": 0.8803827751196173,
+        "macro_f1": 0.8229232712022881,
+        "balanced_accuracy": 0.7895029049004338,
+        "kappa": 0.8415514313440078,
+        "garden12_recall": 0.45454545454545453,
+        "garden12_detected": 0.9090909090909091,
+        "dice_fractured_mean": 0.7678463088235294,
+        "dice_fractured_median": 0.8198435,
+        "dice_detected_mean": 0.8032853692307692,
+        "iou_fractured_mean": 0.6522746544117647,
+        "nsd2_fractured_mean": 0.05367685294117647,
+        "hd95_detected_median": 62.14278228155382,
+        "n_fractured": 136,
+        "n_fractured_missed": 6,
+        "nsd10_fractured_mean": 0.2442508529411765,
+        "nsd20_fractured_mean": 0.44472344852941176,
+        "ece_derived": 0.11917943736190992,
+        "brier_derived": 0.23433364697380332
+      },
+      "2": {
+        "n": 209,
+        "threshold": 0.5,
+        "auc_fracture": 0.9950644641418211,
+        "fracture_sensitivity": 0.9852941176470589,
+        "fracture_specificity": 0.9863013698630136,
+        "fracture_ppv": 0.9925925925925926,
+        "fracture_npv": 0.972972972972973,
+        "fracture_accuracy": 0.9856459330143541,
+        "fracture_f1": 0.988929889298893,
+        "fracture_tp": 134,
+        "fracture_tn": 72,
+        "fracture_fp": 1,
+        "fracture_fn": 2,
+        "accuracy_6class": 0.8564593301435407,
+        "macro_f1": 0.7946203817510723,
+        "balanced_accuracy": 0.7775209961047994,
+        "kappa": 0.8104766798657922,
+        "garden12_recall": 0.4166666666666667,
+        "garden12_detected": 0.9166666666666666,
+        "dice_fractured_mean": 0.7894967426470589,
+        "dice_fractured_median": 0.8166775,
+        "dice_detected_mean": 0.8012802761194031,
+        "iou_fractured_mean": 0.6692187647058824,
+        "nsd2_fractured_mean": 0.05670938235294118,
+        "hd95_detected_median": 61.43428220484998,
+        "n_fractured": 136,
+        "n_fractured_missed": 2,
+        "nsd10_fractured_mean": 0.24225936764705883,
+        "nsd20_fractured_mean": 0.44449197794117645,
+        "ece_derived": 0.1266961615348654,
+        "brier_derived": 0.2484930524978341
+      },
+      "3": {
+        "n": 209,
+        "threshold": 0.5,
+        "auc_fracture": 0.9953365774533658,
+        "fracture_sensitivity": 0.9416058394160584,
+        "fracture_specificity": 1.0,
+        "fracture_ppv": 1.0,
+        "fracture_npv": 0.9,
+        "fracture_accuracy": 0.9617224880382775,
+        "fracture_f1": 0.9699248120300752,
+        "fracture_tp": 129,
+        "fracture_tn": 72,
+        "fracture_fp": 0,
+        "fracture_fn": 8,
+        "accuracy_6class": 0.8564593301435407,
+        "macro_f1": 0.7924410483275496,
+        "balanced_accuracy": 0.7948723934018052,
+        "kappa": 0.8111957601854919,
+        "garden12_recall": 0.5,
+        "garden12_detected": 0.6666666666666666,
+        "dice_fractured_mean": 0.7684702481751825,
+        "dice_fractured_median": 0.82379,
+        "dice_detected_mean": 0.8161273178294575,
+        "iou_fractured_mean": 0.6567110510948905,
+        "nsd2_fractured_mean": 0.057006364963503656,
+        "hd95_detected_median": 58.373130501235956,
+        "n_fractured": 137,
+        "n_fractured_missed": 8,
+        "nsd10_fractured_mean": 0.24980821897810218,
+        "nsd20_fractured_mean": 0.4490375474452554,
+        "ece_derived": 0.13617655087533817,
+        "brier_derived": 0.26388832264769707
+      },
+      "4": {
+        "n": 208,
+        "threshold": 0.5,
+        "auc_fracture": 0.9971588026382547,
+        "fracture_sensitivity": 0.9851851851851852,
+        "fracture_specificity": 1.0,
+        "fracture_ppv": 1.0,
+        "fracture_npv": 0.9733333333333334,
+        "fracture_accuracy": 0.9903846153846154,
+        "fracture_f1": 0.9925373134328358,
+        "fracture_tp": 133,
+        "fracture_tn": 73,
+        "fracture_fp": 0,
+        "fracture_fn": 2,
+        "accuracy_6class": 0.9134615384615384,
+        "macro_f1": 0.8462060434418158,
+        "balanced_accuracy": 0.8239193522526854,
+        "kappa": 0.8856654247847064,
+        "garden12_recall": 0.7272727272727273,
+        "garden12_detected": 0.8181818181818182,
+        "dice_fractured_mean": 0.798626725925926,
+        "dice_fractured_median": 0.834671,
+        "dice_detected_mean": 0.81063615037594,
+        "iou_fractured_mean": 0.6805706296296297,
+        "nsd2_fractured_mean": 0.06097853333333334,
+        "hd95_detected_median": 58.802208133745616,
+        "n_fractured": 135,
+        "n_fractured_missed": 2,
+        "nsd10_fractured_mean": 0.2658284888888888,
+        "nsd20_fractured_mean": 0.4897587555555556,
+        "ece_derived": 0.08751174839581867,
+        "brier_derived": 0.16881106666510715
+      }
+    },
+    "test_models_mean": {
+      "n": 210.0,
+      "threshold": 0.5,
+      "auc_fracture": 0.9974748010610079,
+      "fracture_sensitivity": 0.9655172413793103,
+      "fracture_specificity": 0.9876923076923078,
+      "fracture_ppv": 0.9943957450999704,
+      "fracture_npv": 0.9284508828406984,
+      "fracture_accuracy": 0.9723809523809523,
+      "fracture_f1": 0.979677242065202,
+      "fracture_tp": 140.0,
+      "fracture_tn": 64.2,
+      "fracture_fp": 0.8,
+      "fracture_fn": 5.0,
+      "accuracy_6class": 0.8457142857142858,
+      "macro_f1": 0.7581026772353816,
+      "balanced_accuracy": 0.7409637084977831,
+      "kappa": 0.8023286452731908,
+      "garden12_recall": 0.2625,
+      "garden12_detected": 0.8,
+      "dice_fractured_mean": 0.7229634096551724,
+      "dice_fractured_median": 0.7592274,
+      "dice_detected_mean": 0.7488126491824211,
+      "iou_fractured_mean": 0.5912114675862068,
+      "nsd2_fractured_mean": 0.04225961793103448,
+      "hd95_detected_median": 68.67167363411943,
+      "n_fractured": 145.0,
+      "n_fractured_missed": 5.0,
+      "nsd10_fractured_mean": 0.18864225655172412,
+      "nsd20_fractured_mean": 0.35624142896551725,
+      "ece_derived": 0.13891209125280324,
+      "brier_derived": 0.28123240360377244
+    },
+    "test_models_sd": {
+      "n": 0.0,
+      "threshold": 0.0,
+      "auc_fracture": 0.0025490702379535432,
+      "fracture_sensitivity": 0.012902266850944592,
+      "fracture_specificity": 0.012871692715908848,
+      "fracture_ppv": 0.005853753149786025,
+      "fracture_npv": 0.02417290243592529,
+      "fracture_accuracy": 0.006208764195431072,
+      "fracture_f1": 0.004717189512615442,
+      "fracture_tp": 1.8708286933869707,
+      "fracture_tn": 0.8366600265340756,
+      "fracture_fp": 0.8366600265340756,
+      "fracture_fn": 1.8708286933869707,
+      "accuracy_6class": 0.00928266128077041,
+      "macro_f1": 0.02668192725164593,
+      "balanced_accuracy": 0.020591702489600794,
+      "kappa": 0.011944767584420526,
+      "garden12_recall": 0.05229125165837972,
+      "garden12_detected": 0.05229125165837972,
+      "dice_fractured_mean": 0.007405484105447991,
+      "dice_fractured_median": 0.0079747512374995,
+      "dice_detected_mean": 0.003604489986159988,
+      "iou_fractured_mean": 0.005554824620049713,
+      "nsd2_fractured_mean": 0.0011639226711282105,
+      "hd95_detected_median": 1.1468270895845731,
+      "n_fractured": 0.0,
+      "n_fractured_missed": 1.8708286933869707,
+      "nsd10_fractured_mean": 0.003585585591904105,
+      "nsd20_fractured_mean": 0.004964786246469928,
+      "ece_derived": 0.007889416152499263,
+      "brier_derived": 0.0154064088627686
+    },
+    "test_ensemble": {
+      "n": 210,
+      "threshold": 0.5,
+      "auc_fracture": 0.9983023872679045,
+      "fracture_sensitivity": 0.9793103448275862,
+      "fracture_specificity": 1.0,
+      "fracture_ppv": 1.0,
+      "fracture_npv": 0.9558823529411765,
+      "fracture_accuracy": 0.9857142857142858,
+      "fracture_f1": 0.9895470383275261,
+      "fracture_tp": 142,
+      "fracture_tn": 65,
+      "fracture_fp": 0,
+      "fracture_fn": 3,
+      "accuracy_6class": 0.8714285714285714,
+      "macro_f1": 0.7799122738652414,
+      "balanced_accuracy": 0.7693452380952381,
+      "kappa": 0.8353610732018932,
+      "garden12_recall": 0.1875,
+      "garden12_detected": 0.8125,
+      "errors": {
+        "detection": 3,
+        "location": 5,
+        "grade": 19
+      },
+      "per_class": {
+        "NF": {
+          "precision": 0.9558823529411765,
+          "recall": 1.0,
+          "f1": 0.9774436090225563,
+          "support": 65
+        },
+        "2AB": {
+          "precision": 1.0,
+          "recall": 0.1875,
+          "f1": 0.3157894736842105,
+          "support": 16
+        },
+        "2CD": {
+          "precision": 0.7735849056603774,
+          "recall": 1.0,
+          "f1": 0.8723404255319149,
+          "support": 41
+        },
+        "3AB": {
+          "precision": 0.7727272727272727,
+          "recall": 1.0,
+          "f1": 0.8717948717948718,
+          "support": 34
+        },
+        "3CDE": {
+          "precision": 0.9411764705882353,
+          "recall": 0.7619047619047619,
+          "f1": 0.8421052631578947,
+          "support": 42
+        },
+        "4": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          65,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          10,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          41,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          34,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          9,
+          32,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          2,
+          8
+        ]
+      ],
+      "dice_fractured_mean": 0.7362500513686113,
+      "dice_fractured_median": 0.7564557495696167,
+      "dice_detected_mean": 0.7518046299186525,
+      "iou_fractured_mean": 0.6036894559335643,
+      "nsd2_fractured_mean": 0.045487667069000925,
+      "hd95_detected_median": 67.65627603125746,
+      "n_fractured": 145,
+      "n_fractured_missed": 3,
+      "dice_per_class": {
+        "2AB": 0.5627461015454233,
+        "2CD": 0.6947749273158679,
+        "3AB": 0.7607837105000548,
+        "3CDE": 0.8422723371419546,
+        "4": 0.6687052905672765
+      },
+      "nsd10_fractured_mean": 0.195278610400609,
+      "nsd20_fractured_mean": 0.3672792426741443,
+      "ece_derived": 0.08614431209261586,
+      "brier_derived": 0.22266572898523926
+    }
+  },
+  "tests": {
+    "deletion": {
+      "oof": {
+        "n": 1043,
+        "threshold": 0.114684,
+        "auc_fracture": 0.9835683033543996,
+        "fracture_sensitivity": 0.9088235294117647,
+        "fracture_specificity": 0.9834710743801653,
+        "fracture_ppv": 0.9903846153846154,
+        "fracture_npv": 0.8520286396181385,
+        "fracture_accuracy": 0.9348034515819751,
+        "fracture_f1": 0.9478527607361963,
+        "fracture_tp": 618,
+        "fracture_tn": 357,
+        "fracture_fp": 6,
+        "fracture_fn": 62,
+        "accuracy_6class": 0.5963566634707574,
+        "macro_f1": 0.3917539145077675,
+        "balanced_accuracy": 0.4111378442358175,
+        "kappa": 0.45035311848308013,
+        "garden12_recall": 0.14035087719298245,
+        "garden12_detected": 0.8245614035087719,
+        "errors": {
+          "detection": 68,
+          "location": 268,
+          "grade": 85
+        },
+        "per_class": {
+          "NF": {
+            "precision": 0.8520286396181385,
+            "recall": 0.9834710743801653,
+            "f1": 0.9130434782608696,
+            "support": 363
+          },
+          "2AB": {
+            "precision": 0.18181818181818182,
+            "recall": 0.14035087719298245,
+            "f1": 0.15841584158415842,
+            "support": 57
+          },
+          "2CD": {
+            "precision": 0.45147679324894513,
+            "recall": 0.84251968503937,
+            "f1": 0.5879120879120879,
+            "support": 254
+          },
+          "3AB": {
+            "precision": 0.24561403508771928,
+            "recall": 0.1044776119402985,
+            "f1": 0.14659685863874347,
+            "support": 134
+          },
+          "3CDE": {
+            "precision": 0.6428571428571429,
+            "recall": 0.09045226130653267,
+            "f1": 0.15859030837004404,
+            "support": 199
+          },
+          "4": {
+            "precision": 0.5238095238095238,
+            "recall": 0.3055555555555556,
+            "f1": 0.3859649122807018,
+            "support": 36
+          }
+        },
+        "confusion_matrix": [
+          [
+            357,
+            0,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            8,
+            38,
+            1,
+            0,
+            0
+          ],
+          [
+            12,
+            16,
+            214,
+            11,
+            1,
+            0
+          ],
+          [
+            23,
+            11,
+            79,
+            14,
+            6,
+            1
+          ],
+          [
+            12,
+            7,
+            128,
+            25,
+            18,
+            9
+          ],
+          [
+            5,
+            2,
+            9,
+            6,
+            3,
+            11
+          ]
+        ],
+        "dice_fractured_mean": 0.39366710441176467,
+        "dice_fractured_median": 0.4555655,
+        "dice_detected_mean": 0.43316121521035594,
+        "iou_fractured_mean": 0.2828387455882353,
+        "nsd2_fractured_mean": 0.018729561764705884,
+        "hd95_detected_median": 138.00362314084367,
+        "n_fractured": 680,
+        "n_fractured_missed": 62,
+        "dice_per_class": {
+          "2AB": 0.46857210526315796,
+          "2CD": 0.5729676811023622,
+          "3AB": 0.27123851492537304,
+          "3CDE": 0.26346979396984926,
+          "4": 0.18541055555555552
+        },
+        "nsd10_fractured_mean": 0.08868848382352941,
+        "nsd20_fractured_mean": 0.17413023088235294,
+        "ece_derived": 0.3220218156206501,
+        "brier_derived": 0.7090318273143982
+      },
+      "effects_oof": {
+        "n_fractured": 680,
+        "n_correct_base": 557,
+        "mean_change_fracture_prob": -0.12689044863235294,
+        "mean_change_true_class_prob": -0.4462969342941176,
+        "share_correct_lost": 0.5493716337522442,
+        "share_wrong_fixed": 0.11382113821138211
+      },
+      "threshold": 0.11468393,
+      "test_ensemble": {
+        "n": 210,
+        "threshold": 0.114684,
+        "auc_fracture": 0.9925729442970822,
+        "fracture_sensitivity": 0.9448275862068966,
+        "fracture_specificity": 0.9384615384615385,
+        "fracture_ppv": 0.9716312056737588,
+        "fracture_npv": 0.8840579710144928,
+        "fracture_accuracy": 0.9428571428571428,
+        "fracture_f1": 0.958041958041958,
+        "fracture_tp": 137,
+        "fracture_tn": 61,
+        "fracture_fp": 4,
+        "fracture_fn": 8,
+        "accuracy_6class": 0.5285714285714286,
+        "macro_f1": 0.36521550393906405,
+        "balanced_accuracy": 0.40865698843640025,
+        "kappa": 0.39080493450933285,
+        "garden12_recall": 0.0625,
+        "garden12_detected": 0.875,
+        "errors": {
+          "detection": 12,
+          "location": 71,
+          "grade": 16
+        },
+        "per_class": {
+          "NF": {
+            "precision": 0.8840579710144928,
+            "recall": 0.9384615384615385,
+            "f1": 0.9104477611940298,
+            "support": 65
+          },
+          "2AB": {
+            "precision": 0.25,
+            "recall": 0.0625,
+            "f1": 0.1,
+            "support": 16
+          },
+          "2CD": {
+            "precision": 0.3360655737704918,
+            "recall": 1.0,
+            "f1": 0.5030674846625767,
+            "support": 41
+          },
+          "3AB": {
+            "precision": 0.36363636363636365,
+            "recall": 0.11764705882352941,
+            "f1": 0.17777777777777776,
+            "support": 34
+          },
+          "3CDE": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 42
+          },
+          "4": {
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5,
+            "support": 12
+          }
+        },
+        "confusion_matrix": [
+          [
+            61,
+            1,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            13,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            41,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            25,
+            4,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            37,
+            3,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            3,
+            4,
+            0,
+            4
+          ]
+        ],
+        "dice_fractured_mean": NaN,
+        "dice_fractured_median": NaN,
+        "dice_detected_mean": NaN,
+        "iou_fractured_mean": NaN,
+        "nsd2_fractured_mean": NaN,
+        "hd95_detected_median": NaN,
+        "n_fractured": 145,
+        "n_fractured_missed": 8,
+        "dice_per_class": {
+          "2AB": NaN,
+          "2CD": NaN,
+          "3AB": NaN,
+          "3CDE": NaN,
+          "4": NaN
+        },
+        "ece_derived": 0.301339034026345,
+        "brier_derived": 0.7264434386279619
+      },
+      "effects_test_ensemble": {
+        "n_fractured": 145,
+        "n_correct_base": 118,
+        "mean_change_fracture_prob": -0.17913683376551723,
+        "mean_change_true_class_prob": -0.4822335107448276,
+        "share_correct_lost": 0.576271186440678,
+        "share_wrong_fixed": 0.0
+      }
+    },
+    "deletion_control": {
+      "oof": {
+        "n": 1043,
+        "threshold": 0.114684,
+        "auc_fracture": 0.9949238373035164,
+        "fracture_sensitivity": 0.9661764705882353,
+        "fracture_specificity": 0.9889807162534435,
+        "fracture_ppv": 0.9939485627836612,
+        "fracture_npv": 0.9397905759162304,
+        "fracture_accuracy": 0.9741131351869607,
+        "fracture_f1": 0.9798657718120806,
+        "fracture_tp": 657,
+        "fracture_tn": 359,
+        "fracture_fp": 4,
+        "fracture_fn": 23,
+        "accuracy_6class": 0.87823585810163,
+        "macro_f1": 0.8197569811979921,
+        "balanced_accuracy": 0.8001867272915546,
+        "kappa": 0.839419996096454,
+        "garden12_recall": 0.5964912280701754,
+        "garden12_detected": 0.8596491228070176,
+        "errors": {
+          "detection": 27,
+          "location": 41,
+          "grade": 59
+        },
+        "per_class": {
+          "NF": {
+            "precision": 0.9397905759162304,
+            "recall": 0.9889807162534435,
+            "f1": 0.9637583892617448,
+            "support": 363
+          },
+          "2AB": {
+            "precision": 0.7727272727272727,
+            "recall": 0.5964912280701754,
+            "f1": 0.6732673267326733,
+            "support": 57
+          },
+          "2CD": {
+            "precision": 0.9153225806451613,
+            "recall": 0.8937007874015748,
+            "f1": 0.9043824701195219,
+            "support": 254
+          },
+          "3AB": {
+            "precision": 0.7032258064516129,
+            "recall": 0.8134328358208955,
+            "f1": 0.754325259515571,
+            "support": 134
+          },
+          "3CDE": {
+            "precision": 0.8709677419354839,
+            "recall": 0.8140703517587939,
+            "f1": 0.8415584415584416,
+            "support": 199
+          },
+          "4": {
+            "precision": 0.8928571428571429,
+            "recall": 0.6944444444444444,
+            "f1": 0.78125,
+            "support": 36
+          }
+        },
+        "confusion_matrix": [
+          [
+            359,
+            0,
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            8,
+            34,
+            9,
+            6,
+            0,
+            0
+          ],
+          [
+            8,
+            7,
+            227,
+            11,
+            1,
+            0
+          ],
+          [
+            4,
+            2,
+            2,
+            109,
+            17,
+            0
+          ],
+          [
+            0,
+            1,
+            7,
+            26,
+            162,
+            3
+          ],
+          [
+            3,
+            0,
+            0,
+            2,
+            6,
+            25
+          ]
+        ],
+        "dice_fractured_mean": 0.7742065985294119,
+        "dice_fractured_median": 0.8204659999999999,
+        "dice_detected_mean": 0.8013097214611873,
+        "iou_fractured_mean": 0.6567970426470588,
+        "nsd2_fractured_mean": 0.05643818823529411,
+        "hd95_detected_median": 62.18005934047542,
+        "n_fractured": 680,
+        "n_fractured_missed": 23,
+        "dice_per_class": {
+          "2AB": 0.6108159473684212,
+          "2CD": 0.7645135511811023,
+          "3AB": 0.7804850522388059,
+          "3CDE": 0.8513941105527636,
+          "4": 0.6512530833333333
+        },
+        "nsd10_fractured_mean": 0.24559943088235292,
+        "nsd20_fractured_mean": 0.4501875279411765,
+        "ece_derived": 0.11003161573953124,
+        "brier_derived": 0.22843136100278386
+      },
+      "effects_oof": {
+        "n_fractured": 680,
+        "n_correct_base": 557,
+        "mean_change_fracture_prob": 5.1853397058820535e-05,
+        "mean_change_true_class_prob": -0.001459558235294116,
+        "share_correct_lost": 0.008976660682226212,
+        "share_wrong_fixed": 0.04065040650406504
+      },
+      "threshold": 0.11468393,
+      "test_ensemble": {
+        "n": 210,
+        "threshold": 0.114684,
+        "auc_fracture": 0.9983023872679045,
+        "fracture_sensitivity": 0.9862068965517241,
+        "fracture_specificity": 0.9538461538461539,
+        "fracture_ppv": 0.9794520547945206,
+        "fracture_npv": 0.96875,
+        "fracture_accuracy": 0.9761904761904762,
+        "fracture_f1": 0.9828178694158075,
+        "fracture_tp": 143,
+        "fracture_tn": 62,
+        "fracture_fp": 3,
+        "fracture_fn": 2,
+        "accuracy_6class": 0.8476190476190476,
+        "macro_f1": 0.7563537582432932,
+        "balanced_accuracy": 0.7537164224664226,
+        "kappa": 0.8058084091894234,
+        "garden12_recall": 0.1875,
+        "garden12_detected": 0.875,
+        "errors": {
+          "detection": 5,
+          "location": 7,
+          "grade": 20
+        },
+        "per_class": {
+          "NF": {
+            "precision": 0.96875,
+            "recall": 0.9538461538461539,
+            "f1": 0.9612403100775193,
+            "support": 65
+          },
+          "2AB": {
+            "precision": 0.75,
+            "recall": 0.1875,
+            "f1": 0.3,
+            "support": 16
+          },
+          "2CD": {
+            "precision": 0.7454545454545455,
+            "recall": 1.0,
+            "f1": 0.8541666666666666,
+            "support": 41
+          },
+          "3AB": {
+            "precision": 0.7391304347826086,
+            "recall": 1.0,
+            "f1": 0.85,
+            "support": 34
+          },
+          "3CDE": {
+            "precision": 0.9375,
+            "recall": 0.7142857142857143,
+            "f1": 0.8108108108108109,
+            "support": 42
+          },
+          "4": {
+            "precision": 0.8888888888888888,
+            "recall": 0.6666666666666666,
+            "f1": 0.761904761904762,
+            "support": 12
+          }
+        },
+        "confusion_matrix": [
+          [
+            62,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            10,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            41,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            34,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            10,
+            30,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            2,
+            8
+          ]
+        ],
+        "dice_fractured_mean": NaN,
+        "dice_fractured_median": NaN,
+        "dice_detected_mean": NaN,
+        "iou_fractured_mean": NaN,
+        "nsd2_fractured_mean": NaN,
+        "hd95_detected_median": NaN,
+        "n_fractured": 145,
+        "n_fractured_missed": 2,
+        "dice_per_class": {
+          "2AB": NaN,
+          "2CD": NaN,
+          "3AB": NaN,
+          "3CDE": NaN,
+          "4": NaN
+        },
+        "ece_derived": 0.08689488319266793,
+        "brier_derived": 0.22022986006749337
+      },
+      "effects_test_ensemble": {
+        "n_fractured": 145,
+        "n_correct_base": 118,
+        "mean_change_fracture_prob": -0.0006956145241379232,
+        "mean_change_true_class_prob": -0.0012789437517241463,
+        "share_correct_lost": 0.01694915254237288,
+        "share_wrong_fixed": 0.0
+      },
+      "control_placement_oof": {
+        "matched": 667,
+        "no_region": 359,
+        "dimmer": 14,
+        "none": 3
+      }
+    }
+  }
+}

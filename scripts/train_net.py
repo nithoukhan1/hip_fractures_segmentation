@@ -32,6 +32,9 @@ Protocol (the rules of S01/S02, Analysis/04 §3.4):
     predictions (Youden) and applied unchanged to the test set; results at the plain threshold 0.5 are reported too;
   * test set: every fold model predicts it; we report mean +/- SD over the 5 models and the 5-model ensemble (mean
     class probabilities; mask = mean fracture-probability map >= 0.5).
+  * last round (Analysis/30), off by default: --selfpretrain-epochs N first trains the U-Net for N epochs to redraw
+    hidden patches of the fold's training x-rays, without labels (src/femurseg/selfpretrain.py); --elr adds
+    early-learning regularisation to the class loss (src/femurseg/elr.py).
 
 Before the folds start, the controller (1) reads every femur once into a resized cache on local disk, and (2) runs a
 pre-flight on the first GPU: it downloads the ImageNet weights, finds the largest micro-batch that fits in memory
@@ -89,7 +92,9 @@ from femurseg.data import DEFAULT_FOLDS_CSV, fold_split, load_records, read_png 
 from femurseg.evaluation import evaluate, read_csv, scalar_summary, seg_case, write_csv  # noqa: E402
 from femurseg.nets import TOPK, build_net, make_loss, param_groups, parse_net, postprocess  # noqa: E402
 from femurseg.runner import argv_without, file_md5, git_commit, run_folds  # noqa: E402
-from femurseg.slg import priors_from_counts  # noqa: E402
+from femurseg.slg import VARIANTS, priors_from_counts  # noqa: E402
+from femurseg import selfpretrain as SP  # noqa: E402
+from femurseg import elr as ELR  # noqa: E402
 from femurseg import wstnet as WN  # noqa: E402
 from femurseg import zoomnet as ZN  # noqa: E402
 from femurseg.intensity import AUG_PROB  # noqa: E402
@@ -171,6 +176,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--pretrain-limit", type=int, default=0, help=argparse.SUPPRESS)      # tests only
     ap.add_argument("--init-weights", default="", help="start every fold from these weights (all but the class "
                                                        "head's last layer); set by --fracture-pretrain")
+    ap.add_argument("--selfpretrain-epochs", type=int, default=0,
+                    help="last round (Analysis/30): epochs of masked-image self-pretraining of the U-Net on each fold's "
+                         "training x-rays before the normal training (src/femurseg/selfpretrain.py); 0 = off")
+    ap.add_argument("--selfpretrain-max-steps", type=int, default=0, help=argparse.SUPPRESS)  # tests only
+    ap.add_argument("--elr", action="store_true",
+                    help="last round (Analysis/30): early-learning regularisation of the class output "
+                         "(src/femurseg/elr.py, Liu et al. NeurIPS 2020; beta 0.7, lambda 3)")
     ap.add_argument("--clip", type=float, default=1.0, help="gradient-norm clipping")
     ap.add_argument("--topk", type=int, default=TOPK, help="segmenters: pixels averaged for the fracture score")
     ap.add_argument("--no-pretrained", action="store_true", help="random initialisation (tests only)")
@@ -338,6 +350,27 @@ def run_fold(args) -> None:
         print(f"[fold {k}] Self-Distilled, Outline-Debiased ConvNeXt U-Net {spec.variant}: {sdo_cfg}; outline "
               f"weights {sdo_info}", flush=True)
     model = model.to(dev).to(memory_format=torch.channels_last)
+    sp_info = None
+    if args.selfpretrain_epochs > 0:  # last round (Analysis/30): masked-image self-pretraining, training femurs only
+        sp_mb = args.micro_batch or args.batch
+        sp_gen = torch.Generator()
+        sp_gen.manual_seed(args.seed + k + 104729)
+        sp_dl = DataLoader(FemurDataset(cache, cache.rows(train), augment=True, seed=args.seed + k + 104729),
+                           batch_size=sp_mb, shuffle=True, drop_last=True, num_workers=args.workers,
+                           pin_memory=dev.type == "cuda", worker_init_fn=worker_init_fn, generator=sp_gen)
+        sp_info = SP.self_pretrain(model, sp_dl, dev, epochs=args.selfpretrain_epochs, lr=args.lr,
+                                   weight_decay=args.weight_decay, warmup_epochs=args.warmup_epochs,
+                                   accum=max(1, args.batch // sp_mb), amp=dev.type == "cuda" and not args.no_amp,
+                                   clip=args.clip, seed=args.seed + k, max_steps=args.selfpretrain_max_steps,
+                                   log=lambda t: print(f"[fold {k}] {t}", flush=True))
+        with open(fold_out / "selfpretrain_curve.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(sp_info["curve"][0]))
+            w.writeheader()
+            w.writerows(sp_info["curve"])
+        print(f"[fold {k}] self-pretraining done: {sp_info['optimizer_steps']} steps in {sp_info['seconds']:.0f} s; "
+              f"last masked-image loss {sp_info['curve'][-1]['mim_loss']}", flush=True)
+        torch.manual_seed(args.seed + k)   # the supervised stage starts from the same random state as without it
+        np.random.seed(args.seed + k)
     counts = Counter(r.cls6 for r in train)
     priors = priors_from_counts(counts) if spec.kind == "slg" else None  # logit adjustment: training fold only
     micro = args.micro_batch or args.batch
@@ -357,7 +390,7 @@ def run_fold(args) -> None:
         print(f"[fold {k}] RefFrac {spec.variant}: {rcfg}; training references {dict(train_sources)}", flush=True)
     else:
         ds = FemurDataset(cache, cache.rows(train), augment=True, seed=args.seed + k)
-        if spec.kind == "sdo":  # each item also carries its position, for the self-distillation memory
+        if spec.kind == "sdo" or args.elr:  # each item also carries its position (self-distillation, ELR memory)
             ds = SD.IndexedDataset(ds)
     dl = DataLoader(ds, batch_size=micro, shuffle=True, drop_last=True, num_workers=args.workers,
                     pin_memory=dev.type == "cuda", persistent_workers=args.workers > 0, worker_init_fn=worker_init_fn,
@@ -372,6 +405,13 @@ def run_fold(args) -> None:
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     loss_fn = make_loss(spec, args.seg_weight, priors=priors, la_tau=args.la_tau, joint_weight=args.joint_weight,
                         ref_margin=rcfg.get("margin", 0.0))
+    elr_state = None
+    if args.elr:  # last round (Analysis/30): early-learning regularisation of the class output
+        if spec.kind not in ("m0", "slg") or (spec.kind == "slg" and VARIANTS[spec.variant]["hier"]):
+            raise ValueError("--elr is built for the ConvNeXt U-Net (m0) and flat MaskGeo-Net variants")
+        elr_state = ELR.ELRState(len(train), device=dev)
+        loss_fn = ELR.wrap_elr_loss(loss_fn, elr_state)
+        print(f"[fold {k}] early-learning regularisation: beta {elr_state.beta}, lambda {elr_state.lam}", flush=True)
     tf_steps = args.tf_epochs * len(dl)  # teacher forcing (SLG-Net): micro-steps until the heads see only own masks
     curve, micro_step, tf_prob = [], 0, 0.0
     bgc = None
@@ -407,6 +447,8 @@ def run_fold(args) -> None:
                     out = model(x, **extra)
                 if sd_state is not None:
                     loss, parts = loss_fn(out, m, y, idx=batch[3].to(dev, non_blocking=True).long(), state=sd_state)
+                elif elr_state is not None:
+                    loss, parts = loss_fn(out, m, y, idx=batch[3].to(dev, non_blocking=True).long())
                 else:
                     loss, parts = loss_fn(out, m, y)
             scaler.scale(loss / accum).backward()
@@ -512,6 +554,11 @@ def run_fold(args) -> None:
         slg_meta = {"variant": spec.variant, **bgc["cfg"], "settings": BG.settings(),
                     "correction_onset_step": bgc["onset"], "saved_model": "teacher" if bgc["teacher"] else "student",
                     "extra_tests": args.test_list}
+    if sp_info is not None:  # last round (Analysis/30)
+        slg_meta = {**slg_meta, "selfpretrain": {kk: v for kk, v in sp_info.items() if kk != "curve"},
+                    "selfpretrain_last_loss": sp_info["curve"][-1]["mim_loss"]}
+    if elr_state is not None:
+        slg_meta = {**slg_meta, "elr": {"beta": elr_state.beta, "lambda": elr_state.lam}}
     meta = {"fold": k, "net": spec.text, "device": str(dev), **slg_meta,
             "gpu": torch.cuda.get_device_name(dev) if dev.type == "cuda" else "cpu",
             "n_train": len(train), "n_held_out": len(held), "n_test": 0 if args.no_test else len(test),

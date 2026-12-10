@@ -90,7 +90,22 @@
     "cut_at_specificity_090": 0.5846712400000001
   },
   {
-    "model": "ConvNeXt U-Net (the backbone)",
+    "model": "SegFormer-B2, seed 4026",
+    "run": "S09_segformer_b2_s4026",
+    "n": 148,
+    "n_fractured": 23,
+    "accuracy": 0.9391891891891891,
+    "sensitivity": 0.9130434782608695,
+    "specificity": 0.944,
+    "auc": 0.9704347826086958,
+    "auc_lo": 0.9447380089841478,
+    "auc_hi": 0.9961315562332437,
+    "dice": 0.4759657128952457,
+    "sensitivity_at_specificity_090": 0.9565217391304348,
+    "cut_at_specificity_090": 0.7994826900000002
+  },
+  {
+    "model": "ConvNeXt U-Net (the backbone), seed 2026",
     "run": "S10_m0_convnext_unet",
     "n": 148,
     "n_fractured": 23,
@@ -103,6 +118,36 @@
     "dice": 0.4848743849557506,
     "sensitivity_at_specificity_090": 0.9565217391304348,
     "cut_at_specificity_090": 0.5295219100000002
+  },
+  {
+    "model": "ConvNeXt U-Net (the backbone), seed 3026",
+    "run": "S10_m0_convnext_unet_s3026",
+    "n": 148,
+    "n_fractured": 23,
+    "accuracy": 0.7905405405405406,
+    "sensitivity": 0.9565217391304348,
+    "specificity": 0.76,
+    "auc": 0.9638260869565217,
+    "auc_lo": 0.9269032981256947,
+    "auc_hi": 1.0,
+    "dice": 0.48350320309171835,
+    "sensitivity_at_specificity_090": 0.9565217391304348,
+    "cut_at_specificity_090": 0.5212517300000001
+  },
+  {
+    "model": "ConvNeXt U-Net (the backbone), seed 4026",
+    "run": "S10_m0_convnext_unet_s4026",
+    "n": 148,
+    "n_fractured": 23,
+    "accuracy": 0.722972972972973,
+    "sensitivity": 0.9565217391304348,
+    "specificity": 0.68,
+    "auc": 0.9631304347826087,
+    "auc_lo": 0.9231593058170956,
+    "auc_hi": 1.0,
+    "dice": 0.48005317677944925,
+    "sensitivity_at_specificity_090": 0.9565217391304348,
+    "cut_at_specificity_090": 0.5428475800000001
   },
   {
     "model": "ResNet-34 U-Net",
