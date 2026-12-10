@@ -4,6 +4,52 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-10 · Step 56: 100-epoch run filed (fails); research on how to push MaskGeo-Net further, and a final plan
+
+**Done (you)**
+- Sent the 100-epoch run (`A3_geometry_e100`). Asked to keep pushing beyond the stop rule, because MaskGeo-Net is only level with SegFormer-B2 and its backbone, and asked for deep research on attention, better feature extractors, DySample and other new approaches.
+
+**Done (me)**
+1. Filed the 100-epoch run (register line 68): macro-F1 .810, accuracy 87.3%, Dice .772, p = .23 against the backbone. It **fails**; longer training makes the model slightly worse. All four push-round candidates fail (report 27 updated, tables rebuilt).
+2. Re-read the evidence of 44 five-fold runs. Three limits are measured:
+   - even with the true outline, MaskGeo-Net variants reach only .835–.849 (so better outlines cannot reach .850);
+   - every model memorises the training grades by epoch 40;
+   - specialists agree on these grades only at kappa about .2–.5.
+
+   The best of 44 runs is .838.
+3. Literature on each idea:
+   - DySample: +1.9 mIoU on ADE20K; +0.1 to +3.7 Dice in a medical decoder;
+   - attention and foundation encoders: already tested here;
+   - noise-robust training: SAM and its 2026 variant;
+   - privileged-mask distillation: 2026;
+   - dual CNN-transformer encoders;
+   - hip-fracture classification studies, and reader agreement on Evans and Garden grades.
+4. Wrote `Analysis/28`. The one idea not ruled out by our data is a dual-encoder MaskGeo-Net (ConvNeXt-Tiny plus the SegFormer encoder, about 1 in 15). DySample is included as the cheap check you asked for (about 1 in 100 on macro-F1; it may help Dice). Three baseline seed runs make the comparison three seeds against three. Pass rule fixed before any run; hard stop after this round.
+
+**Next**
+- You approve the plan (or a smaller version); then I build the two modules, test them, and prepare the five Kaggle runs.
+
+---
+
+## 2026-12-10 · Step 55: Push round filed and judged: no candidate passes, MaskGeo-Net stays
+
+**Done (you)**
+- Ran three of the four push-round candidates on Kaggle and put the results in `results\_inbox\filed\`: `A3A_attention_pool`, `A3S_shape_encoder`, `A3_geometry_1152`. The 100-epoch candidate (`A3_geometry_e100`) has no results yet; the fourth zip (`results_A3_geometry_s3026.zip`) is the seed-3026 run filed on 8 December.
+
+**Done (me)**
+1. Checked the three runs: exit code 0, all five folds, commit `7cc3cec` (the merged push-round code), the planned settings; 151, 150 and 337 min.
+2. Filed them (register lines 65–67) with run notes.
+3. Paired statistics against the backbone and against MaskGeo-Net seed 2026 (`results/analysis/P_push_round_vs_backbone/`); seven ranked tables with the best value in bold (`scripts/push_round_table.py`, `results/analysis/P_push_round_table/`).
+4. Applied the pass rule fixed in report 26: **none passes.** Out-of-fold macro-F1 .811 (attention pooling), .820 (shape encoder), .817 (768 × 1152) against .850 needed; none significantly different from the backbone (p = .26, .66, .53); all below MaskGeo-Net seed 2026 (.838). None reaches .840, so the stop rule allows no second round.
+5. Findings for the paper: every model memorises the training grades by epoch 40, so extra capacity does not help; with the true outline the shape-encoder model reaches .849, so outline quality is the limit of mask-guided classification here; 768 × 1152 gives no gain at 2.4 times the training time.
+6. Wrote `Analysis/27`.
+
+**Next**
+- You decide on the 100-epoch run (launch it, or close the round without it).
+- MaskGeo-Net stays as it is; the candidates go in the supplement as "extensions examined". Paper work continues: journal short list, Kaggle figures run, confusion matrices and ROC curves, manuscript.
+
+---
+
 ## 2026-12-09 · Step 54: Follow-up answers, ranked tables, and the push round prepared
 
 **Done (you)**

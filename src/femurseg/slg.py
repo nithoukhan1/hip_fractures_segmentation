@@ -50,6 +50,8 @@ VARIANTS: dict[str, dict[str, bool]] = {
     "A3G": {"region": False, "geometry": True, "hier": False, "shared": False, "la": False},  # A3 minus region pooling
     "A3A": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "attn": True},
     "A3S": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "shape": True},
+    "A3D": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "dysample": True},
+    "A3F": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "dual": True},
     "A4": {"region": True, "geometry": True, "hier": True, "shared": False, "la": False},
     "A5": {"region": True, "geometry": True, "hier": True, "shared": True, "la": False},
     "A6": {"region": True, "geometry": True, "hier": True, "shared": True, "la": True},
@@ -61,6 +63,8 @@ TOPK_REF, EMPTY_MASS_REF = 500, 100.0
 N_GEOM = 8
 ATTN_QUERIES, ATTN_DIM = 4, 128   # A3A: mask-guided attention pooling
 SHAPE_DIM = 64                    # A3S: mask shape encoder output
+DYS_GROUPS = 4                    # A3D: DySample groups (Liu et al., ICCV 2023)
+DUAL_ENCODER = "mit_b2"          # A3F: second encoder (SegFormer-B2), fused with the ConvNeXt features
 GEOM_NAMES = ("q", "pbar", "log_area", "cy", "cx", "h", "w", "rho")
 
 
@@ -139,6 +143,66 @@ def coord_channels(m):
     ys = ((torch.arange(h, device=m.device, dtype=torch.float32) + 0.5) / h).view(1, 1, h, 1).expand(b, 1, h, w)
     xs = ((torch.arange(w, device=m.device, dtype=torch.float32) + 0.5) / w).view(1, 1, 1, w).expand(b, 1, h, w)
     return torch.cat([m.float(), ys, xs], dim=1)
+
+
+def build_dysample(in_ch: int, scale: int = 2, groups: int = DYS_GROUPS):
+    """DySample, static-scope point-sampling upsampler (Liu, Lu, Fu, Cao, "Learning to upsample by learning to sample",
+    ICCV 2023; the authors' "lp" form): a 1x1 convolution predicts, for every output pixel and channel group, a small
+    offset (scaled by 0.25) around the standard upsampling position, and the input is resampled there (grid_sample,
+    bilinear). With zero offsets it is plain bilinear upsampling (align_corners=False)."""
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    if in_ch % groups:
+        raise ValueError(f"DySample: {in_ch} channels are not divisible into {groups} groups")
+
+    class DySample(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.scale, self.groups = scale, groups
+            self.offset = nn.Conv2d(in_ch, 2 * groups * scale * scale, 1)
+            nn.init.normal_(self.offset.weight, std=0.001)
+            nn.init.zeros_(self.offset.bias)
+            h = torch.arange((-scale + 1) / 2, (scale - 1) / 2 + 1) / scale
+            pos = torch.stack(torch.meshgrid([h, h], indexing="ij")).transpose(1, 2)
+            self.register_buffer("init_pos", pos.repeat(1, groups, 1).reshape(1, -1, 1, 1), persistent=False)
+
+        def forward(self, x):
+            b, _, hh, ww = x.shape
+            s, g = self.scale, self.groups
+            off = (self.offset(x) * 0.25 + self.init_pos).view(b, 2, -1, hh, ww)
+            ch = torch.arange(hh, device=x.device, dtype=x.dtype) + 0.5
+            cw = torch.arange(ww, device=x.device, dtype=x.dtype) + 0.5
+            coords = torch.stack(torch.meshgrid([cw, ch], indexing="ij")).transpose(1, 2)[None, :, None]
+            norm = torch.tensor([ww, hh], dtype=x.dtype, device=x.device).view(1, 2, 1, 1, 1)
+            coords = 2 * (coords + off.to(x.dtype)) / norm - 1
+            coords = F.pixel_shuffle(coords.reshape(b, -1, hh, ww), s).view(b, 2, -1, s * hh, s * ww)
+            coords = coords.permute(0, 2, 3, 4, 1).contiguous().flatten(0, 1)
+            out = F.grid_sample(x.reshape(b * g, -1, hh, ww), coords.to(x.dtype), mode="bilinear",
+                                align_corners=False, padding_mode="border")
+            return out.view(b, -1, s * hh, s * ww)
+
+    return DySample()
+
+
+def decode_with(decoder, feats, upsample):
+    """The smp U-Net decoder (centre, then blocks: upsample, concatenate the skip, attention, two convolutions,
+    attention) with the 2x upsampling of block i done by upsample(i, x). With nearest-neighbour upsampling this is the
+    decoder's own forward (checked in tests/test_slg.py)."""
+    import torch
+
+    fs = feats[1:][::-1]
+    x = decoder.center(fs[0])
+    skips = fs[1:]
+    for i, blk in enumerate(decoder.blocks):
+        x = upsample(i, x)
+        if i < len(skips):
+            x = torch.cat([x, skips[i]], dim=1)
+            x = blk.attention1(x)
+        x = blk.conv2(blk.conv1(x))
+        x = blk.attention2(x)
+    return x
 
 
 def chain_logp(z_f, z_loc, z_sev):
@@ -229,12 +293,32 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
                 self.extra_dim += SHAPE_DIM
             if self.extra_dim:
                 self.fc = nn.Linear(d_c + d_r + d_g + self.extra_dim, 6)
+            if cfg.get("dysample"):  # A3D: DySample in every 2x upsampling step of the decoder
+                dec_in = [chans[-1]] + [b.conv2[0].out_channels for b in self.unet.decoder.blocks][:-1]
+                self.dys = nn.ModuleList([build_dysample(c) for c in dec_in])
+            if cfg.get("dual"):  # A3F: SegFormer-B2 encoder added to the ConvNeXt features at 1/4 .. 1/32
+                self.mit = smp.encoders.get_encoder(DUAL_ENCODER, in_channels=3,
+                                                    weights="imagenet" if pretrained else None)
+                self.fuse = nn.ModuleDict()
+                for i, (c_cnx, c_mit) in enumerate(zip(chans, self.mit.out_channels)):
+                    if i > 0 and c_cnx > 0 and c_mit > 0:
+                        conv = nn.Conv2d(c_mit, c_cnx, 1)
+                        nn.init.zeros_(conv.weight)   # starts as MaskGeo-Net; the second encoder is blended in
+                        nn.init.zeros_(conv.bias)
+                        self.fuse[str(i)] = conv
 
         def forward(self, x, gt=None, tf_prob: float = 0.0):
             """x (B, 3, H, W); gt (B, 1, H, W) released mask in {0, 1} (training: teacher forcing with probability
             tf_prob per femur; tf_prob >= 1: always the released mask, i.e. the oracle test)."""
             feats = self.unet.encoder(x)
-            seg = self.unet.segmentation_head(self.unet.decoder(feats))
+            if self.cfg.get("dual"):
+                g2 = self.mit(x)
+                feats = [f + self.fuse[str(i)](g2[i]) if str(i) in self.fuse else f for i, f in enumerate(feats)]
+            if self.cfg.get("dysample"):
+                dec = decode_with(self.unet.decoder, feats, lambda i, z: self.dys[i](z))
+            else:
+                dec = self.unet.decoder(feats)
+            seg = self.unet.segmentation_head(dec)
             out = {"seg": seg}
             with torch.autocast(device_type=x.device.type, enabled=False):
                 m = torch.sigmoid(seg.float())

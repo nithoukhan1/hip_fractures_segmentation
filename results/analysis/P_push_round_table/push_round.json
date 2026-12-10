@@ -1,0 +1,514 @@
+{
+  "rule": {
+    "macro_f1_min": 0.85,
+    "p_max": 0.05,
+    "accuracy_min": 0.8839884947267498,
+    "dice_min": 0.767
+  },
+  "stage1": {
+    "A3A_attention_pool": {
+      "name": "MaskGeo-Net + mask-guided attention pooling",
+      "macro_f1": 0.8113225084785024,
+      "ci": [
+        0.7769742744561055,
+        0.8413913870106373
+      ],
+      "diff_vs_backbone": -0.014107583049376982,
+      "p_vs_backbone": 0.2595480903819236,
+      "accuracy": 0.87823585810163,
+      "dice": 0.7699922779411764,
+      "checks": {
+        "macro_f1": false,
+        "p_vs_backbone": false,
+        "accuracy": false,
+        "dice": true
+      },
+      "passes_stage1": false,
+      "close_enough_for_round2": false
+    },
+    "A3S_shape_encoder": {
+      "name": "MaskGeo-Net + outline-shape encoder",
+      "macro_f1": 0.819634977318521,
+      "ci": [
+        0.7851384080314173,
+        0.8497602265573309
+      ],
+      "diff_vs_backbone": -0.00579511420935841,
+      "p_vs_backbone": 0.6566686662667467,
+      "accuracy": 0.8839884947267498,
+      "dice": 0.7698078176470587,
+      "checks": {
+        "macro_f1": false,
+        "p_vs_backbone": false,
+        "accuracy": true,
+        "dice": true
+      },
+      "passes_stage1": false,
+      "close_enough_for_round2": false
+    },
+    "A3_geometry_1152": {
+      "name": "MaskGeo-Net at 768 \u00d7 1152 input",
+      "macro_f1": 0.816922281243476,
+      "ci": [
+        0.7808070848825901,
+        0.8475181321233556
+      ],
+      "diff_vs_backbone": -0.008507810284403394,
+      "p_vs_backbone": 0.5340931813637273,
+      "accuracy": 0.8791946308724832,
+      "dice": 0.7673611088235295,
+      "checks": {
+        "macro_f1": false,
+        "p_vs_backbone": false,
+        "accuracy": false,
+        "dice": true
+      },
+      "passes_stage1": false,
+      "close_enough_for_round2": false
+    },
+    "A3_geometry_e100": {
+      "name": "MaskGeo-Net trained 100 epochs",
+      "macro_f1": 0.8099786558279559,
+      "ci": [
+        0.7740128104836047,
+        0.8405511058502084
+      ],
+      "diff_vs_backbone": -0.015451435699923466,
+      "p_vs_backbone": 0.23235352929414116,
+      "accuracy": 0.8734419942473634,
+      "dice": 0.7722823426470588,
+      "checks": {
+        "macro_f1": false,
+        "p_vs_backbone": false,
+        "accuracy": false,
+        "dice": true
+      },
+      "passes_stage1": false,
+      "close_enough_for_round2": false
+    }
+  },
+  "oof": {
+    "MaskGeo-Net (proposed), seed 2026": {
+      "auc_fracture": 0.9955234159779615,
+      "fracture_sensitivity": 0.9808823529411764,
+      "fracture_specificity": 0.9724517906336089,
+      "accuracy_6class": 0.8887823585810163,
+      "macro_f1": 0.8375775177039073,
+      "kappa": 0.8538504560680423,
+      "balanced_accuracy": 0.8245811243921307,
+      "garden12_recall": 0.6842105263157895,
+      "dice_fractured_mean": 0.7769549323529411,
+      "dice_detected_mean": 0.7920979820089955,
+      "iou_fractured_mean": 0.6566919323529412
+    },
+    "MaskGeo-Net (proposed), seed 3026": {
+      "auc_fracture": 0.9959022038567493,
+      "fracture_sensitivity": 0.9852941176470589,
+      "fracture_specificity": 0.9696969696969697,
+      "accuracy_6class": 0.8772770853307766,
+      "macro_f1": 0.8213552417032237,
+      "kappa": 0.8390496134292497,
+      "balanced_accuracy": 0.8166084141910445,
+      "garden12_recall": 0.6491228070175439,
+      "dice_fractured_mean": 0.773552382352941,
+      "dice_detected_mean": 0.7850979402985074,
+      "iou_fractured_mean": 0.6528889926470588
+    },
+    "MaskGeo-Net (proposed), seed 4026": {
+      "auc_fracture": 0.9962425052665694,
+      "fracture_sensitivity": 0.9661764705882353,
+      "fracture_specificity": 0.9917355371900827,
+      "accuracy_6class": 0.8849472674976031,
+      "macro_f1": 0.826921821786098,
+      "kappa": 0.8479817131086015,
+      "balanced_accuracy": 0.8025906608002762,
+      "garden12_recall": 0.5789473684210527,
+      "dice_fractured_mean": 0.7678416308823529,
+      "dice_detected_mean": 0.7947219315068492,
+      "iou_fractured_mean": 0.6494772102941176
+    },
+    "ConvNeXt U-Net (backbone)": {
+      "auc_fracture": 0.9945774590828067,
+      "fracture_sensitivity": 0.9720588235294118,
+      "fracture_specificity": 0.9917355371900827,
+      "accuracy_6class": 0.8839884947267498,
+      "macro_f1": 0.8254300915278794,
+      "kappa": 0.8469053043260961,
+      "balanced_accuracy": 0.8042141268715713,
+      "garden12_recall": 0.543859649122807,
+      "dice_fractured_mean": 0.7765645132352941,
+      "dice_detected_mean": 0.7988863373676247,
+      "iou_fractured_mean": 0.6583925205882353
+    },
+    "SegFormer-B2, seed 2026": {
+      "auc_fracture": 0.9941115702479338,
+      "fracture_sensitivity": 0.9764705882352941,
+      "fracture_specificity": 0.9696969696969697,
+      "accuracy_6class": 0.8791946308724832,
+      "macro_f1": 0.8173959114315438,
+      "kappa": 0.8412087746113832,
+      "balanced_accuracy": 0.8099811876248988,
+      "garden12_recall": 0.5789473684210527,
+      "dice_fractured_mean": 0.7658083220588234,
+      "dice_detected_mean": 0.7842615346385542,
+      "iou_fractured_mean": 0.6444161676470588
+    },
+    "MaskGeo-Net + mask-guided attention pooling": {
+      "auc_fracture": 0.9931554853346297,
+      "fracture_sensitivity": 0.9720588235294118,
+      "fracture_specificity": 0.9889807162534435,
+      "accuracy_6class": 0.87823585810163,
+      "macro_f1": 0.8113225084785024,
+      "kappa": 0.8393894273790096,
+      "balanced_accuracy": 0.7939825151687078,
+      "garden12_recall": 0.5614035087719298,
+      "dice_fractured_mean": 0.7699922779411764,
+      "dice_detected_mean": 0.7921251875945539,
+      "iou_fractured_mean": 0.6510182470588235
+    },
+    "MaskGeo-Net + outline-shape encoder": {
+      "auc_fracture": 0.9952155242262194,
+      "fracture_sensitivity": 0.9691176470588235,
+      "fracture_specificity": 0.9889807162534435,
+      "accuracy_6class": 0.8839884947267498,
+      "macro_f1": 0.819634977318521,
+      "kappa": 0.846699253435823,
+      "balanced_accuracy": 0.796964739365147,
+      "garden12_recall": 0.543859649122807,
+      "dice_fractured_mean": 0.7698078176470587,
+      "dice_detected_mean": 0.7943388710166919,
+      "iou_fractured_mean": 0.650706169117647
+    },
+    "MaskGeo-Net at 768 \u00d7 1152 input": {
+      "auc_fracture": 0.9955436720142602,
+      "fracture_sensitivity": 0.9661764705882353,
+      "fracture_specificity": 0.9889807162534435,
+      "accuracy_6class": 0.8791946308724832,
+      "macro_f1": 0.816922281243476,
+      "kappa": 0.840305929015136,
+      "balanced_accuracy": 0.7945124850763335,
+      "garden12_recall": 0.5789473684210527,
+      "dice_fractured_mean": 0.7673611088235295,
+      "dice_detected_mean": 0.7942245875190259,
+      "iou_fractured_mean": 0.6476997808823529
+    },
+    "MaskGeo-Net trained 100 epochs": {
+      "auc_fracture": 0.992825311942959,
+      "fracture_sensitivity": 0.9647058823529412,
+      "fracture_specificity": 0.9807162534435262,
+      "accuracy_6class": 0.8734419942473634,
+      "macro_f1": 0.8099786558279559,
+      "kappa": 0.8328359223796075,
+      "balanced_accuracy": 0.789167223477767,
+      "garden12_recall": 0.5614035087719298,
+      "dice_fractured_mean": 0.7722823426470588,
+      "dice_detected_mean": 0.8005365746951218,
+      "iou_fractured_mean": 0.6549492176470588
+    }
+  },
+  "test_models_mean": {
+    "MaskGeo-Net (proposed), seed 2026": {
+      "auc_fracture": 0.9981962864721485,
+      "fracture_sensitivity": 0.9820689655172414,
+      "fracture_specificity": 0.9692307692307693,
+      "accuracy_6class": 0.8647619047619047,
+      "macro_f1": 0.782310423676595,
+      "kappa": 0.8269642349183526,
+      "balanced_accuracy": 0.7608206744236156,
+      "garden12_recall": 0.3125,
+      "dice_fractured_mean": 0.7289705986206896,
+      "dice_detected_mean": 0.7423156766227982,
+      "iou_fractured_mean": 0.5961803875862068
+    },
+    "MaskGeo-Net (proposed), seed 3026": {
+      "auc_fracture": 0.9979416445623344,
+      "fracture_sensitivity": 0.9889655172413793,
+      "fracture_specificity": 0.9815384615384616,
+      "accuracy_6class": 0.8647619047619047,
+      "macro_f1": 0.7884441773780659,
+      "kappa": 0.8271866118373101,
+      "balanced_accuracy": 0.7690522131304054,
+      "garden12_recall": 0.325,
+      "dice_fractured_mean": 0.7342268193103448,
+      "dice_detected_mean": 0.742427455429293,
+      "iou_fractured_mean": 0.6016866000000001
+    },
+    "MaskGeo-Net (proposed), seed 4026": {
+      "auc_fracture": 0.9981114058355438,
+      "fracture_sensitivity": 0.9613793103448277,
+      "fracture_specificity": 0.9907692307692308,
+      "accuracy_6class": 0.8695238095238095,
+      "macro_f1": 0.7966448782618428,
+      "kappa": 0.8327200024950343,
+      "balanced_accuracy": 0.7746698063215279,
+      "garden12_recall": 0.3125,
+      "dice_fractured_mean": 0.7216376358620691,
+      "dice_detected_mean": 0.7506279941762367,
+      "iou_fractured_mean": 0.5917007862068965
+    },
+    "ConvNeXt U-Net (backbone)": {
+      "auc_fracture": 0.9993209549071619,
+      "fracture_sensitivity": 0.9834482758620687,
+      "fracture_specificity": 1.0,
+      "accuracy_6class": 0.8600000000000001,
+      "macro_f1": 0.7762887277020708,
+      "kappa": 0.8209020378752401,
+      "balanced_accuracy": 0.7572967195008085,
+      "garden12_recall": 0.3125,
+      "dice_fractured_mean": 0.7336041958620689,
+      "dice_detected_mean": 0.745951236170207,
+      "iou_fractured_mean": 0.600392787586207
+    },
+    "SegFormer-B2, seed 2026": {
+      "auc_fracture": 0.9973262599469495,
+      "fracture_sensitivity": 0.9862068965517242,
+      "fracture_specificity": 0.9815384615384616,
+      "accuracy_6class": 0.8676190476190477,
+      "macro_f1": 0.7973240316839998,
+      "kappa": 0.8310577821438896,
+      "balanced_accuracy": 0.7770529134105175,
+      "garden12_recall": 0.4125,
+      "dice_fractured_mean": 0.725252016551724,
+      "dice_detected_mean": 0.7353797773516585,
+      "iou_fractured_mean": 0.5897947131034482
+    },
+    "MaskGeo-Net + mask-guided attention pooling": {
+      "auc_fracture": 0.9979204244031831,
+      "fracture_sensitivity": 0.9724137931034482,
+      "fracture_specificity": 0.9938461538461538,
+      "accuracy_6class": 0.8638095238095238,
+      "macro_f1": 0.7807638531471295,
+      "kappa": 0.8254685666498078,
+      "balanced_accuracy": 0.7609961188978407,
+      "garden12_recall": 0.325,
+      "dice_fractured_mean": 0.7244546248275862,
+      "dice_detected_mean": 0.7450435509459635,
+      "iou_fractured_mean": 0.5933126262068965
+    },
+    "MaskGeo-Net + outline-shape encoder": {
+      "auc_fracture": 0.9954058355437665,
+      "fracture_sensitivity": 0.9668965517241379,
+      "fracture_specificity": 0.9938461538461538,
+      "accuracy_6class": 0.8619047619047618,
+      "macro_f1": 0.7884419040776314,
+      "kappa": 0.8231430505616932,
+      "balanced_accuracy": 0.7663511267546419,
+      "garden12_recall": 0.3625,
+      "dice_fractured_mean": 0.7210863075862068,
+      "dice_detected_mean": 0.7457718486828775,
+      "iou_fractured_mean": 0.5903400979310345
+    },
+    "MaskGeo-Net at 768 \u00d7 1152 input": {
+      "auc_fracture": 0.9983236074270557,
+      "fracture_sensitivity": 0.973793103448276,
+      "fracture_specificity": 1.0,
+      "accuracy_6class": 0.8619047619047618,
+      "macro_f1": 0.7886808073815356,
+      "kappa": 0.8229960670431697,
+      "balanced_accuracy": 0.7635605258363507,
+      "garden12_recall": 0.3625,
+      "dice_fractured_mean": 0.7307971324137932,
+      "dice_detected_mean": 0.7504741510462776,
+      "iou_fractured_mean": 0.5995002606896551
+    },
+    "MaskGeo-Net trained 100 epochs": {
+      "auc_fracture": 0.9972307692307691,
+      "fracture_sensitivity": 0.9682758620689655,
+      "fracture_specificity": 0.9907692307692308,
+      "accuracy_6class": 0.8552380952380952,
+      "macro_f1": 0.7637414303620336,
+      "kappa": 0.8140502642333394,
+      "balanced_accuracy": 0.7419218900818614,
+      "garden12_recall": 0.275,
+      "dice_fractured_mean": 0.7248621724137931,
+      "dice_detected_mean": 0.7486112745231271,
+      "iou_fractured_mean": 0.5942562468965518
+    }
+  },
+  "test_ensemble": {
+    "MaskGeo-Net (proposed), seed 2026": {
+      "auc_fracture": 0.9988328912466844,
+      "fracture_sensitivity": 0.993103448275862,
+      "fracture_specificity": 0.9076923076923077,
+      "accuracy_6class": 0.8571428571428571,
+      "macro_f1": 0.7857672617434769,
+      "kappa": 0.8180978229485476,
+      "balanced_accuracy": 0.7669741614594554,
+      "garden12_recall": 0.3125,
+      "dice_fractured_mean": 0.7338272692344086,
+      "dice_detected_mean": 0.7389232919374253,
+      "iou_fractured_mean": 0.602582261963418
+    },
+    "MaskGeo-Net (proposed), seed 3026": {
+      "auc_fracture": 0.9989389920424403,
+      "fracture_sensitivity": 0.993103448275862,
+      "fracture_specificity": 0.9230769230769231,
+      "accuracy_6class": 0.8476190476190476,
+      "macro_f1": 0.774046417891363,
+      "kappa": 0.8060214184683774,
+      "balanced_accuracy": 0.7566997953027365,
+      "garden12_recall": 0.3125,
+      "dice_fractured_mean": 0.741837329154737,
+      "dice_detected_mean": 0.7469889772738671,
+      "iou_fractured_mean": 0.6110332671637363
+    },
+    "MaskGeo-Net (proposed), seed 4026": {
+      "auc_fracture": 0.9991511936339522,
+      "fracture_sensitivity": 0.9655172413793104,
+      "fracture_specificity": 1.0,
+      "accuracy_6class": 0.8714285714285714,
+      "macro_f1": 0.7922637298803669,
+      "kappa": 0.8350641417226634,
+      "balanced_accuracy": 0.7729925303454716,
+      "garden12_recall": 0.25,
+      "dice_fractured_mean": 0.7328845231314315,
+      "dice_detected_mean": 0.7590589703861255,
+      "iou_fractured_mean": 0.6037280741337621
+    },
+    "ConvNeXt U-Net (backbone)": {
+      "auc_fracture": 0.9994694960212201,
+      "fracture_sensitivity": 0.993103448275862,
+      "fracture_specificity": 1.0,
+      "accuracy_6class": 0.8666666666666667,
+      "macro_f1": 0.7790144737202113,
+      "kappa": 0.8294069861900893,
+      "balanced_accuracy": 0.7574988328664799,
+      "garden12_recall": 0.3125,
+      "dice_fractured_mean": 0.7435230357570477,
+      "dice_detected_mean": 0.7486863901720272,
+      "iou_fractured_mean": 0.6112289655582651
+    },
+    "SegFormer-B2, seed 2026": {
+      "auc_fracture": 0.9988328912466844,
+      "fracture_sensitivity": 0.9862068965517241,
+      "fracture_specificity": 1.0,
+      "accuracy_6class": 0.8809523809523809,
+      "macro_f1": 0.8044790948172591,
+      "kappa": 0.8479582971329279,
+      "balanced_accuracy": 0.7856758557081368,
+      "garden12_recall": 0.375,
+      "dice_fractured_mean": 0.737187016404665,
+      "dice_detected_mean": 0.7474973243264086,
+      "iou_fractured_mean": 0.6035681663094034
+    },
+    "MaskGeo-Net + mask-guided attention pooling": {
+      "auc_fracture": 0.9989389920424403,
+      "fracture_sensitivity": 0.9793103448275862,
+      "fracture_specificity": 1.0,
+      "accuracy_6class": 0.8809523809523809,
+      "macro_f1": 0.8101105262159779,
+      "kappa": 0.8475698275361477,
+      "balanced_accuracy": 0.7873774509803922,
+      "garden12_recall": 0.3125,
+      "dice_fractured_mean": 0.7377533639209795,
+      "dice_detected_mean": 0.7533397025953664,
+      "iou_fractured_mean": 0.6066748765330519
+    },
+    "MaskGeo-Net + outline-shape encoder": {
+      "auc_fracture": 0.9978779840848806,
+      "fracture_sensitivity": 0.9655172413793104,
+      "fracture_specificity": 1.0,
+      "accuracy_6class": 0.8476190476190476,
+      "macro_f1": 0.7583243871891215,
+      "kappa": 0.8044749629026157,
+      "balanced_accuracy": 0.7413632119514473,
+      "garden12_recall": 0.25,
+      "dice_fractured_mean": 0.7311046133481774,
+      "dice_detected_mean": 0.7572154923963268,
+      "iou_fractured_mean": 0.6022506271467563
+    },
+    "MaskGeo-Net at 768 \u00d7 1152 input": {
+      "auc_fracture": 0.9992572944297082,
+      "fracture_sensitivity": 0.9448275862068966,
+      "fracture_specificity": 1.0,
+      "accuracy_6class": 0.8666666666666667,
+      "macro_f1": 0.8091573080703515,
+      "kappa": 0.8287411894914662,
+      "balanced_accuracy": 0.779956901459771,
+      "garden12_recall": 0.375,
+      "dice_fractured_mean": 0.7242219650959518,
+      "dice_detected_mean": 0.7665122988241826,
+      "iou_fractured_mean": 0.5991434651627432
+    },
+    "MaskGeo-Net trained 100 epochs": {
+      "auc_fracture": 0.9987267904509284,
+      "fracture_sensitivity": 0.9793103448275862,
+      "fracture_specificity": 1.0,
+      "accuracy_6class": 0.8666666666666667,
+      "macro_f1": 0.7800397551659267,
+      "kappa": 0.8290101198092358,
+      "balanced_accuracy": 0.7556314192343604,
+      "garden12_recall": 0.3125,
+      "dice_fractured_mean": 0.7294080165409444,
+      "dice_detected_mean": 0.7448180450594152,
+      "iou_fractured_mean": 0.5987383729761714
+    }
+  },
+  "oracle": {
+    "MaskGeo-Net (proposed), seed 2026": {
+      "as_used": 0.8375775177039073,
+      "true_outline": 0.845493850858075,
+      "gain": 0.007916333154167732
+    },
+    "MaskGeo-Net (proposed), seed 3026": {
+      "as_used": 0.8213552417032237,
+      "true_outline": 0.8341331462098721,
+      "gain": 0.012777904506648396
+    },
+    "MaskGeo-Net (proposed), seed 4026": {
+      "as_used": 0.826921821786098,
+      "true_outline": 0.8369373858828215,
+      "gain": 0.01001556409672355
+    },
+    "MaskGeo-Net + mask-guided attention pooling": {
+      "as_used": 0.8113225084785024,
+      "true_outline": 0.8346067850010336,
+      "gain": 0.023284276522531178
+    },
+    "MaskGeo-Net + outline-shape encoder": {
+      "as_used": 0.819634977318521,
+      "true_outline": 0.8485888436023932,
+      "gain": 0.0289538662838722
+    },
+    "MaskGeo-Net at 768 \u00d7 1152 input": {
+      "as_used": 0.816922281243476,
+      "true_outline": 0.8189784495145201,
+      "gain": 0.0020561682710441564
+    },
+    "MaskGeo-Net trained 100 epochs": {
+      "as_used": 0.8099786558279559,
+      "true_outline": 0.8211092309801238,
+      "gain": 0.011130575152167865
+    }
+  },
+  "vs_proposed": {
+    "MaskGeo-Net + mask-guided attention pooling": {
+      "oof_macro_f1_diff": -0.026255009225404913,
+      "p": 0.047390521895620874,
+      "p_holm_3": 0.14217156568686262,
+      "test_ensemble_macro_f1_diff": 0.024343264472501014,
+      "test_p": 0.3327334533093381
+    },
+    "MaskGeo-Net + outline-shape encoder": {
+      "oof_macro_f1_diff": -0.01794254038538634,
+      "p": 0.15076984603079385,
+      "p_holm_3": 0.23635272945410918,
+      "test_ensemble_macro_f1_diff": -0.027442874554355345,
+      "test_p": 0.3241351729654069
+    },
+    "MaskGeo-Net at 768 \u00d7 1152 input": {
+      "oof_macro_f1_diff": -0.020655236460431325,
+      "p": 0.11817636472705459,
+      "p_holm_3": 0.23635272945410918,
+      "test_ensemble_macro_f1_diff": 0.02339004632687458,
+      "test_p": 0.4375124975004999
+    },
+    "MaskGeo-Net trained 100 epochs": {
+      "oof_macro_f1_diff": -0.027598861875951397,
+      "p": 0.029394121175764846,
+      "p_holm_3": 0.11757648470305938,
+      "test_ensemble_macro_f1_diff": -0.005727506577550168,
+      "test_p": 0.8152369526094781
+    }
+  }
+}

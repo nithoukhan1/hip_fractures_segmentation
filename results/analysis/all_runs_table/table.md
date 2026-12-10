@@ -45,3 +45,7 @@ Out of fold: 1,043 femurs (701 x-rays) of the released training set, 5 folds gro
 | SLG-Net with region geometry (proposed), third seed | Paper runs (Step 50) | 0.996 | 88.5% | 0.827 | 0.768 | 0.795 | **0.998** | **87.0%** | 0.751 | **0.999** | **87.1%** | 0.792 | 0.759 |
 | Ablation: region geometry without region pooling | Paper runs (Step 50) | 0.993 | 87.4% | 0.811 | 0.779 | 0.796 | **0.999** | 85.3% | 0.745 | **1.000** | **87.1%** | 0.801 | 0.745 |
 | SegFormer-B2, second seed | Paper runs (Step 50) | 0.993 | 86.8% | 0.802 | 0.766 | 0.792 | **0.996** | 84.7% | 0.741 | **0.999** | **87.1%** | 0.817 | 0.757 |
+| MaskGeo-Net + mask-guided attention pooling | Push round (Step 54) | 0.993 | 87.8% | 0.811 | 0.770 | 0.792 | **0.998** | **86.4%** | 0.745 | **0.999** | **88.1%** | 0.810 | 0.753 |
+| MaskGeo-Net + outline-shape encoder | Push round (Step 54) | 0.995 | 88.4% | 0.820 | 0.770 | 0.794 | **0.995** | 86.2% | 0.746 | **0.998** | 84.8% | 0.758 | 0.757 |
+| MaskGeo-Net at 768 x 1152 input | Push round (Step 54) | 0.996 | 87.9% | 0.817 | 0.767 | 0.794 | **0.998** | 86.2% | 0.750 | **0.999** | **86.7%** | 0.809 | 0.767 |
+| MaskGeo-Net trained 100 epochs | Push round (Step 54) | 0.993 | 87.3% | 0.810 | 0.772 | 0.801 | **0.997** | 85.5% | 0.749 | **0.999** | **86.7%** | 0.780 | 0.745 |

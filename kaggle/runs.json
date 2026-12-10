@@ -1997,5 +1997,162 @@
     "expected_minutes": 330,
     "estimate_note": "2.25 times the pixels of 768x512; fold 0 of the ConvNeXt U-Net at 1152x768 took about 1.8 h on one T4 (N_screen_round1); 5 folds two at a time = 3 rounds, about 5.5 h",
     "about": "Push candidate 4 (Analysis/26): MaskGeo-Net unchanged at 1.5 times the input size (1152 x 768, height x width). Hypothesis: a sharper predicted outline helps the region geometry more than it helps the backbone (the backbone's fold-0 screen at this size gained Dice +.018 but lost macro-F1 .031). If it passes, the backbone and SegFormer-B2 are retrained at 1152 x 768 before any claim. Launch from main."
+  },
+  "A3D_dysample": {
+    "step": "56",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net final round, Analysis/28)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "slg:convnext_tiny.fb_in22k_ft_in1k:A3D",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 155,
+    "estimate_note": "A3_geometry took 143 min with the oracle test; DySample adds about 50,000 weights and a grid-sample per decoder step",
+    "about": "Final-round candidate 1 (Analysis/28 section 6): MaskGeo-Net with DySample (learned point-sampling upsampling, Liu et al. ICCV 2023) in each 2x upsampling step of the decoder. Everything else as MaskGeo-Net seed 2026 (A3_geometry). Judged by the pass rule of Analysis/28 section 7, fixed before the run. Launch from main."
+  },
+  "A3F_dual_encoder": {
+    "step": "56",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net final round, Analysis/28)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "slg:convnext_tiny.fb_in22k_ft_in1k:A3F",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 270,
+    "estimate_note": "estimate: A3_geometry 143 min plus the SegFormer-B2 encoder (S09_segformer_b2 took 169 min alone); if the micro-batch has to shrink it may take up to about 5 h",
+    "about": "Final-round candidate 2 (Analysis/28 sections 4 and 6): MaskGeo-Net with a second encoder, SegFormer MiT-B2 (ImageNet), whose features are added to the ConvNeXt-Tiny features at 1/4 to 1/32 through zero-initialised 1x1 convolutions; decoder, region pooling, geometry and head read the fused features. Everything else as MaskGeo-Net seed 2026. Judged by the pass rule of Analysis/28 section 7 (macro-F1 >= .850 also beats the .840 average of the two separate networks). Launch from main."
+  },
+  "S10_m0_convnext_unet_s3026": {
+    "step": "56",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Shared",
+    "fracatlas": true,
+    "args": [
+      "--net",
+      "m0:convnext_tiny.fb_in22k_ft_in1k",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion",
+      "--seed",
+      "3026"
+    ],
+    "expected_minutes": 155,
+    "estimate_note": "A1_m0_deletion (same settings, seed 2026) took 148 min; plus about 3 min of FracAtlas",
+    "about": "Backbone (ConvNeXt U-Net) with seed 3026, so that the backbone has three seeds like MaskGeo-Net (Analysis/28 section 5); with the region-deletion test, then FracAtlas zero-shot. Needs the FracAtlas crops attached (as for the paper runs of Step 50). Launch from main."
+  },
+  "S10_m0_convnext_unet_s4026": {
+    "step": "56",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Shared",
+    "fracatlas": true,
+    "args": [
+      "--net",
+      "m0:convnext_tiny.fb_in22k_ft_in1k",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion",
+      "--seed",
+      "4026"
+    ],
+    "expected_minutes": 155,
+    "estimate_note": "A1_m0_deletion (same settings, seed 2026) took 148 min; plus about 3 min of FracAtlas",
+    "about": "Backbone (ConvNeXt U-Net) with seed 4026 (third seed; Analysis/28 section 5); with the region-deletion test, then FracAtlas zero-shot. Needs the FracAtlas crops attached. Launch from main."
+  },
+  "S09_segformer_b2_s4026": {
+    "step": "56",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Shared",
+    "fracatlas": true,
+    "args": [
+      "--net",
+      "seg:Segformer:mit_b2",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--seed",
+      "4026"
+    ],
+    "expected_minutes": 175,
+    "estimate_note": "S09_segformer_b2 took 169 min; plus about 3 min of FracAtlas",
+    "about": "Third seed of SegFormer-B2 (Analysis/28 section 5), then FracAtlas zero-shot. Needs the FracAtlas crops attached. Launch from main."
   }
 }

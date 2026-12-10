@@ -1,0 +1,9 @@
+{
+  "run": "A3A_attention_pool",
+  "step": "55",
+  "git_commit": "7cc3cec19a8aa2b3d3519c49f52a9602201dc0c8",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net slg:convnext_tiny.fb_in22k_ft_in1k:A3A --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --slg-scales 32 --extra-tests oracle --seed 2026 --out /kaggle/working/results/A3A_attention_pool",
+  "started_utc": "2026-12-09T15:08:28Z",
+  "runtime_minutes": 151.46,
+  "exit_code": 0
+}
