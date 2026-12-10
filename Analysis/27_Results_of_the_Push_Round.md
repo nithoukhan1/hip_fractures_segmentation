@@ -17,7 +17,7 @@ Three of the four planned candidates finished and were filed:
 
 As you asked ("if we didn't succeed after a few tries, continue the current idea"), **MaskGeo-Net stays exactly as it is.** The three candidates go into the supplement as "extensions examined".
 
-The fourth candidate, 100 epochs (`A3_geometry_e100`), **has no results yet**. Its zip was not among the files (section 1).
+**Update, 10 December, later the same day:** the fourth candidate, 100 epochs (`A3_geometry_e100`), arrived and was filed (register line 68). It **fails too**: macro-F1 .810, accuracy 87.3%, Dice .772, p = .23 against the backbone (section 10).
 
 ---
 
@@ -29,7 +29,7 @@ The fourth candidate, 100 epochs (`A3_geometry_e100`), **has no results yet**. I
 | `results_A3S_shape_encoder.zip` | 10 December | **New:** MaskGeo-Net + outline-shape encoder |
 | `results_A3_geometry_1152.zip` | 10 December | **New:** MaskGeo-Net at 768 × 1152 |
 | `results_A3_geometry_s3026.zip` | 8 December | **Not new.** This is the second MaskGeo-Net seed (3026) from the paper runs. It was filed on 8 December (register line 61) and is unchanged since then (same size and date) |
-| `results_A3_geometry_e100.zip` | – | **Missing.** The 100-epoch candidate has no zip |
+| `results_A3_geometry_e100.zip` | 10 December (sent later the same day) | **New:** MaskGeo-Net trained 100 epochs (section 10) |
 
 **What to check on Kaggle:** whether the version for `RUN = "A3_geometry_e100"` was launched, and whether it finished. It needs about 4 hours. If it ran, download `results_A3_geometry_e100.zip` from that version's Output tab. If it did not run, see section 8.
 
@@ -207,3 +207,22 @@ The test set has only 16 neck Garden I-II femurs, so one or two femurs change th
 | `results/analysis/P_push_round_vs_backbone/` | Intervals and paired tests (each candidate vs the backbone and vs MaskGeo-Net seed 2026) |
 | `results/analysis/P_push_round_table/` | The seven tables of this report (ranked, best value in bold) and their numbers in JSON |
 | `scripts/push_round_table.py` | Builds those tables from the filed runs |
+
+---
+
+## 10. Update: the 100-epoch run (filed later on 10 December)
+
+`A3_geometry_e100`: same code (commit `7cc3cec`), seed 2026, 100 epochs with teacher forcing over 50, exit code 0, 234 min, register line 68.
+
+| Check of the pass rule | Value | Passes? |
+|---|---|---|
+| Macro-F1 ≥ .850 | .810 (.774–.841) | **no** |
+| p < .05 against the backbone | −.015, p = .23 | **no** |
+| 6-class accuracy ≥ 88.4% | 87.3% | **no** |
+| Dice (all fractures) ≥ .767 | .772 | yes |
+
+- Against MaskGeo-Net trained 60 epochs (seed 2026): −.028 macro-F1 (p = .029; .118 after Holm across the four candidates).
+- The training classification loss is .0001–.0022 at epoch 40 and .0000–.0116 at epoch 100. The extra 40 epochs only fit the training grades more tightly.
+- Errors out of fold: detection 31, location 34, grade 67 (60 epochs: 23, 33, 60).
+
+**Meaning:** longer training makes MaskGeo-Net slightly worse, not better. This is the measured answer to "why 60 epochs": 60 is enough, and 100 overfits the labels. All four tables in `push_round.md` now include this run. **All four push-round candidates fail; no second round is allowed by the stop rule.** What comes next is report 28.

@@ -2,7 +2,7 @@
 
 Reads each run's metrics.json and the paired statistics written by
   python scripts/run_stats.py S10_m0_convnext_unet A3_geometry A3A_attention_pool A3S_shape_encoder A3_geometry_1152 \
-      --pairs <each candidate>:S10_m0_convnext_unet,<each candidate>:A3_geometry --name P_push_round_vs_backbone
+      A3_geometry_e100 --pairs <each candidate>:S10_m0_convnext_unet,<each candidate>:A3_geometry --name P_push_round_vs_backbone
 and writes results/analysis/P_push_round_table/push_round.md and push_round.json:
   1. the stage-1 pass rule of Analysis/26 section 9.4, criterion by criterion, for every candidate;
   2. every standard metric out of fold and on the released test set, ranked by macro-F1, best value in bold
@@ -33,6 +33,7 @@ CANDIDATES = [
     ("A3A_attention_pool", "MaskGeo-Net + mask-guided attention pooling"),
     ("A3S_shape_encoder", "MaskGeo-Net + outline-shape encoder"),
     ("A3_geometry_1152", "MaskGeo-Net at 768 × 1152 input"),
+    ("A3_geometry_e100", "MaskGeo-Net trained 100 epochs"),
 ]
 CONTEXT = [
     ("A3_geometry", "MaskGeo-Net (proposed), seed 2026"),
@@ -159,8 +160,8 @@ def main() -> None:
     data["vs_proposed"] = out5
     md += ["## Table 7. Each candidate minus MaskGeo-Net seed 2026 (same seed, same folds)", "",
            "Macro-F1: randomisation test (whole x-rays swapped, 95% interval of the difference); p (Holm) adjusts "
-           "across the three candidates. Accuracy: exact McNemar. Dice: Wilcoxon signed-rank on fractured femurs.", "",
-           table(["Candidate", "Macro-F1 difference, out of fold", "p", "p (Holm, 3)", "6-class accuracy",
+           "across the four candidates. Accuracy: exact McNemar. Dice: Wilcoxon signed-rank on fractured femurs.", "",
+           table(["Candidate", "Macro-F1 difference, out of fold", "p", "p (Holm, 4)", "6-class accuracy",
                   "Dice (all fractures)", "Macro-F1 difference, test ensemble"], rows), ""]
 
     (OUT / "push_round.md").write_text("\n".join(md))

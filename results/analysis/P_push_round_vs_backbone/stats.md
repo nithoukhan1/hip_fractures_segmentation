@@ -1,4 +1,4 @@
-# Statistics: S10_m0_convnext_unet, A3_geometry, A3A_attention_pool, A3S_shape_encoder, A3_geometry_1152
+# Statistics: S10_m0_convnext_unet, A3_geometry, A3A_attention_pool, A3S_shape_encoder, A3_geometry_1152, A3_geometry_e100
 
 95% intervals: cluster bootstrap over x-rays (2000 resamples, seed 2026); AUC also DeLong; 6-class accuracy also exact (Clopper-Pearson). Decisions use each run's OOF threshold.
 
@@ -172,6 +172,40 @@
 | auc_fracture (DeLong) | 0.999 | 0.998–1.000 |
 | accuracy_6class (exact) | 182/210 = 0.867 | 0.813–0.910 |
 
+## A3_geometry_e100: oof (1043 femurs, 701 x-rays)
+
+| Metric | Estimate | 95% CI |
+|---|---|---|
+| auc_fracture | 0.993 | 0.988–0.997 |
+| fracture_sensitivity | 0.965 | 0.951–0.978 |
+| fracture_specificity | 0.981 | 0.965–0.994 |
+| accuracy_6class | 0.873 | 0.853–0.893 |
+| macro_f1 | 0.810 | 0.774–0.841 |
+| balanced_accuracy | 0.789 | 0.752–0.825 |
+| kappa | 0.833 | 0.806–0.858 |
+| dice_fractured_mean | 0.772 | 0.759–0.785 |
+| dice_detected_mean | 0.801 | 0.793–0.809 |
+| garden12_recall | 0.561 | 0.431–0.689 |
+| auc_fracture (DeLong) | 0.993 | 0.988–0.997 |
+| accuracy_6class (exact) | 911/1043 = 0.873 | 0.852–0.893 |
+
+## A3_geometry_e100: test_ensemble (210 femurs, 146 x-rays)
+
+| Metric | Estimate | 95% CI |
+|---|---|---|
+| auc_fracture | 0.999 | 0.996–1.000 |
+| fracture_sensitivity | 0.979 | 0.952–1.000 |
+| fracture_specificity | 1.000 | 1.000–1.000 |
+| accuracy_6class | 0.867 | 0.817–0.910 |
+| macro_f1 | 0.780 | 0.696–0.847 |
+| balanced_accuracy | 0.756 | 0.689–0.823 |
+| kappa | 0.829 | 0.766–0.883 |
+| dice_fractured_mean | 0.729 | 0.700–0.756 |
+| dice_detected_mean | 0.745 | 0.720–0.767 |
+| garden12_recall | 0.312 | 0.091–0.562 |
+| auc_fracture (DeLong) | 0.999 | 0.997–1.000 |
+| accuracy_6class (exact) | 182/210 = 0.867 | 0.813–0.910 |
+
 ## Calibration: temperature scaling fitted on each run's OOF femurs
 
 | Run | Temperature | Femurs | ECE before → after | Brier before → after | NLL before → after |
@@ -191,6 +225,9 @@
 | A3_geometry_1152 | 2.58 | OOF (fitted here): 1043 | 0.095 → 0.031 | 0.214 → 0.186 | 0.748 → 0.413 |
 | A3_geometry_1152 | 2.58 | test ensemble: 210 | 0.091 → 0.067 | 0.191 → 0.188 | 0.533 → 0.381 |
 | A3_geometry_1152 | 2.58 | test fold models: 5 models | 0.121 → 0.058 (SD 0.009 → 0.013) | 0.243 → 0.210 (SD 0.017 → 0.012) | 0.844 → 0.444 (SD 0.056 → 0.020) |
+| A3_geometry_e100 | 3.04 | OOF (fitted here): 1043 | 0.112 → 0.043 | 0.232 → 0.197 | 0.942 → 0.435 |
+| A3_geometry_e100 | 3.04 | test ensemble: 210 | 0.090 → 0.069 | 0.215 → 0.201 | 0.635 → 0.409 |
+| A3_geometry_e100 | 3.04 | test fold models: 5 models | 0.132 → 0.069 (SD 0.022 → 0.008) | 0.265 → 0.223 (SD 0.038 → 0.025) | 1.016 → 0.467 (SD 0.171 → 0.048) |
 
 ECE: 15 equal-width bins of the top-class probability. The temperature keeps each femur's most probable class, and no threshold or decision uses it: it is reported only.
 
@@ -214,46 +251,6 @@ ECE: 15 equal-width bins of the top-class probability. The temperature keeps eac
 | macro_f1 | randomisation (swap per x-ray) | +0.031 | 0.2733 | 1.0000 |
 | dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.006 | 0.6315 | 1.0000 |
 
-## A3S_shape_encoder vs S10_m0_convnext_unet: oof
-
-| Endpoint | Test | Difference (A − B) | p | p (Holm) |
-|---|---|---|---|---|
-| auc_fracture | DeLong | +0.001 | 0.5328 | 1.0000 |
-| accuracy_6class | McNemar | +0.000 | 1.0000 | 1.0000 |
-| fracture_detection | McNemar (binary fracture decision) | -0.003 | 0.6291 | 1.0000 |
-| macro_f1 | randomisation (swap per x-ray) | -0.006 | 0.6567 | 1.0000 |
-| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.007 | 0.0231 | 0.1154 |
-
-## A3S_shape_encoder vs S10_m0_convnext_unet: test_ensemble
-
-| Endpoint | Test | Difference (A − B) | p | p (Holm) |
-|---|---|---|---|---|
-| auc_fracture | DeLong | -0.002 | 0.2476 | 0.9902 |
-| accuracy_6class | McNemar | -0.019 | 0.3877 | 1.0000 |
-| fracture_detection | McNemar (binary fracture decision) | -0.019 | 0.1250 | 0.6250 |
-| macro_f1 | randomisation (swap per x-ray) | -0.021 | 0.5433 | 1.0000 |
-| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.012 | 0.6329 | 1.0000 |
-
-## A3_geometry_1152 vs S10_m0_convnext_unet: oof
-
-| Endpoint | Test | Difference (A − B) | p | p (Holm) |
-|---|---|---|---|---|
-| auc_fracture | DeLong | +0.001 | 0.4368 | 1.0000 |
-| accuracy_6class | McNemar | -0.005 | 0.6254 | 1.0000 |
-| fracture_detection | McNemar (binary fracture decision) | -0.005 | 0.3593 | 1.0000 |
-| macro_f1 | randomisation (swap per x-ray) | -0.009 | 0.5341 | 1.0000 |
-| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.009 | 0.0097 | 0.0485 |
-
-## A3_geometry_1152 vs S10_m0_convnext_unet: test_ensemble
-
-| Endpoint | Test | Difference (A − B) | p | p (Holm) |
-|---|---|---|---|---|
-| auc_fracture | DeLong | -0.000 | 0.4795 | 1.0000 |
-| accuracy_6class | McNemar | +0.000 | 1.0000 | 1.0000 |
-| fracture_detection | McNemar (binary fracture decision) | -0.033 | 0.0156 | 0.0781 |
-| macro_f1 | randomisation (swap per x-ray) | +0.030 | 0.3595 | 1.0000 |
-| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.019 | 0.6357 | 1.0000 |
-
 ## A3A_attention_pool vs A3_geometry: oof
 
 | Endpoint | Test | Difference (A − B) | p | p (Holm) |
@@ -273,6 +270,26 @@ ECE: 15 equal-width bins of the top-class probability. The temperature keeps eac
 | fracture_detection | McNemar (binary fracture decision) | +0.019 | 0.2891 | 1.0000 |
 | macro_f1 | randomisation (swap per x-ray) | +0.024 | 0.3327 | 1.0000 |
 | dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | +0.004 | 0.6684 | 1.0000 |
+
+## A3S_shape_encoder vs S10_m0_convnext_unet: oof
+
+| Endpoint | Test | Difference (A − B) | p | p (Holm) |
+|---|---|---|---|---|
+| auc_fracture | DeLong | +0.001 | 0.5328 | 1.0000 |
+| accuracy_6class | McNemar | +0.000 | 1.0000 | 1.0000 |
+| fracture_detection | McNemar (binary fracture decision) | -0.003 | 0.6291 | 1.0000 |
+| macro_f1 | randomisation (swap per x-ray) | -0.006 | 0.6567 | 1.0000 |
+| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.007 | 0.0231 | 0.1154 |
+
+## A3S_shape_encoder vs S10_m0_convnext_unet: test_ensemble
+
+| Endpoint | Test | Difference (A − B) | p | p (Holm) |
+|---|---|---|---|---|
+| auc_fracture | DeLong | -0.002 | 0.2476 | 0.9902 |
+| accuracy_6class | McNemar | -0.019 | 0.3877 | 1.0000 |
+| fracture_detection | McNemar (binary fracture decision) | -0.019 | 0.1250 | 0.6250 |
+| macro_f1 | randomisation (swap per x-ray) | -0.021 | 0.5433 | 1.0000 |
+| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.012 | 0.6329 | 1.0000 |
 
 ## A3S_shape_encoder vs A3_geometry: oof
 
@@ -294,6 +311,26 @@ ECE: 15 equal-width bins of the top-class probability. The temperature keeps eac
 | macro_f1 | randomisation (swap per x-ray) | -0.027 | 0.3241 | 1.0000 |
 | dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.003 | 0.6037 | 1.0000 |
 
+## A3_geometry_1152 vs S10_m0_convnext_unet: oof
+
+| Endpoint | Test | Difference (A − B) | p | p (Holm) |
+|---|---|---|---|---|
+| auc_fracture | DeLong | +0.001 | 0.4368 | 1.0000 |
+| accuracy_6class | McNemar | -0.005 | 0.6254 | 1.0000 |
+| fracture_detection | McNemar (binary fracture decision) | -0.005 | 0.3593 | 1.0000 |
+| macro_f1 | randomisation (swap per x-ray) | -0.009 | 0.5341 | 1.0000 |
+| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.009 | 0.0097 | 0.0485 |
+
+## A3_geometry_1152 vs S10_m0_convnext_unet: test_ensemble
+
+| Endpoint | Test | Difference (A − B) | p | p (Holm) |
+|---|---|---|---|---|
+| auc_fracture | DeLong | -0.000 | 0.4795 | 1.0000 |
+| accuracy_6class | McNemar | +0.000 | 1.0000 | 1.0000 |
+| fracture_detection | McNemar (binary fracture decision) | -0.033 | 0.0156 | 0.0781 |
+| macro_f1 | randomisation (swap per x-ray) | +0.030 | 0.3595 | 1.0000 |
+| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.019 | 0.6357 | 1.0000 |
+
 ## A3_geometry_1152 vs A3_geometry: oof
 
 | Endpoint | Test | Difference (A − B) | p | p (Holm) |
@@ -313,3 +350,43 @@ ECE: 15 equal-width bins of the top-class probability. The temperature keeps eac
 | fracture_detection | McNemar (binary fracture decision) | -0.005 | 1.0000 | 1.0000 |
 | macro_f1 | randomisation (swap per x-ray) | +0.023 | 0.4375 | 1.0000 |
 | dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.010 | 0.3917 | 1.0000 |
+
+## A3_geometry_e100 vs S10_m0_convnext_unet: oof
+
+| Endpoint | Test | Difference (A − B) | p | p (Holm) |
+|---|---|---|---|---|
+| auc_fracture | DeLong | -0.002 | 0.2711 | 0.8001 |
+| accuracy_6class | McNemar | -0.011 | 0.2000 | 0.8001 |
+| fracture_detection | McNemar (binary fracture decision) | -0.009 | 0.0636 | 0.3178 |
+| macro_f1 | randomisation (swap per x-ray) | -0.015 | 0.2324 | 0.8001 |
+| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.004 | 0.6820 | 0.8001 |
+
+## A3_geometry_e100 vs S10_m0_convnext_unet: test_ensemble
+
+| Endpoint | Test | Difference (A − B) | p | p (Holm) |
+|---|---|---|---|---|
+| auc_fracture | DeLong | -0.001 | 0.2878 | 1.0000 |
+| accuracy_6class | McNemar | +0.000 | 1.0000 | 1.0000 |
+| fracture_detection | McNemar (binary fracture decision) | -0.010 | 0.5000 | 1.0000 |
+| macro_f1 | randomisation (swap per x-ray) | +0.001 | 0.8228 | 1.0000 |
+| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.014 | 0.5900 | 1.0000 |
+
+## A3_geometry_e100 vs A3_geometry: oof
+
+| Endpoint | Test | Difference (A − B) | p | p (Holm) |
+|---|---|---|---|---|
+| auc_fracture | DeLong | -0.003 | 0.0465 | 0.1860 |
+| accuracy_6class | McNemar | -0.015 | 0.0559 | 0.1860 |
+| fracture_detection | McNemar (binary fracture decision) | -0.008 | 0.1516 | 0.3032 |
+| macro_f1 | randomisation (swap per x-ray) | -0.028 | 0.0294 | 0.1470 |
+| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.005 | 0.2207 | 0.3032 |
+
+## A3_geometry_e100 vs A3_geometry: test_ensemble
+
+| Endpoint | Test | Difference (A − B) | p | p (Holm) |
+|---|---|---|---|---|
+| auc_fracture | DeLong | -0.000 | 0.7743 | 1.0000 |
+| accuracy_6class | McNemar | +0.010 | 0.7744 | 1.0000 |
+| fracture_detection | McNemar (binary fracture decision) | +0.019 | 0.2891 | 1.0000 |
+| macro_f1 | randomisation (swap per x-ray) | -0.006 | 0.8152 | 1.0000 |
+| dice_fractured | Wilcoxon signed-rank (Pratt), fractured femurs, missed = 0 | -0.004 | 0.6385 | 1.0000 |

@@ -75,6 +75,10 @@ The documents call every model, run and analysis by its full name. The folders a
 | `figures/explainer` | Explanatory diagrams and charts (drafts of the paper's method figures) | `scripts/draw_explainer_figures.py`; nine PNGs used in `Analysis/25` |
 | `Analysis/26` | Follow-up answers and the push round (Step 54) | Image size, epochs, recipes, SegFormer and backbone ties, ablation extensions, figure standards, push round and its pass rule |
 | `Analysis/27` | Results of the push round (Step 55) | The three filed candidates judged by the fixed pass rule: none passes; MaskGeo-Net stays unchanged |
+| `Analysis/28` | How to push MaskGeo-Net further: research and a final plan (Step 56) | Measured limits, every idea judged with literature and odds, final round and its pass rule |
+| `A3D_dysample` | Planned run: MaskGeo-Net with DySample upsampling in the decoder | `Analysis/28` section 6 |
+| `A3F_dual_encoder` | Planned run: MaskGeo-Net with ConvNeXt-Tiny and SegFormer MiT-B2 encoders fused | `Analysis/28` section 6 |
+| `S10_m0_convnext_unet_s3026`, `S10_m0_convnext_unet_s4026`, `S09_segformer_b2_s4026` | Planned runs: extra seeds of the backbone and SegFormer-B2 | `Analysis/28` sections 5–6 |
 | `figures/drawio` | Editable draw.io diagrams | `maskgeo_net_architecture.drawio`: open at app.diagrams.net, export as PDF or SVG |
 | `A3A_attention_pool` | Push-round run: MaskGeo-Net + mask-guided attention pooling | Variant `A3A` in `src/femurseg/slg.py` (`Analysis/26` section 9) |
 | `A3S_shape_encoder` | Push-round run: MaskGeo-Net + outline-shape encoder | Variant `A3S` in `src/femurseg/slg.py` (`Analysis/26` section 9) |

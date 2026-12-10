@@ -54,6 +54,7 @@ RUNS = [  # (folder, full name, group)
     ("A3A_attention_pool", "MaskGeo-Net + mask-guided attention pooling", "Push round (Step 54)"),
     ("A3S_shape_encoder", "MaskGeo-Net + outline-shape encoder", "Push round (Step 54)"),
     ("A3_geometry_1152", "MaskGeo-Net at 768 x 1152 input", "Push round (Step 54)"),
+    ("A3_geometry_e100", "MaskGeo-Net trained 100 epochs", "Push round (Step 54)"),
 ]
 
 

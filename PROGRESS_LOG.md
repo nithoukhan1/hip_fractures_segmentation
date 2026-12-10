@@ -4,6 +4,33 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-10 · Step 56: 100-epoch run filed (fails); research on how to push MaskGeo-Net further, and a final plan
+
+**Done (you)**
+- Sent the 100-epoch run (`A3_geometry_e100`). Asked to keep pushing beyond the stop rule, because MaskGeo-Net is only level with SegFormer-B2 and its backbone, and asked for deep research on attention, better feature extractors, DySample and other new approaches.
+
+**Done (me)**
+1. Filed the 100-epoch run (register line 68): macro-F1 .810, accuracy 87.3%, Dice .772, p = .23 against the backbone. It **fails**; longer training makes the model slightly worse. All four push-round candidates fail (report 27 updated, tables rebuilt).
+2. Re-read the evidence of 44 five-fold runs. Three limits are measured:
+   - even with the true outline, MaskGeo-Net variants reach only .835–.849 (so better outlines cannot reach .850);
+   - every model memorises the training grades by epoch 40;
+   - specialists agree on these grades only at kappa about .2–.5.
+
+   The best of 44 runs is .838.
+3. Literature on each idea:
+   - DySample: +1.9 mIoU on ADE20K; +0.1 to +3.7 Dice in a medical decoder;
+   - attention and foundation encoders: already tested here;
+   - noise-robust training: SAM and its 2026 variant;
+   - privileged-mask distillation: 2026;
+   - dual CNN-transformer encoders;
+   - hip-fracture classification studies, and reader agreement on Evans and Garden grades.
+4. Wrote `Analysis/28`. The one idea not ruled out by our data is a dual-encoder MaskGeo-Net (ConvNeXt-Tiny plus the SegFormer encoder, about 1 in 15). DySample is included as the cheap check you asked for (about 1 in 100 on macro-F1; it may help Dice). Three baseline seed runs make the comparison three seeds against three. Pass rule fixed before any run; hard stop after this round.
+
+**Next**
+- You approve the plan (or a smaller version); then I build the two modules, test them, and prepare the five Kaggle runs.
+
+---
+
 ## 2026-12-10 · Step 55: Push round filed and judged: no candidate passes, MaskGeo-Net stays
 
 **Done (you)**
