@@ -211,10 +211,22 @@ It also matters **whatever** the two candidates give. If a candidate passes, its
 
 **Total: about 14.5 GPU hours.** All five can run at once, as before.
 
-What I do once you approve:
-1. Build both modules in `src/femurseg/slg.py`. MaskGeo-Net itself stays unchanged bit for bit, which I check again.
-2. Add unit tests and run both end to end on the CPU.
-3. Add the five runs to `kaggle/runs.json` and open the pull request.
+**Status (10 December): built and tested, waiting for your approval to launch.** These steps are reversible, so they were done while you decide:
+1. Two new variants in `src/femurseg/slg.py`:
+   - `A3D` adds DySample, 40,096 extra weights;
+   - `A3F` adds the SegFormer MiT-B2 encoder with zero-initialised fusion, 24.7 million extra weights.
+2. **MaskGeo-Net itself is unchanged bit for bit:** the same weights and outputs as the merged code.
+3. Unit test `test_final_round_a3d_dysample_and_a3f_dual_encoder`:
+   - DySample with zero offsets equals bilinear upsampling;
+   - the decoder loop equals smp's own decoder;
+   - the dual encoder starts with exactly MaskGeo-Net's outputs;
+   - gradients reach the new parts.
+
+   All 13 tests of `tests/test_slg.py` pass.
+4. CPU end-to-end runs of both on synthetic data (5 folds, oracle test): exit code 0, all output files.
+5. The five runs are in `kaggle/runs.json`. The three baseline seed runs also run the FracAtlas test, so attach the FracAtlas input as in Step 50. The backbone seed runs also run the region-deletion test.
+
+**Note:** the two earlier backbone runs (`S10_m0_convnext_unet` and `A1_m0_deletion`) both used seed 2026. The new runs are the first backbone runs with seeds 3026 and 4026.
 
 ---
 

@@ -125,7 +125,7 @@ def parse_net(text: str) -> NetSpec:
                              f"{', '.join(SDO_VARIANTS)}")
         return NetSpec("sdo", parts[1], "", parts[2])
     raise ValueError(f"--net '{text}': expected cls:<timm model>, m0:<timm model>, seg:<smp arch>:<encoder>, "
-                     "slg:<timm model>:<A2..A6|A3G|A3A|A3S>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> wst:<timm model>:<variant>, vit:<rad-dino|tiny>, pdn:<timm model>:<mit_b0..b3> or sdo:<timm model>:<full|sd|ow>")
+                     "slg:<timm model>:<A2..A6|A3G|A3A|A3S|A3D|A3F>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> wst:<timm model>:<variant>, vit:<rad-dino|tiny>, pdn:<timm model>:<mit_b0..b3> or sdo:<timm model>:<full|sd|ow>")
 
 
 def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, slg_scales=(16, 32),

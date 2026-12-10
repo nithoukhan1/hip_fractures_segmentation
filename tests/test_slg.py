@@ -269,3 +269,46 @@ def test_push_candidates_a3a_and_a3s():
     k, val = kv(t).chunk(2, dim=-1)
     got = G.mask_attention_pool(tok, m, qy, kv, norm).view(2, 4)
     assert torch.allclose(got, val[0, 1 * 3 + 1].expand(2, 4), atol=1e-3)
+
+
+def test_final_round_a3d_dysample_and_a3f_dual_encoder():
+    """Step 56 final-round candidates: A3D (DySample upsampling in the decoder) and A3F (SegFormer-B2 encoder fused
+    with the ConvNeXt features). A3's own modules are created first (same initialisation as A3); the decoder loop
+    used by A3D equals smp's decoder with nearest upsampling; DySample with zero offsets is bilinear upsampling; A3F's
+    zero-initialised fusion starts exactly as A3 and still trains the second encoder."""
+    import torch
+    import torch.nn.functional as F
+
+    # DySample with zero offsets = bilinear upsampling (align_corners=False)
+    d = G.build_dysample(8)
+    torch.nn.init.zeros_(d.offset.weight)
+    xs = torch.randn(2, 8, 5, 7)
+    assert torch.allclose(d(xs), F.interpolate(xs, scale_factor=2, mode="bilinear", align_corners=False), atol=1e-5)
+
+    torch.manual_seed(0)
+    a3 = _net("A3")
+    sa = a3.state_dict()
+    x, mask, y = _batch()
+    with torch.no_grad():
+        feats = a3.unet.encoder(x)
+        ref = a3.unet.decoder(feats)
+        got = G.decode_with(a3.unet.decoder, feats, lambda i, z: F.interpolate(z, scale_factor=2, mode="nearest"))
+    assert torch.allclose(ref, got, atol=1e-5)
+
+    for v in ("A3D", "A3F"):
+        torch.manual_seed(0)
+        net = _net(v)
+        for k, val in net.state_dict().items():
+            if k in sa:
+                assert torch.equal(val, sa[k]), (v, k)
+        if v == "A3F":   # zero fusion: same outputs as A3 at initialisation
+            with torch.no_grad():
+                o3, of = a3(x), net(x)
+            assert torch.allclose(o3["cls"], of["cls"], atol=1e-5) and torch.allclose(o3["seg"], of["seg"], atol=1e-5)
+        out = net.train()(x, gt=(mask > 0).float()[:, None], tf_prob=0.0)
+        assert out["cls"].shape == (3, 6) and out["seg"].shape == (3, 1, 128, 96)
+        loss, _ = G.make_slg_loss(v)(out, mask, y)
+        loss.backward()
+        assert torch.isfinite(loss)
+        new = net.dys[0].offset if v == "A3D" else net.fuse["5"]
+        assert new.weight.grad is not None and new.weight.grad.abs().sum() > 0
