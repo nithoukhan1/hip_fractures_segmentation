@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-11 · Step 62: MaskGeo-Net on SegFormer-B2 filed; stage 1 fails; MaskGeo-Net beats its backbone on FracAtlas
+
+**Done (you)**
+- Ran `A3_segformer` and `S09_segformer_plainhead` on Kaggle and sent the zips and notebooks.
+
+**Done (me)**
+- Filed both runs (exit code 0, 166 min each; register lines 78 and 79; notes filled).
+- **Stage 1 of `Analysis/33` fails on all three criteria:** MaskGeo-Net on SegFormer-B2 .791 against .805 (plain head) and .817 (original SegFormer-B2); Dice .765. The SegFormer-trunk direction stops; MaskGeo-Net on ConvNeXt stays the proposed model.
+- Why: coarser SegFormer mask; even the released mask gives only .814; a class head on SegFormer is weaker than reading the 6-colour mask; 60 of the 62 systematic errors stayed.
+- **New finding (checked after the runs):** on FracAtlas, the MaskGeo-Net head beats its own seed-matched backbone in 4 of 4 pairs, significantly in 3 (Holm p < .001; 2 of 3 ConvNeXt seeds): accuracy .939 against .723 (SegFormer), .912 against .723 and .797 against .635 (ConvNeXt), with equal sensitivity and equal AUC. Mechanism: the plain head calls "fracture" on healthy hips where its own mask is empty; MaskGeo-Net's decision follows its mask.
+- The deletion test repeats on SegFormer: +16.0 points (p < .001).
+- `Analysis/34`; new `scripts/fracatlas_heads_check.py` (`results/analysis/P_fracatlas_heads/`); statistics `P_segformer_trunk_stage1`, `P_segformer_trunk_interpretability`; all-runs table 55 five-fold runs.
+
+**Next**
+- You: choose how to use the FracAtlas finding (decision card).
+
+---
+
 ## 2026-12-11 · Step 61: backbone against SegFormer-B2; MaskGeo-Net built on SegFormer-B2 (plan and pass rule first)
 
 **Done (you)**

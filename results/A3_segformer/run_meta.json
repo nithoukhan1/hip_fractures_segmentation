@@ -1,0 +1,11 @@
+{
+  "run": "A3_segformer",
+  "step": "61",
+  "git_commit": "d9893a4c6953b226e497b38dadc35d4ce59b90db",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net slg:mit_b2:A3 --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --slg-scales 32 --extra-tests oracle,deletion --seed 2026 --out /kaggle/working/results/A3_segformer",
+  "started_utc": "2026-12-11T04:42:43Z",
+  "runtime_minutes": 166.24,
+  "exit_code": 0,
+  "fracatlas_exit_code": 0,
+  "fracatlas_minutes": 1.03
+}
