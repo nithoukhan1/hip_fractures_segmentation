@@ -1,0 +1,9 @@
+{
+  "run": "A3_medsam",
+  "step": "64",
+  "git_commit": "35cf8d141fd935c295fc947c3016f9a40147a72e",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net slg:convnext_tiny.fb_in22k_ft_in1k:A3 --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --slg-scales 32 --extra-tests oracle,deletion,unrefined --seed 2026 --trained-weights auto:A3_geometry --medsam --medsam-epochs 20 --out /kaggle/working/results/A3_medsam",
+  "started_utc": "2026-12-11T10:31:52Z",
+  "runtime_minutes": 29.39,
+  "exit_code": 0
+}

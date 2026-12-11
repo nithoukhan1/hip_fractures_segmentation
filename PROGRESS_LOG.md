@@ -4,6 +4,22 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-11 · Step 65: the SAM run filed; it fails the pass rule
+
+**Done (you)**
+- Ran `A3_medsam` on Kaggle (29 min) and sent the zip.
+
+**Done (me)**
+- Filed it (register line 80; notes filled). The filed MaskGeo-Net weights were reproduced exactly (same class for all 1,043 femurs).
+- **Fails the rule of `Analysis/35` section 4 on three of four criteria:** macro-F1 .837 (needed .850); +.011 over the backbone (p = .35); −.001 against MaskGeo-Net; Dice .766. Only accuracy (88.7%) is met.
+- Why: MedSAM changed the class of only 15 femurs; its outlines were slightly better on detected fractures (Dice .798 against .792), but the scores became more extreme and 27 fractures fell below the new threshold (13 before). As the perfect-outline test predicted.
+- `Analysis/37`; statistics `results/analysis/P_medsam_run/`; all-runs table 56 five-fold runs.
+
+**Next**
+- Recommended: start the paper (journal shortlist, figures run, manuscript).
+
+---
+
 ## 2026-12-11 · Step 64: the SAM run built and checked (MaskGeo-Net with self-prompted MedSAM refinement)
 
 **Done (you)**

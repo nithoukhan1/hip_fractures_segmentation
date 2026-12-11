@@ -1,0 +1,30 @@
+[fold 2] slg:convnext_tiny.fb_in22k_ft_in1k:A3: 834 training femurs, 209 held out, 210 test; device cuda:0
+/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-<model_name>.<pretrained_tag>'. Got encoder_weights='imagenet'.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[fold 2] loaded the trained weights /kaggle/input/datasets/utopianstar/hipfx-geometry/FracAtlas_kaggle_geometry/weights/A3_geometry/fold2.pt (md5 5126cd9933ee97260dc600d50e8cda31); no training
+
+Loading weights:   0%|          | 0/315 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 315/315 [00:00<00:00, 10715.29it/s]
+[fold 2] MedSAM decoder epoch 1/20 loss 0.2876
+[fold 2] MedSAM decoder epoch 2/20 loss 0.21974
+[fold 2] MedSAM decoder epoch 3/20 loss 0.1947
+[fold 2] MedSAM decoder epoch 4/20 loss 0.19213
+[fold 2] MedSAM decoder epoch 5/20 loss 0.18811
+[fold 2] MedSAM decoder epoch 6/20 loss 0.17492
+[fold 2] MedSAM decoder epoch 7/20 loss 0.17127
+[fold 2] MedSAM decoder epoch 8/20 loss 0.16784
+[fold 2] MedSAM decoder epoch 9/20 loss 0.159
+[fold 2] MedSAM decoder epoch 10/20 loss 0.15768
+[fold 2] MedSAM decoder epoch 11/20 loss 0.14859
+[fold 2] MedSAM decoder epoch 12/20 loss 0.14496
+[fold 2] MedSAM decoder epoch 13/20 loss 0.13924
+[fold 2] MedSAM decoder epoch 14/20 loss 0.13821
+[fold 2] MedSAM decoder epoch 15/20 loss 0.13159
+[fold 2] MedSAM decoder epoch 16/20 loss 0.1282
+[fold 2] MedSAM decoder epoch 17/20 loss 0.12632
+[fold 2] MedSAM decoder epoch 18/20 loss 0.12438
+[fold 2] MedSAM decoder epoch 19/20 loss 0.12307
+[fold 2] MedSAM decoder epoch 20/20 loss 0.12279
+[fold 2] MedSAM (wanglab/medsam-vit-base) decoder fine-tuned on 544 training femurs in 255 s
+[fold 2] done in 8.97 min
