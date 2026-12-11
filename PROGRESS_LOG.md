@@ -4,6 +4,55 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-11 · Step 64: the SAM run built and checked (MaskGeo-Net with self-prompted MedSAM refinement)
+
+**Done (you)**
+- Chose "One SAM run first".
+
+**Done (me)**
+- Built `src/femurseg/medsam.py` and the options `--trained-weights`, `--medsam`, `--medsam-id`, `--medsam-epochs` and the extra test `unrefined` in `scripts/train_net.py`. The filed MaskGeo-Net weights (seed 2026) are loaded unchanged; a box around MaskGeo-Net's own predicted region prompts MedSAM (`wanglab/medsam-vit-base`); MedSAM's mask decoder is fine-tuned on each fold's training femurs; the heads read the refined outline.
+- Checks: 45 unit tests pass (5 new); MaskGeo-Net training byte-identical to the last commit; CPU end-to-end run passes, and its unrefined predictions equal the trained model's exactly.
+- Run `A3_medsam` (about 75 min) in `kaggle/runs.json`; `Analysis/36` (modules in plain words, pass rule of `Analysis/35` section 4 unchanged, launch steps).
+
+**Next**
+- You: merge the pull request and launch `A3_medsam` with the FracAtlas-geometry dataset attached and Internet on.
+
+---
+
+## 2026-12-11 · Step 63: can SAM help beat the backbone on the main dataset? (research, no runs)
+
+**Done (you)**
+- Asked for the SegFormer runs' results on the main dataset; said beating the backbone must happen on HUSJA-UA, not only on FracAtlas; asked whether SAM or another frontier segmentation model can help and how to make it novel.
+
+**Done (me)**
+- Main dataset, seed 2026: MaskGeo-Net .838, backbone .825, SegFormer-B2 .817, plain-head SegFormer-B2 .805, MaskGeo-Net on SegFormer-B2 .791.
+- Research: SAM, SAM 2, MedSAM (x-ray included), MedSAM2 (no plain x-ray) are prompt-based segmenters; SAM's encoder did not beat ImageNet pretraining for medical classification (only DINOv2 did); our RAD-DINO and DINOv3 trials were significantly lower; the best recent Garden study needed AP plus lateral views and CT labels.
+- **Measured limit:** with the perfect (annotators') outline, MaskGeo-Net reaches .845, .834, .837; significance over the backbone needs .850, .847, .845. No segmenter, SAM included, can pass.
+- `Analysis/35`: plain-words answer, the one SAM design worth trying (self-prompted MedSAM refinement; pass rule fixed; about 1 in 20), and the honest claims the paper already has on the main dataset (significantly beats the published state of the art; ahead of the backbone on the means and on the test set in 3 of 3 seeds).
+
+**Next**
+- You: choose between writing the paper now (recommended) and one SAM run (decision card).
+
+---
+
+## 2026-12-11 · Step 62: MaskGeo-Net on SegFormer-B2 filed; stage 1 fails; MaskGeo-Net beats its backbone on FracAtlas
+
+**Done (you)**
+- Ran `A3_segformer` and `S09_segformer_plainhead` on Kaggle and sent the zips and notebooks.
+
+**Done (me)**
+- Filed both runs (exit code 0, 166 min each; register lines 78 and 79; notes filled).
+- **Stage 1 of `Analysis/33` fails on all three criteria:** MaskGeo-Net on SegFormer-B2 .791 against .805 (plain head) and .817 (original SegFormer-B2); Dice .765. The SegFormer-trunk direction stops; MaskGeo-Net on ConvNeXt stays the proposed model.
+- Why: coarser SegFormer mask; even the released mask gives only .814; a class head on SegFormer is weaker than reading the 6-colour mask; 60 of the 62 systematic errors stayed.
+- **New finding (checked after the runs):** on FracAtlas, the MaskGeo-Net head beats its own seed-matched backbone in 4 of 4 pairs, significantly in 3 (Holm p < .001; 2 of 3 ConvNeXt seeds): accuracy .939 against .723 (SegFormer), .912 against .723 and .797 against .635 (ConvNeXt), with equal sensitivity and equal AUC. Mechanism: the plain head calls "fracture" on healthy hips where its own mask is empty; MaskGeo-Net's decision follows its mask.
+- The deletion test repeats on SegFormer: +16.0 points (p < .001).
+- `Analysis/34`; new `scripts/fracatlas_heads_check.py` (`results/analysis/P_fracatlas_heads/`); statistics `P_segformer_trunk_stage1`, `P_segformer_trunk_interpretability`; all-runs table 55 five-fold runs.
+
+**Next**
+- You: choose how to use the FracAtlas finding (decision card).
+
+---
+
 ## 2026-12-11 · Step 61: backbone against SegFormer-B2; MaskGeo-Net built on SegFormer-B2 (plan and pass rule first)
 
 **Done (you)**

@@ -64,6 +64,8 @@ RUNS = [  # (folder, full name, group)
     ("S10_selfpretrain", "ConvNeXt U-Net + self-supervised pre-training", "Last round (Step 59)"),
     ("A3_elr", "MaskGeo-Net + early-learning regularisation", "Last round (Step 59)"),
     ("S10_elr", "ConvNeXt U-Net + early-learning regularisation", "Last round (Step 59)"),
+    ("A3_segformer", "MaskGeo-Net on SegFormer-B2", "SegFormer-B2 trunk (Step 61)"),
+    ("S09_segformer_plainhead", "SegFormer-B2 with a plain class head", "SegFormer-B2 trunk (Step 61)"),
 ]
 
 
