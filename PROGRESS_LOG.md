@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-11 · Step 61: backbone against SegFormer-B2; MaskGeo-Net built on SegFormer-B2 (plan and pass rule first)
+
+**Done (you)**
+- Asked how the backbone compares with SegFormer-B2, and to try MaskGeo-Net with SegFormer-B2 as its backbone, so that it beats its own backbone.
+
+**Done (me)**
+- Compared the backbone and SegFormer-B2 over three seeds. The ConvNeXt U-Net wins on the 5-fold data (macro-F1 .822 against .812; ensemble .841 against .813, significant; Dice .778 against .767). SegFormer-B2 wins on the test set (.784 against .765) and on FracAtlas (specificity .93 against .67).
+- Fixed the plan and the pass rule before any run (`Analysis/33` section 4). Stage 1: at least +.010 macro-F1 over both the plain-head SegFormer-B2 and the original SegFormer-B2 (seed 2026), and Dice at least .767. Stage 2: seeds 3026 and 4026; significant in at least 2 of 3 seeds.
+- Built the SegFormer trunk for MaskGeo-Net and a plain-head SegFormer-B2 (the fair backbone) in `src/femurseg/slg.py`. ConvNeXt MaskGeo-Net is bit-identical to before. 40 unit tests pass (5 new); a CPU end-to-end run of both runs passes.
+- Added runs `A3_segformer` and `S09_segformer_plainhead` (about 3.5 h each, with FracAtlas).
+
+**Next**
+- You: choose on the decision card; merge the pull request; launch both runs (`Analysis/33` section 6).
+- Me: file the runs and apply the stage-1 rule.
+
+---
+
 ## 2026-12-11 · Step 60: last round filed; neither arm passes; MaskGeo-Net final
 
 **Done (you)**

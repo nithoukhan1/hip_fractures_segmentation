@@ -80,6 +80,9 @@ The documents call every model, run and analysis by its full name. The folders a
 | `Analysis/30` | Why the push ideas failed, what we are missing, and one last plan (Step 58) | Headroom analysis, literature at architecture, training and data level, plan and pass rule |
 | `Analysis/31` | The last round built and checked, launch guide, datasets, augmentation and citing articles (Step 59) | Code modules in plain words, checks, launch steps, research |
 | `Analysis/32` | Results of the last round (Step 60) | Neither arm passes; why; MaskGeo-Net final |
+| `Analysis/33` | Backbone against SegFormer-B2, and MaskGeo-Net built on SegFormer-B2 (Step 61) | Three-seed comparison, modules in plain words, what it can prove, pass rule, checks, launch |
+| `A3_segformer` | MaskGeo-Net heads on a SegFormer-B2 trunk (`--net slg:mit_b2:A3`), seed 2026, with FracAtlas | `Analysis/33` |
+| `S09_segformer_plainhead` | SegFormer-B2 trunk with a binary fracture mask and a plain class head (`--net slg:mit_b2:A1`): the fair backbone of `A3_segformer` | `Analysis/33` |
 | `A3D_dysample` | Final-round run: MaskGeo-Net with DySample upsampling in the decoder (fails, .834) | `Analysis/28` section 6, `Analysis/29` |
 | `A3F_dual_encoder` | Final-round run: MaskGeo-Net with ConvNeXt-Tiny and SegFormer MiT-B2 encoders fused (fails, .793) | `Analysis/28` section 6, `Analysis/29` |
 | `S10_m0_convnext_unet_s3026`, `S10_m0_convnext_unet_s4026`, `S09_segformer_b2_s4026` | Extra seeds of the backbone and SegFormer-B2 (done; three seeds of each) | `Analysis/28` sections 5–6, `Analysis/29` |
