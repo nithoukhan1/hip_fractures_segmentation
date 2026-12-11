@@ -54,3 +54,7 @@ Out of fold: 1,043 femurs (701 x-rays) of the released training set, 5 folds gro
 | ConvNeXt U-Net, seed 3026 | Final round (Step 56) | 0.995 | 88.0% | 0.822 | 0.777 | 0.805 | **0.997** | 84.6% | 0.748 | **0.998** | 85.7% | 0.770 | 0.751 |
 | ConvNeXt U-Net, seed 4026 | Final round (Step 56) | 0.997 | 88.1% | 0.820 | 0.780 | 0.800 | **0.999** | 85.3% | 0.748 | **0.999** | **86.7%** | 0.789 | 0.751 |
 | SegFormer-B2, third seed | Final round (Step 56) | 0.992 | 87.7% | 0.816 | 0.769 | 0.791 | **0.996** | 85.8% | 0.739 | **0.996** | 84.3% | 0.759 | 0.755 |
+| MaskGeo-Net + self-supervised pre-training | Last round (Step 59) | 0.994 | 86.7% | 0.808 | 0.767 | 0.788 | **0.997** | 85.5% | 0.743 | **0.999** | 86.2% | 0.785 | 0.745 |
+| ConvNeXt U-Net + self-supervised pre-training | Last round (Step 59) | 0.995 | 88.1% | 0.827 | 0.779 | 0.796 | **0.999** | 85.5% | 0.740 | **1.000** | 84.3% | 0.762 | 0.738 |
+| MaskGeo-Net + early-learning regularisation | Last round (Step 59) | 0.993 | 86.8% | 0.792 | 0.764 | 0.785 | **0.994** | 85.7% | 0.742 | **0.998** | 85.7% | 0.766 | 0.758 |
+| ConvNeXt U-Net + early-learning regularisation | Last round (Step 59) | 0.992 | 87.3% | 0.814 | 0.775 | 0.790 | **0.997** | 86.2% | 0.739 | **1.000** | **86.7%** | 0.797 | 0.732 |

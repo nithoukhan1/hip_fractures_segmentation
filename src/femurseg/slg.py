@@ -15,6 +15,12 @@ protocol in Analysis/06):
   A3S push candidate (Step 54, Analysis/26): A3 + mask shape encoder: a small CNN reads the predicted map itself
         (1/4 size, with coordinate channels) and gives 64 learned shape numbers beside the 8 measured ones
   A3 itself is unchanged: the new parts exist only in A3A and A3S and are created after every A3 module.
+
+Transformer trunk (Step 61, Analysis/33): with ``arch`` = mit_b0 .. mit_b5 the trunk is smp.Segformer (the SegFormer
+encoder, its all-MLP decoder and a binary mask head) instead of smp.Unet with a timm encoder. The heads are the same;
+the global context c is the average of the 1/32 features with a new LayerNorm (SegFormer has no classifier head).
+A1 on this trunk (flat head on c only) is the plain-class-head SegFormer, the fair backbone of A3 on this trunk.
+DySample (A3D) and the dual encoder (A3F) are ConvNeXt U-Net only.
   A4  + hierarchy (C4): P(fracture) <- [c, g]; P(location | fracture) <- [c, r, g]; P(high grade | location) <- [r, g]
         with one grade trunk per location (neck, pertrochanteric); 6-class probabilities by the chain rule
   A5  + shared severity trunk (C5): one grade trunk for both locations, which gets a location embedding
@@ -45,6 +51,7 @@ An empty mask is pulled to the image centre with zero spread (a pseudo-mass of 1
 from __future__ import annotations
 
 VARIANTS: dict[str, dict[str, bool]] = {
+    "A1": {"region": False, "geometry": False, "hier": False, "shared": False, "la": False},  # plain class head (Step 61)
     "A2": {"region": True, "geometry": False, "hier": False, "shared": False, "la": False},
     "A3": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False},
     "A3G": {"region": False, "geometry": True, "hier": False, "shared": False, "la": False},  # A3 minus region pooling
@@ -236,6 +243,11 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
         raise ValueError(f"{variant}: the hierarchical heads use the geometry embedding")
     if cfg["hier"] and not cfg["region"]:
         raise ValueError(f"{variant}: the hierarchical heads use the region features")
+    mit = arch.startswith("mit_")  # transformer trunk: smp.Segformer with the SegFormer (MiT) encoder
+    if mit and (cfg.get("dysample") or cfg.get("dual")):
+        raise ValueError(f"{variant}: DySample and the dual encoder exist for the ConvNeXt U-Net trunk only")
+    if variant == "A1" and not mit:
+        raise ValueError("A1 on the ConvNeXt U-Net is the backbone itself: use the m0 network of nets.py")
     scales = tuple(sorted({int(s) for s in scales}))
     if not scales or any(s not in (16, 32) for s in scales):
         raise ValueError(f"region-pooling scales {scales}: use 16 and/or 32")
@@ -245,14 +257,21 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
             super().__init__()
             self.variant, self.cfg, self.scales, self.detach_mask = variant, dict(cfg), scales, detach_mask
             # the M0 trunk: same encoder, decoder and mask head as smp.Unet in nets.build_net (m0)
-            self.unet = smp.Unet(encoder_name=f"tu-{arch}", encoder_weights="imagenet" if pretrained else None,
-                                 in_channels=3, classes=1)
-            head = getattr(timm.create_model(arch, pretrained=pretrained, num_classes=6, drop_rate=drop_rate),
-                           "head", None)
-            if head is None or not hasattr(head, "norm") or not hasattr(head, "global_pool"):
-                raise ValueError(f"slg:{arch}: the timm model has no pooled, normalised classifier head")
-            self.ctx_pool, self.ctx_norm = head.global_pool, head.norm  # M0's global context path (pretrained norm)
-            chans = self.unet.encoder.out_channels
+            if mit:  # SegFormer trunk (Step 61): the attribute keeps the name unet so every other path is shared
+                self.unet = smp.Segformer(encoder_name=arch, encoder_weights="imagenet" if pretrained else None,
+                                          in_channels=3, classes=1)
+                chans = self.unet.encoder.out_channels
+                self.ctx_pool = nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(1))
+                self.ctx_norm = nn.LayerNorm(chans[-1])  # no random init: weight 1, bias 0
+            else:
+                self.unet = smp.Unet(encoder_name=f"tu-{arch}", encoder_weights="imagenet" if pretrained else None,
+                                     in_channels=3, classes=1)
+                head = getattr(timm.create_model(arch, pretrained=pretrained, num_classes=6, drop_rate=drop_rate),
+                               "head", None)
+                if head is None or not hasattr(head, "norm") or not hasattr(head, "global_pool"):
+                    raise ValueError(f"slg:{arch}: the timm model has no pooled, normalised classifier head")
+                self.ctx_pool, self.ctx_norm = head.global_pool, head.norm  # M0's global context path (pretrained norm)
+                chans = self.unet.encoder.out_channels
             self.level = {16: len(chans) - 2, 32: len(chans) - 1}  # index of the 1/16 and 1/32 features
             d_c = chans[-1]
             d_r = sum(chans[self.level[s]] for s in scales) if cfg["region"] else 0

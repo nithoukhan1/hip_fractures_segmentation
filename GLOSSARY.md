@@ -79,6 +79,10 @@ The documents call every model, run and analysis by its full name. The folders a
 | `Analysis/29` | Results of the final round and the three-seed comparison (Step 57) | Neither candidate passes; architecture search closed; verdicts with three seeds of every model |
 | `Analysis/30` | Why the push ideas failed, what we are missing, and one last plan (Step 58) | Headroom analysis, literature at architecture, training and data level, plan and pass rule |
 | `Analysis/31` | The last round built and checked, launch guide, datasets, augmentation and citing articles (Step 59) | Code modules in plain words, checks, launch steps, research |
+| `Analysis/32` | Results of the last round (Step 60) | Neither arm passes; why; MaskGeo-Net final |
+| `Analysis/33` | Backbone against SegFormer-B2, and MaskGeo-Net built on SegFormer-B2 (Step 61) | Three-seed comparison, modules in plain words, what it can prove, pass rule, checks, launch |
+| `A3_segformer` | MaskGeo-Net heads on a SegFormer-B2 trunk (`--net slg:mit_b2:A3`), seed 2026, with FracAtlas | `Analysis/33` |
+| `S09_segformer_plainhead` | SegFormer-B2 trunk with a binary fracture mask and a plain class head (`--net slg:mit_b2:A1`): the fair backbone of `A3_segformer` | `Analysis/33` |
 | `A3D_dysample` | Final-round run: MaskGeo-Net with DySample upsampling in the decoder (fails, .834) | `Analysis/28` section 6, `Analysis/29` |
 | `A3F_dual_encoder` | Final-round run: MaskGeo-Net with ConvNeXt-Tiny and SegFormer MiT-B2 encoders fused (fails, .793) | `Analysis/28` section 6, `Analysis/29` |
 | `S10_m0_convnext_unet_s3026`, `S10_m0_convnext_unet_s4026`, `S09_segformer_b2_s4026` | Extra seeds of the backbone and SegFormer-B2 (done; three seeds of each) | `Analysis/28` sections 5–6, `Analysis/29` |
@@ -96,7 +100,9 @@ The documents call every model, run and analysis by its full name. The folders a
 | `P_three_seed_ensembles` | Three-seed ensembles of MaskGeo-Net, the backbone and SegFormer-B2 | `results/analysis/` (`Analysis/29`) |
 | `P_three_seed_rule_verdict` | The rule of report 22 applied over three seeds | `results/analysis/`, built by `scripts/three_seed_rule.py` (`Analysis/29`) |
 | `P_headroom_check` | How much room is left above the backbone | `results/analysis/`: systematic, shared and model-specific errors over 38 strong runs, built by `scripts/headroom_check.py` (`Analysis/30`) |
-| `A3_selfpretrain`, `S10_selfpretrain`, `A3_elr`, `S10_elr` | Last-round runs: MaskGeo-Net and the backbone with self-supervised pre-training on our own x-rays (`--selfpretrain-epochs 50`), and with early-learning regularisation (`--elr`) | `Analysis/30` section 5, `Analysis/31` |
+| `P_last_round_vs_backbone` | Statistics of the last round | `results/analysis/`: each arm against the backbone, its same-recipe backbone and MaskGeo-Net (`Analysis/32`) |
+| `P_last_round_table` | Tables of the last round | `results/analysis/`: pass rule of `Analysis/30` section 7 and ranked tables, built by `scripts/last_round_table.py` (`Analysis/32`) |
+| `A3_selfpretrain`, `S10_selfpretrain`, `A3_elr`, `S10_elr` | Last-round runs: MaskGeo-Net and the backbone with self-supervised pre-training on our own x-rays (`--selfpretrain-epochs 50`), and with early-learning regularisation (`--elr`); all filed, neither MaskGeo-Net arm passes (.808, .792) | `Analysis/30` section 5, `Analysis/31`, `Analysis/32` |
 | `P_A3_geometry_vs_baselines`, `P_A3_geometry_s3026_vs_baselines`, `P_A3_geometry_s4026_vs_baselines` | Statistics folders: each seed of the proposed model against the ten baselines | Paired tests, Holm across the ten baselines within the seed (`Analysis/23` section 3) |
 | `P_rule_verdict` | Analysis folder: the two-of-three-seeds verdict per baseline | `scripts/paper_rule_check.py` (`Analysis/23` section 3) |
 | `P_segformer_seed2_ablation_backbone` | Statistics folder: against the SegFormer-B2 second seed, the ablation, and the deletion pairs | `Analysis/23` sections 2, 4 and 6 |

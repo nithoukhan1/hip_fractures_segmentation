@@ -16,6 +16,7 @@ sys.path.insert(0, str(REPO / "src"))
 from femurseg import nets as N  # noqa: E402
 from femurseg import slg as G  # noqa: E402
 
+CNX_VARIANTS = [v for v in G.VARIANTS if v != "A1"]  # A1 (plain head) is SegFormer only (Step 61)
 CONVNEXT = "convnext_tiny.fb_in22k_ft_in1k"
 COUNTS = {0: 363, 1: 57, 2: 254, 3: 134, 4: 199, 5: 36}  # the release's training set (Table 1)
 
@@ -39,7 +40,7 @@ def _batch():
 
 
 def test_parse_variants():
-    for v in G.VARIANTS:
+    for v in CNX_VARIANTS:
         spec = N.parse_net(f"slg:{CONVNEXT}:{v}")
         assert spec.kind == "slg" and spec.variant == v and spec.has_mask and spec.text == f"slg:{CONVNEXT}:{v}"
     for bad in (f"slg:{CONVNEXT}", f"slg:{CONVNEXT}:A1", f"slg:{CONVNEXT}:A7"):
@@ -96,7 +97,7 @@ def test_region_pool_is_the_mean_inside_the_mask():
 
 
 def test_variants_have_their_components():
-    nets = {v: _net(v) for v in G.VARIANTS}
+    nets = {v: _net(v) for v in CNX_VARIANTS}
     assert hasattr(nets["A2"], "fc") and not hasattr(nets["A2"], "geom_embed")
     assert hasattr(nets["A3"], "fc") and hasattr(nets["A3"], "geom_embed")
     assert hasattr(nets["A4"], "sev_trunks") and not hasattr(nets["A4"], "sev_trunk")
@@ -139,7 +140,7 @@ def test_outputs_losses_and_postprocess():
     priors = G.priors_from_counts(COUNTS)
     assert abs(priors["log_odds_high"][0] - math.log(254 / 57)) < 1e-9
     assert abs(math.exp(priors["log_prior_loc"][2]) - 36 / (311 + 333 + 36)) < 1e-9
-    for v in G.VARIANTS:
+    for v in CNX_VARIANTS:
         net = _net(v)
         spec = N.parse_net(f"slg:{CONVNEXT}:{v}")
         out = net(x, gt=gt, tf_prob=0.5)

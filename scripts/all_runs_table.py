@@ -60,6 +60,10 @@ RUNS = [  # (folder, full name, group)
     ("S10_m0_convnext_unet_s3026", "ConvNeXt U-Net, seed 3026", "Final round (Step 56)"),
     ("S10_m0_convnext_unet_s4026", "ConvNeXt U-Net, seed 4026", "Final round (Step 56)"),
     ("S09_segformer_b2_s4026", "SegFormer-B2, third seed", "Final round (Step 56)"),
+    ("A3_selfpretrain", "MaskGeo-Net + self-supervised pre-training", "Last round (Step 59)"),
+    ("S10_selfpretrain", "ConvNeXt U-Net + self-supervised pre-training", "Last round (Step 59)"),
+    ("A3_elr", "MaskGeo-Net + early-learning regularisation", "Last round (Step 59)"),
+    ("S10_elr", "ConvNeXt U-Net + early-learning regularisation", "Last round (Step 59)"),
 ]
 
 

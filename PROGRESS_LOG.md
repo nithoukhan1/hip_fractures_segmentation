@@ -4,6 +4,42 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-11 · Step 61: backbone against SegFormer-B2; MaskGeo-Net built on SegFormer-B2 (plan and pass rule first)
+
+**Done (you)**
+- Asked how the backbone compares with SegFormer-B2, and to try MaskGeo-Net with SegFormer-B2 as its backbone, so that it beats its own backbone.
+
+**Done (me)**
+- Compared the backbone and SegFormer-B2 over three seeds. The ConvNeXt U-Net wins on the 5-fold data (macro-F1 .822 against .812; ensemble .841 against .813, significant; Dice .778 against .767). SegFormer-B2 wins on the test set (.784 against .765) and on FracAtlas (specificity .93 against .67).
+- Fixed the plan and the pass rule before any run (`Analysis/33` section 4). Stage 1: at least +.010 macro-F1 over both the plain-head SegFormer-B2 and the original SegFormer-B2 (seed 2026), and Dice at least .767. Stage 2: seeds 3026 and 4026; significant in at least 2 of 3 seeds.
+- Built the SegFormer trunk for MaskGeo-Net and a plain-head SegFormer-B2 (the fair backbone) in `src/femurseg/slg.py`. ConvNeXt MaskGeo-Net is bit-identical to before. 40 unit tests pass (5 new); a CPU end-to-end run of both runs passes.
+- Added runs `A3_segformer` and `S09_segformer_plainhead` (about 3.5 h each, with FracAtlas).
+
+**Next**
+- You: choose on the decision card; merge the pull request; launch both runs (`Analysis/33` section 6).
+- Me: file the runs and apply the stage-1 rule.
+
+---
+
+## 2026-12-11 · Step 60: last round filed; neither arm passes; MaskGeo-Net final
+
+**Done (you)**
+- Ran the four last-round runs on Kaggle and sent the zips and notebooks.
+
+**Done (me)**
+- Filed `A3_selfpretrain`, `S10_selfpretrain`, `A3_elr`, `S10_elr` (exit code 0, five folds each; register lines 74 to 77; notes filled).
+- Judged both arms by the rule of `Analysis/30` section 7. **Neither passes; both made MaskGeo-Net worse:**
+  - self-supervised pre-training: macro-F1 .808 (−.030 against MaskGeo-Net, −.019 against the backbone with the same pre-training);
+  - early-learning regularisation: .792 (significantly lower than MaskGeo-Net, −.045, p = .002);
+  - the backbone hardly changed (+.001 and −.011).
+- Why: the pre-training learned to redraw x-rays (loss .88 to .39) but grades were still memorised by epoch 40; the regularisation's running target followed the memorised prediction (term −7.2); the 62 systematic errors stayed in every run (60 to 61 wrong); only model-specific errors changed (up from 19 to 34 to 41).
+- `Analysis/32`; new `scripts/last_round_table.py` (`results/analysis/P_last_round_table/`); statistics `results/analysis/P_last_round_vs_backbone/`; all-runs table now 53 five-fold runs.
+
+**Next**
+- Hard stop reached: MaskGeo-Net is final. Your choice on resuming the paper (decision card).
+
+---
+
 ## 2026-12-10 · Step 59: last round built and checked; launch guide; datasets, augmentation and citing articles
 
 **Done (you)**

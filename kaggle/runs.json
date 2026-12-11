@@ -2288,5 +2288,71 @@
     "expected_minutes": 155,
     "estimate_note": "as A1_m0_deletion (148 min)",
     "about": "Last round, noise-robust arm: the backbone ConvNeXt U-Net with the same early-learning regularisation (Analysis/30 section 7, criterion 3). Launch from main."
+  },
+  "A3_segformer": {
+    "step": "61",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net on SegFormer-B2, Analysis/33)",
+    "fracatlas": true,
+    "args": [
+      "--net",
+      "slg:mit_b2:A3",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle,deletion",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 210,
+    "estimate_note": "SegFormer-B2 took 168-172 min (S09_segformer_b2_s3026, _s4026); the oracle and deletion tests add about 35 min; FracAtlas about 3 min",
+    "about": "MaskGeo-Net on a SegFormer-B2 trunk (Analysis/33): the SegFormer encoder and all-MLP decoder with a binary fracture mask, and the MaskGeo-Net heads (global context, region pooling at 1/32 inside the predicted mask, 8 geometry measurements). Same recipe as A3_geometry (teacher forcing 30 epochs, 60 epochs, seed 2026). Judged by the stage-1 rule of Analysis/33 against S09_segformer_plainhead and S09_segformer_b2. Needs the FracAtlas crops attached. Launch from main."
+  },
+  "S09_segformer_plainhead": {
+    "step": "61",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net on SegFormer-B2, Analysis/33)",
+    "fracatlas": true,
+    "args": [
+      "--net",
+      "slg:mit_b2:A1",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "deletion",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 205,
+    "estimate_note": "as A3_segformer without the oracle test",
+    "about": "The fair backbone of A3_segformer (Analysis/33): the same SegFormer-B2 trunk and binary fracture mask with a plain 6-class head on the global context only (no region pooling, no geometry), the SegFormer analogue of the ConvNeXt U-Net backbone. Same recipe and seed. Needs the FracAtlas crops attached. Launch from main."
   }
 }
