@@ -105,7 +105,7 @@ from femurseg.torchdata import (Cache, FemurDataset, RefFemurDataset, build_cach
                                 normalize_augmented, worker_init_fn)
 
 PLAIN_TAU = 0.5
-EXTRA_TESTS = {"slg": ("oracle", "deletion"),       # SLG-Net; "deletion" also writes "deletion_control"
+EXTRA_TESTS = {"slg": ("oracle", "deletion", "unrefined"),  # unrefined: --medsam only (Analysis/36)       # SLG-Net; "deletion" also writes "deletion_control"
                "m0": ("deletion",),                 # M0: deletion only (its head never sees the mask, so no oracle)
                "ref": tuple(RN.TEST_POLICY),         # RefFrac: self, random, fractured, retrieved, blind
                "zoom": ("oracle", "deletion"),      # segment-and-zoom: oracle = crop at the released mask
@@ -114,7 +114,7 @@ EXTRA_TESTS = {"slg": ("oracle", "deletion"),       # SLG-Net; "deletion" also w
                "vit": ("deletion",),                 # RAD-DINO U-Net (Analysis/17)
                "pdn": ("deletion",),                 # Peer-Distilled Fracture Network (Analysis/17)
                "sdo": ("deletion",)}                 # Self-Distilled, Outline-Debiased ConvNeXt U-Net (Analysis/18)
-TEST_MODES = {"oracle": ("oracle",), "deletion": ("deletion", "deletion_control"), **{t: (t,) for t in RN.TEST_POLICY}}
+TEST_MODES = {"oracle": ("oracle",), "unrefined": ("unrefined",), "deletion": ("deletion", "deletion_control"), **{t: (t,) for t in RN.TEST_POLICY}}
 REF_TABLES = REPO / "results" / "R00_reference_bank_r2"  # the fixed reference table of step B-1 (Analysis/07 §9)
 REF_COLS = ["file", "split", "fold", "model", "cls6_true", "mode", "source", "refs", "diff_hit", "diff_chance",
             "diff_peak_y", "diff_peak_x"]
@@ -180,6 +180,17 @@ def parse_args(argv=None) -> argparse.Namespace:
                     help="last round (Analysis/30): epochs of masked-image self-pretraining of the U-Net on each fold's "
                          "training x-rays before the normal training (src/femurseg/selfpretrain.py); 0 = off")
     ap.add_argument("--selfpretrain-max-steps", type=int, default=0, help=argparse.SUPPRESS)  # tests only
+    ap.add_argument("--trained-weights", default="",
+                    help="SAM run (Analysis/35-36): load each fold's weights from this folder (fold<k>.pt) instead of "
+                         "training; 'auto:<RUN>' finds <RUN>/fold0.pt under /kaggle/input (eval_fracatlas.find_weights)")
+    ap.add_argument("--medsam", action="store_true",
+                    help="SAM run (Analysis/35 section 4): self-prompted MedSAM refinement of the predicted outline "
+                         "before MaskGeo-Net's heads (src/femurseg/medsam.py); MedSAM's mask decoder is fine-tuned "
+                         "on each fold's training femurs")
+    ap.add_argument("--medsam-id", default="wanglab/medsam-vit-base", help="Hugging Face id of the MedSAM weights")
+    ap.add_argument("--medsam-epochs", type=int, default=20, help="MedSAM mask-decoder fine-tuning epochs per fold")
+    ap.add_argument("--medsam-tiny", action="store_true", help=argparse.SUPPRESS)       # tests only: random tiny SAM
+    ap.add_argument("--medsam-max-steps", type=int, default=0, help=argparse.SUPPRESS)  # tests only
     ap.add_argument("--elr", action="store_true",
                     help="last round (Analysis/30): early-learning regularisation of the class output "
                          "(src/femurseg/elr.py, Liu et al. NeurIPS 2020; beta 0.7, lambda 3)")
@@ -228,6 +239,10 @@ def parse_args(argv=None) -> argparse.Namespace:
         ap.error(f"--extra-tests {bad}: " + (f"choose from {', '.join(allowed)}" if allowed else
                                              "only SLG-Net (--net slg:...), M0 (--net m0:..., deletion) and "
                                              "RefFrac (--net ref:...) have tests"))
+    if "unrefined" in args.test_list and not args.medsam:
+        ap.error("--extra-tests unrefined needs --medsam")
+    if args.medsam and not (kind == "slg" and args.trained_weights):
+        ap.error("--medsam is built for a trained MaskGeo-Net: --net slg:... with --trained-weights")
     args.modes = ["base"] + [m for t in args.test_list for m in TEST_MODES[t]]
     if kind == "wst":  # secondary results from the same run: each member alone (Analysis/16 section 9.2)
         from femurseg.wstnet import VARIANTS as WST_VARIANTS
@@ -277,6 +292,19 @@ def reference_batch(cache: Cache, srcs: list[list[tuple[tuple[str, str], bool]]]
 
     imgs = np.stack([np.stack([RN.reference_image(cache.images, cache.row[key], mir) for key, mir in s]) for s in srcs])
     return normalize(torch.from_numpy(imgs).flatten(0, 1)[:, None], dev)
+
+
+def resolve_trained_weights(text: str) -> Path:
+    """--trained-weights: a folder holding fold<k>.pt, or 'auto:<RUN>' (the folder <RUN>/ found under /kaggle/input)."""
+    if text.startswith("auto:"):
+        from eval_fracatlas import KAGGLE_INPUT, find_weights
+
+        found = find_weights(KAGGLE_INPUT, text[5:])
+        if found is None:
+            raise FileNotFoundError(f"no {text[5:]}/fold0.pt under {KAGGLE_INPUT}: attach the dataset made from the PC "
+                                    "folder FracAtlas_kaggle_geometry (weights/A3_geometry/fold0.pt ... fold4.pt)")
+        return found
+    return Path(text)
 
 
 def fold_records(args, k: int):
@@ -349,6 +377,12 @@ def run_fold(args) -> None:
             sdo_w, sdo_info = np.ones(len(train)), {"weight_mean": 1.0}
         print(f"[fold {k}] Self-Distilled, Outline-Debiased ConvNeXt U-Net {spec.variant}: {sdo_cfg}; outline "
               f"weights {sdo_info}", flush=True)
+    trained_info = None
+    if args.trained_weights:  # SAM run (Analysis/36): the fold's trained weights, loaded unchanged; no training
+        wfile = resolve_trained_weights(args.trained_weights) / f"fold{k}.pt"
+        model.load_state_dict(torch.load(wfile, map_location="cpu", weights_only=True))
+        trained_info = {"file": str(wfile), "md5": file_md5(wfile)}
+        print(f"[fold {k}] loaded the trained weights {wfile} (md5 {trained_info['md5']}); no training", flush=True)
     model = model.to(dev).to(memory_format=torch.channels_last)
     sp_info = None
     if args.selfpretrain_epochs > 0:  # last round (Analysis/30): masked-image self-pretraining, training femurs only
@@ -426,7 +460,7 @@ def run_fold(args) -> None:
     sd_state = None
     if spec.kind == "sdo":
         sd_state = SD.SelfDistillState([r.cls6 for r in train], sdo_w, args.epochs, sdo_cfg, dev)
-    for epoch in range(1, args.epochs + 1):
+    for epoch in range(1, (0 if args.trained_weights else args.epochs) + 1):
         model.train()
         if sd_state is not None:
             sd_state.set_epoch(epoch)
@@ -488,6 +522,24 @@ def run_fold(args) -> None:
     if bgc is not None and bgc["teacher"] is not None:
         model = bgc["teacher"].model  # the mean teacher is the model that is saved and tested
     torch.save(model.state_dict(), wdir / f"fold{k}.pt")
+    medsam_info = None
+    if args.medsam:  # SAM run (Analysis/35 section 4): fine-tune MedSAM's mask decoder on this fold's training femurs
+        from femurseg import medsam as MS
+
+        sam = MS.build_sam(args.medsam_id, tiny=args.medsam_tiny)
+        rows_ft = [j for j in cache.rows(train) if (np.asarray(cache.masks[j]) > 0).any()]
+        medsam_info = MS.finetune_decoder(
+            sam, [np.asarray(cache.images[j]) for j in rows_ft], [np.asarray(cache.masks[j]) > 0 for j in rows_ft],
+            dev, normalize, epochs=args.medsam_epochs, seed=args.seed + k, max_steps=args.medsam_max_steps,
+            log=lambda t: print(f"[fold {k}] {t}", flush=True))
+        with open(fold_out / "medsam_curve.csv", "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["epoch", "loss"])
+            w.writeheader()
+            w.writerows(medsam_info["curve"])
+        torch.save(sam.mask_decoder.state_dict(), wdir / f"medsam_decoder_fold{k}.pt")
+        model = MS.build_refined(model, sam.to(dev)).to(dev)
+        print(f"[fold {k}] MedSAM ({args.medsam_id}) decoder fine-tuned on {medsam_info['femurs']} training femurs "
+              f"in {medsam_info['seconds']:.0f} s", flush=True)
 
     parts = [("oof", held)] + ([] if args.no_test else [("test", test)])
     for part, rs in parts:
@@ -559,12 +611,19 @@ def run_fold(args) -> None:
                     "selfpretrain_last_loss": sp_info["curve"][-1]["mim_loss"]}
     if elr_state is not None:
         slg_meta = {**slg_meta, "elr": {"beta": elr_state.beta, "lambda": elr_state.lam}}
+    if trained_info is not None:
+        slg_meta = {**slg_meta, "trained_weights": trained_info}
+    if medsam_info is not None:
+        slg_meta = {**slg_meta, "medsam": {"id": "tiny (test)" if args.medsam_tiny else args.medsam_id,
+                                           **{kk: v for kk, v in medsam_info.items() if kk != "curve"},
+                                           "box_margin": MS.BOX_MARGIN, "prob_threshold": MS.PROB_THR,
+                                           "femurs_with_box": int(model.boxes_used)}}
     meta = {"fold": k, "net": spec.text, "device": str(dev), **slg_meta,
             "gpu": torch.cuda.get_device_name(dev) if dev.type == "cuda" else "cpu",
             "n_train": len(train), "n_held_out": len(held), "n_test": 0 if args.no_test else len(test),
             "micro_batch": micro, "accumulation": accum, "optimizer_steps": total, "warmup_steps": warm,
             "train_minutes": round(t_train / 60, 2), "total_minutes": round((time.time() - t0) / 60, 2),
-            "final_loss": curve[-1]["loss"], "weights": str(wdir / f"fold{k}.pt"),
+            "final_loss": curve[-1]["loss"] if curve else None, "weights": str(wdir / f"fold{k}.pt"),
             "params_m": round(sum(p.numel() for p in model.parameters()) / 1e6, 2), **versions(),
             "peak_gpu_memory_gb": round(torch.cuda.max_memory_allocated(dev) / 1e9, 2) if dev.type == "cuda" else None}
     (fold_out / "fold_meta.json").write_text(json.dumps(meta, indent=2))
@@ -696,6 +755,8 @@ def predict_cases(model, spec, cache: Cache, recs, args, dev, k: int, map_dir: P
                     if rec.cls6 > 0:
                         zi.update(ZN.window_hit(cen[j], args.zoom_window, np.asarray(cache.masks[idx[j]]) > 0))
                     zoom_out.append(zi)
+            if "unrefined" in rows:  # SAM run: the same MaskGeo-Net without the MedSAM refinement (Analysis/36)
+                add("unrefined", run(x, refine=False), chunk, idx, save_maps=False)
             if "oracle" in rows:
                 gt = torch.from_numpy((np.stack([cache.masks[j] for j in idx]) > 0).astype(np.float32))[:, None]
                 add("oracle", run(x, **model_inputs(spec, gt.to(dev), 1.0)), chunk, idx, False, copy_seg_from=base)

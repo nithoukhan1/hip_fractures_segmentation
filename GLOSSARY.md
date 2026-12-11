@@ -81,6 +81,8 @@ The documents call every model, run and analysis by its full name. The folders a
 | `Analysis/31` | The last round built and checked, launch guide, datasets, augmentation and citing articles (Step 59) | Code modules in plain words, checks, launch steps, research |
 | `Analysis/32` | Results of the last round (Step 60) | Neither arm passes; why; MaskGeo-Net final |
 | `Analysis/33` | Backbone against SegFormer-B2, and MaskGeo-Net built on SegFormer-B2 (Step 61) | Three-seed comparison, modules in plain words, what it can prove, pass rule, checks, launch |
+| `Analysis/36` | The SAM run built and checked, and how to launch it (Step 64) | Modules in plain words, pass rule, launch |
+| `A3_medsam` | MaskGeo-Net seed 2026 (filed weights) with self-prompted MedSAM refinement (`--trained-weights auto:A3_geometry --medsam`) | `Analysis/35` section 4, `Analysis/36` |
 | `Analysis/35` | Can SAM help beat the backbone, and what to do now (Step 63) | SAM family in plain words, perfect-outline limit, one SAM design with pass rule, honest paper claims |
 | `Analysis/34` | Results of MaskGeo-Net on SegFormer-B2 (Step 62) | Stage 1 fails; why; MaskGeo-Net beats its backbone on FracAtlas and the deletion test |
 | `P_segformer_trunk_stage1` | Statistics of the SegFormer-trunk runs | `results/analysis/`: paired tests against both SegFormer baselines and the ConvNeXt models (`Analysis/34`) |

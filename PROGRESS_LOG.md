@@ -4,6 +4,21 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-11 · Step 64: the SAM run built and checked (MaskGeo-Net with self-prompted MedSAM refinement)
+
+**Done (you)**
+- Chose "One SAM run first".
+
+**Done (me)**
+- Built `src/femurseg/medsam.py` and the options `--trained-weights`, `--medsam`, `--medsam-id`, `--medsam-epochs` and the extra test `unrefined` in `scripts/train_net.py`. The filed MaskGeo-Net weights (seed 2026) are loaded unchanged; a box around MaskGeo-Net's own predicted region prompts MedSAM (`wanglab/medsam-vit-base`); MedSAM's mask decoder is fine-tuned on each fold's training femurs; the heads read the refined outline.
+- Checks: 45 unit tests pass (5 new); MaskGeo-Net training byte-identical to the last commit; CPU end-to-end run passes, and its unrefined predictions equal the trained model's exactly.
+- Run `A3_medsam` (about 75 min) in `kaggle/runs.json`; `Analysis/36` (modules in plain words, pass rule of `Analysis/35` section 4 unchanged, launch steps).
+
+**Next**
+- You: merge the pull request and launch `A3_medsam` with the FracAtlas-geometry dataset attached and Internet on.
+
+---
+
 ## 2026-12-11 · Step 63: can SAM help beat the backbone on the main dataset? (research, no runs)
 
 **Done (you)**

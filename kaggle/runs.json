@@ -2354,5 +2354,43 @@
     "expected_minutes": 205,
     "estimate_note": "as A3_segformer without the oracle test",
     "about": "The fair backbone of A3_segformer (Analysis/33): the same SegFormer-B2 trunk and binary fracture mask with a plain 6-class head on the global context only (no region pooling, no geometry), the SegFormer analogue of the ConvNeXt U-Net backbone. Same recipe and seed. Needs the FracAtlas crops attached. Launch from main."
+  },
+  "A3_medsam": {
+    "step": "64",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net with MedSAM refinement, Analysis/35-36)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "slg:convnext_tiny.fb_in22k_ft_in1k:A3",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle,deletion,unrefined",
+      "--seed",
+      "2026",
+      "--trained-weights",
+      "auto:A3_geometry",
+      "--medsam",
+      "--medsam-epochs",
+      "20"
+    ],
+    "expected_minutes": 75,
+    "estimate_note": "no MaskGeo-Net training (the filed A3_geometry fold weights are loaded); per fold: MedSAM embeddings of about 500 fractured training femurs and decoder fine-tuning (about 10 min), then prediction with refinement of 419 femurs in 4 modes (about 10 min); 5 folds on 2 GPUs plus the pre-flight",
+    "about": "The SAM run (Analysis/35 section 4, Analysis/36): MaskGeo-Net seed 2026 (A3_geometry, its 5 filed fold weights, unchanged) with self-prompted MedSAM refinement: a box around MaskGeo-Net's own predicted outline prompts MedSAM (wanglab/medsam-vit-base, Apache-2.0; image encoder frozen, mask decoder fine-tuned on each fold's training femurs), and MaskGeo-Net's heads read the refined outline. Extra tests: oracle, deletion, and unrefined (the same weights without refinement, for an exact paired comparison). Judged by the pass rule of Analysis/35 section 4. Needs the dataset made from the PC folder FracAtlas_kaggle_geometry attached (weights/A3_geometry/fold0.pt ... fold4.pt) and Internet on (MedSAM weights from Hugging Face). Launch from main."
   }
 }
