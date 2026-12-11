@@ -1,0 +1,60 @@
+{
+ "rule": {
+  "macro_f1_min": 0.85,
+  "p_max": 0.05,
+  "margin_over_same_recipe_backbone": 0.01,
+  "accuracy_min": 0.884,
+  "dice_min": 0.767
+ },
+ "arms": {
+  "selfpretrain": {
+   "run": "A3_selfpretrain",
+   "same_recipe_backbone": "S10_selfpretrain",
+   "macro_f1": 0.8075716551711619,
+   "diff_vs_backbone": -0.017858436356717466,
+   "p": 0.275744851029794,
+   "p_holm": 0.275744851029794,
+   "margin_over_same_recipe_backbone": -0.018975363577586002,
+   "accuracy": 0.8667305848513902,
+   "dice": 0.7669524132352942,
+   "checks": {
+    "macro_f1": false,
+    "p_vs_backbone": false,
+    "margin_same_recipe": false,
+    "accuracy_and_dice": false
+   },
+   "passes": false
+  },
+  "elr": {
+   "run": "A3_elr",
+   "same_recipe_backbone": "S10_elr",
+   "macro_f1": 0.7922451920254897,
+   "diff_vs_backbone": -0.033184899502389675,
+   "p": 0.015596880623875225,
+   "p_holm": 0.03119376124775045,
+   "margin_over_same_recipe_backbone": -0.0218421049541353,
+   "accuracy": 0.8676893576222435,
+   "dice": 0.7641323794117648,
+   "checks": {
+    "macro_f1": false,
+    "p_vs_backbone": false,
+    "margin_same_recipe": false,
+    "accuracy_and_dice": false
+   },
+   "passes": false
+  }
+ },
+ "metric_keys": [
+  "auc_fracture",
+  "fracture_sensitivity",
+  "fracture_specificity",
+  "accuracy_6class",
+  "macro_f1",
+  "kappa",
+  "balanced_accuracy",
+  "garden12_recall",
+  "dice_fractured_mean",
+  "dice_detected_mean",
+  "iou_fractured_mean"
+ ]
+}

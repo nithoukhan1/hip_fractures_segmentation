@@ -2,6 +2,7 @@
 
 **Date:** 10 December 2026 · **Step:** 58
 **Your questions (10 December):** "First tell me where all the new ideas in the pushing phase failed. What does the analysis say? … we must do something to push results and then at least make it better than its backbone. What options do we have? What are we missing? Architecture, training or data level? … try something completely new like unsupervised … get inspiration from top CVPR or other medical AI journal articles."
+**Result:** the last round ran on 10–11 December; neither arm passed. See report 32.
 **Builds on:** reports 17, 18, 26–29; the all-runs table `results/analysis/all_runs_table/` (49 five-fold runs); a new headroom analysis, `results/analysis/P_headroom_check/` (script `scripts/headroom_check.py`).
 
 ---

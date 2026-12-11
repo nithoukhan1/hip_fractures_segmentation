@@ -4,6 +4,25 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-11 · Step 60: last round filed; neither arm passes; MaskGeo-Net final
+
+**Done (you)**
+- Ran the four last-round runs on Kaggle and sent the zips and notebooks.
+
+**Done (me)**
+- Filed `A3_selfpretrain`, `S10_selfpretrain`, `A3_elr`, `S10_elr` (exit code 0, five folds each; register lines 74 to 77; notes filled).
+- Judged both arms by the rule of `Analysis/30` section 7. **Neither passes; both made MaskGeo-Net worse:**
+  - self-supervised pre-training: macro-F1 .808 (−.030 against MaskGeo-Net, −.019 against the backbone with the same pre-training);
+  - early-learning regularisation: .792 (significantly lower than MaskGeo-Net, −.045, p = .002);
+  - the backbone hardly changed (+.001 and −.011).
+- Why: the pre-training learned to redraw x-rays (loss .88 to .39) but grades were still memorised by epoch 40; the regularisation's running target followed the memorised prediction (term −7.2); the 62 systematic errors stayed in every run (60 to 61 wrong); only model-specific errors changed (up from 19 to 34 to 41).
+- `Analysis/32`; new `scripts/last_round_table.py` (`results/analysis/P_last_round_table/`); statistics `results/analysis/P_last_round_vs_backbone/`; all-runs table now 53 five-fold runs.
+
+**Next**
+- Hard stop reached: MaskGeo-Net is final. Your choice on resuming the paper (decision card).
+
+---
+
 ## 2026-12-10 · Step 59: last round built and checked; launch guide; datasets, augmentation and citing articles
 
 **Done (you)**
