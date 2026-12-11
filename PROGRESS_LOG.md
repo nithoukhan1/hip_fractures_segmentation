@@ -4,6 +4,22 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-11 · Step 63: can SAM help beat the backbone on the main dataset? (research, no runs)
+
+**Done (you)**
+- Asked for the SegFormer runs' results on the main dataset; said beating the backbone must happen on HUSJA-UA, not only on FracAtlas; asked whether SAM or another frontier segmentation model can help and how to make it novel.
+
+**Done (me)**
+- Main dataset, seed 2026: MaskGeo-Net .838, backbone .825, SegFormer-B2 .817, plain-head SegFormer-B2 .805, MaskGeo-Net on SegFormer-B2 .791.
+- Research: SAM, SAM 2, MedSAM (x-ray included), MedSAM2 (no plain x-ray) are prompt-based segmenters; SAM's encoder did not beat ImageNet pretraining for medical classification (only DINOv2 did); our RAD-DINO and DINOv3 trials were significantly lower; the best recent Garden study needed AP plus lateral views and CT labels.
+- **Measured limit:** with the perfect (annotators') outline, MaskGeo-Net reaches .845, .834, .837; significance over the backbone needs .850, .847, .845. No segmenter, SAM included, can pass.
+- `Analysis/35`: plain-words answer, the one SAM design worth trying (self-prompted MedSAM refinement; pass rule fixed; about 1 in 20), and the honest claims the paper already has on the main dataset (significantly beats the published state of the art; ahead of the backbone on the means and on the test set in 3 of 3 seeds).
+
+**Next**
+- You: choose between writing the paper now (recommended) and one SAM run (decision card).
+
+---
+
 ## 2026-12-11 · Step 62: MaskGeo-Net on SegFormer-B2 filed; stage 1 fails; MaskGeo-Net beats its backbone on FracAtlas
 
 **Done (you)**
