@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-12 · Step 68: the loss run filed; it fails the pass rule; options checked
+
+**Done (you)**
+- Ran `A3_lossmc` and `S10_lossmc` on Kaggle (148 and 147 min) and sent the zips. Asked for the options if it fails (architecture or a completely new idea, latest literature).
+
+**Done (me)**
+- Filed both (register lines 81-82; notes filled). All-runs table: 58 five-fold runs.
+- **Fails the rule of `Analysis/38` section 5** (criteria 1-3 fail): MaskGeo-Net with the new loss .836 (needed .850); +.010 over the backbone (p = .40); −.002 against MaskGeo-Net as filed. Criteria 4 (+.010 over the backbone with the same loss) and 5 (88.7%, Dice .770) met.
+- Why: false alarms fell 10 → 2, but grade errors stayed 60 → 60 and missed fractures rose 13 → 24; the class loss was already about .0003 by epoch 45 (memorised). The backbone with the same loss: macro-F1 unchanged (.825), Dice .784 (highest of 58 runs, not significant).
+- Literature check (12 December): HUSJA-UA still used only by the base article; Garden grading falls to 79% on an external hospital even with 10,010 images (Frontiers in Medicine 2026); CNNs match or beat Mamba and transformers in 2025 benchmarks; diffusion images help mainly with very little real data; reader agreement limits grading in every study.
+- `Analysis/40`: options with odds (architecture 1 in 50, vision-language 1 in 100, diffusion images 1 in 30, re-labelling with a clinician 1 in 5); recommended: write the paper. `scripts/loss_run_check.py`, `results/analysis/P_loss_run/`.
+
+**Next**
+- Your choice: write the paper (recommended), or one of the options in `Analysis/40` section 4.
+
+---
+
 ## 2026-12-12 · Step 67: the loss run built (mask-consistent margin loss)
 
 **Done (you)**

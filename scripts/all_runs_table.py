@@ -67,6 +67,8 @@ RUNS = [  # (folder, full name, group)
     ("A3_segformer", "MaskGeo-Net on SegFormer-B2", "SegFormer-B2 trunk (Step 61)"),
     ("S09_segformer_plainhead", "SegFormer-B2 with a plain class head", "SegFormer-B2 trunk (Step 61)"),
     ("A3_medsam", "MaskGeo-Net + self-prompted MedSAM refinement", "SAM run (Step 64)"),
+    ("A3_lossmc", "MaskGeo-Net + mask-consistent margin loss", "Loss run (Step 67)"),
+    ("S10_lossmc", "ConvNeXt U-Net + mask-consistent margin loss", "Loss run (Step 67)"),
 ]
 
 

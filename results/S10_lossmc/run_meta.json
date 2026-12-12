@@ -1,0 +1,9 @@
+{
+  "run": "S10_lossmc",
+  "step": "67",
+  "git_commit": "141820b75e7c8677269a0786f88812d38b90e6e8",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net m0:convnext_tiny.fb_in22k_ft_in1k --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --extra-tests deletion --seed 2026 --lossmc --out /kaggle/working/results/S10_lossmc",
+  "started_utc": "2026-12-12T06:32:39Z",
+  "runtime_minutes": 146.74,
+  "exit_code": 0
+}
