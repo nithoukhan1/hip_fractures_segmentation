@@ -4,6 +4,40 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-12 · Step 69: MaskGeo-Net on two new encoders (Swin-Base, MambaVision) built; pass rule fixed
+
+**Done (you)**
+- Chose to try a new architecture (Mamba or larger transformers) before a completely new idea (16:38).
+
+**Done (me)**
+- Picked one encoder per family: **Swin-Base** (larger transformer, ImageNet-22k, 88 million parameters) and **MambaVision-Tiny** (hybrid Mamba-transformer, NVIDIA CVPR 2025, 32 million). Not MambaOut (it has no Mamba inside), not Swin-Large (beyond 12 hours), not MaxViT (window sizes do not fit 768 × 512).
+- **Pass rule fixed before any run** (`Analysis/41` section 3): stage 1 per encoder = macro-F1 ≥ .850, better than the ConvNeXt backbone with p < .05 after Holm across the 2 encoders, ≥ +.010 over MaskGeo-Net on ConvNeXt (.838), accuracy ≥ 88.4% and Dice ≥ .767. Stage 2 only if one passes: ≥ +.010 over the plain U-Net on the same encoder, then 2 more seeds.
+- Built `src/femurseg/encoders.py` (both encoders in the same U-Net decoder and MaskGeo-Net heads; Mamba's selective scan in plain PyTorch, float32, so no compiled extension is needed). Launcher field `pip_nodeps` (MambaVision installed without its old pinned requirements). Four launcher entries.
+- Checks: 7 new unit tests pass with the related older ones; CPU end-to-end run of all four entries passes; ConvNeXt MaskGeo-Net and ConvNeXt U-Net predictions byte-identical to the code before.
+
+**Next**
+- You: merge PR 50, launch `A3_swinb` (about 8 h) and `A3_mambavision` (about 5.5 h) from `main`, Internet on; zips to `results\_inbox\`.
+- Me: file and judge them by `Analysis/41` section 3. If neither passes, the architecture direction closes and we go to a completely new idea.
+
+---
+
+## 2026-12-12 · Step 68: the loss run filed; it fails the pass rule; options checked
+
+**Done (you)**
+- Ran `A3_lossmc` and `S10_lossmc` on Kaggle (148 and 147 min) and sent the zips. Asked for the options if it fails (architecture or a completely new idea, latest literature).
+
+**Done (me)**
+- Filed both (register lines 81-82; notes filled). All-runs table: 58 five-fold runs.
+- **Fails the rule of `Analysis/38` section 5** (criteria 1-3 fail): MaskGeo-Net with the new loss .836 (needed .850); +.010 over the backbone (p = .40); −.002 against MaskGeo-Net as filed. Criteria 4 (+.010 over the backbone with the same loss) and 5 (88.7%, Dice .770) met.
+- Why: false alarms fell 10 → 2, but grade errors stayed 60 → 60 and missed fractures rose 13 → 24; the class loss was already about .0003 by epoch 45 (memorised). The backbone with the same loss: macro-F1 unchanged (.825), Dice .784 (highest of 58 runs, not significant).
+- Literature check (12 December): HUSJA-UA still used only by the base article; Garden grading falls to 79% on an external hospital even with 10,010 images (Frontiers in Medicine 2026); CNNs match or beat Mamba and transformers in 2025 benchmarks; diffusion images help mainly with very little real data; reader agreement limits grading in every study.
+- `Analysis/40`: options with odds (architecture 1 in 50, vision-language 1 in 100, diffusion images 1 in 30, re-labelling with a clinician 1 in 5); recommended: write the paper. `scripts/loss_run_check.py`, `results/analysis/P_loss_run/`.
+
+**Next**
+- Your choice: write the paper (recommended), or one of the options in `Analysis/40` section 4.
+
+---
+
 ## 2026-12-12 · Step 67: the loss run built (mask-consistent margin loss)
 
 **Done (you)**

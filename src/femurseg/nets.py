@@ -199,6 +199,12 @@ def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, sl
         model = getattr(smp, spec.arch)(encoder_name=spec.encoder, encoder_weights="imagenet" if pretrained else None,
                                         in_channels=3, classes=6)
         return Net(model, "seg")
+    from . import encoders as ENC
+
+    if spec.kind == "m0" and ENC.is_new(spec.arch):  # Step 69: plain U-Net on a Swin-Base or MambaVision encoder
+        model = ENC.build_unet(spec.arch, pretrained)
+        model.classification_head = ENC.classifier(spec.arch, model, pretrained, drop_rate)
+        return Net(model, "m0")
     import timm
 
     model = smp.Unet(encoder_name=f"tu-{spec.arch}", encoder_weights="imagenet" if pretrained else None,

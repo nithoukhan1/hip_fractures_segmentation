@@ -1,0 +1,87 @@
+{
+  "fold": 2,
+  "net": "slg:convnext_tiny.fb_in22k_ft_in1k:A3",
+  "device": "cuda:0",
+  "variant": "A3",
+  "tf_epochs": 30.0,
+  "slg_scales": [
+    32
+  ],
+  "slg_detach": false,
+  "la_tau": 1.0,
+  "joint_weight": 0.5,
+  "train_counts": {
+    "0": 290,
+    "1": 45,
+    "2": 203,
+    "3": 108,
+    "4": 159,
+    "5": 29
+  },
+  "priors": {
+    "log_prior_loc": [
+      -0.7855205006909605,
+      -0.7117005884556932,
+      -2.9316534168694686
+    ],
+    "log_odds_high": [
+      1.5065434892714675,
+      0.3867729750960119
+    ]
+  },
+  "extra_tests": [
+    "oracle",
+    "deletion"
+  ],
+  "lossmc": {
+    "counts": [
+      290,
+      45,
+      203,
+      108,
+      159,
+      29
+    ],
+    "margins": [
+      0.28117,
+      0.44799,
+      0.30739,
+      0.35993,
+      0.32675,
+      0.5
+    ],
+    "drw_weights": [
+      0.28478,
+      1.62914,
+      0.3902,
+      0.70026,
+      0.48766,
+      2.50795
+    ],
+    "beta": 0.999,
+    "max_margin": 0.5,
+    "drw_from_epoch": 46,
+    "scale": 1.0,
+    "consistency_weight": 0.1
+  },
+  "gpu": "Tesla T4",
+  "n_train": 834,
+  "n_held_out": 209,
+  "n_test": 210,
+  "micro_batch": 16,
+  "accumulation": 1,
+  "optimizer_steps": 3120,
+  "warmup_steps": 104,
+  "train_minutes": 47.21,
+  "total_minutes": 48.71,
+  "final_loss": 0.04763,
+  "weights": "/kaggle/working/work/A3_lossmc/weights/fold2.pt",
+  "params_m": 31.94,
+  "torch": "2.11.0+cu130",
+  "timm": "1.0.30",
+  "smp": "0.6.0",
+  "albumentations": "2.0.8",
+  "numpy": "2.1.3",
+  "python": "3.13.16",
+  "peak_gpu_memory_gb": 11.27
+}

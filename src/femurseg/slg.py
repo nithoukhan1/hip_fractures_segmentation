@@ -246,6 +246,11 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
     mit = arch.startswith("mit_")  # transformer trunk: smp.Segformer with the SegFormer (MiT) encoder
     if mit and (cfg.get("dysample") or cfg.get("dual")):
         raise ValueError(f"{variant}: DySample and the dual encoder exist for the ConvNeXt U-Net trunk only")
+    from . import encoders as ENC
+
+    new_enc = ENC.is_new(arch)  # Step 69: Swin-Base or MambaVision U-Net trunk (encoders.py)
+    if new_enc and (cfg.get("dysample") or cfg.get("dual")):
+        raise ValueError(f"{variant}: DySample and the dual encoder exist for the ConvNeXt U-Net trunk only")
     if variant == "A1" and not mit:
         raise ValueError("A1 on the ConvNeXt U-Net is the backbone itself: use the m0 network of nets.py")
     scales = tuple(sorted({int(s) for s in scales}))
@@ -263,6 +268,10 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
                 chans = self.unet.encoder.out_channels
                 self.ctx_pool = nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(1))
                 self.ctx_norm = nn.LayerNorm(chans[-1])  # no random init: weight 1, bias 0
+            elif new_enc:  # Step 69: same U-Net decoder and mask head on a Swin-Base or MambaVision encoder
+                self.unet = ENC.build_unet(arch, pretrained)
+                self.ctx_pool, self.ctx_norm = ENC.context_path(arch, self.unet, pretrained)
+                chans = self.unet.encoder.out_channels
             else:
                 self.unet = smp.Unet(encoder_name=f"tu-{arch}", encoder_weights="imagenet" if pretrained else None,
                                      in_channels=3, classes=1)

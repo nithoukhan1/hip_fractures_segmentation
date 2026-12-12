@@ -137,6 +137,9 @@ def run_group(name: str, spec: dict, runs: dict, results: Path, extra: str, runs
     pip = sorted({p for s in subs for p in runs[s].get("pip", [])})
     if pip:  # once for the whole group, so the runs do not install at the same time
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", *pip], check=True)
+    nodeps = sorted({p for s in subs for p in runs[s].get("pip_nodeps", [])})
+    if nodeps:  # packages whose pinned requirements would replace Kaggle's own torch or timm (Step 69: mambavision)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", *nodeps], check=True)
     gpus = [str(g) for g in spec.get("gpus", range(len(subs)))]
     workers = max(1, (os.cpu_count() or 2) // len(subs))
     t0 = time.time()
@@ -204,6 +207,8 @@ def main() -> None:
 
     if spec.get("pip") and not args.no_pip:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", *spec["pip"]], check=True)
+    if spec.get("pip_nodeps") and not args.no_pip:  # installed without their pinned requirements (Step 69)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", *spec["pip_nodeps"]], check=True)
 
     cmd = [sys.executable, str(REPO / spec["script"]), *spec.get("args", []), "--out", str(out), *shlex.split(args.extra)]
     meta = {"run": args.run, "step": spec.get("step"), "git_commit": git_commit(), "command": " ".join(cmd),

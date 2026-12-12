@@ -2458,5 +2458,141 @@
     "expected_minutes": 150,
     "estimate_note": "as S10_elr (135 min)",
     "about": "Loss run, fairness control: the backbone ConvNeXt U-Net with the same mask-consistent margin loss (Analysis/38 section 5, criterion 4). Launch from main."
+  },
+  "A3_swinb": {
+    "step": "69",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net new encoders, Analysis/41)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "slg:swin_base_patch4_window12_384.ms_in22k_ft_in1k:A3",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle,deletion",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 480,
+    "estimate_note": "Swin-Base trains about 3.3 times slower than ConvNeXt-Tiny on our CPU check (768 x 512), so about 3.3 x A3_lossmc (148 min); GPUs usually narrow the gap; the time guard stops starting folds after 11 h",
+    "about": "Stage 1 (Analysis/41 section 3): MaskGeo-Net on a Swin-Base encoder (ImageNet-22k, 88M parameters), seed 2026. Judged by the pass rule of Analysis/41 section 3 against the ConvNeXt backbone and MaskGeo-Net. Launch from main."
+  },
+  "A3_mambavision": {
+    "step": "69",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "einops"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net new encoders, Analysis/41)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "slg:mambavision_t:A3",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle,deletion",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 330,
+    "estimate_note": "MambaVision-Tiny trains about 1.3 times slower than ConvNeXt-Tiny on our CPU check (768 x 512); its selective scan is a step-by-step loop in plain PyTorch, which costs more on a GPU, so about 2.2 x A3_lossmc is allowed",
+    "about": "Stage 1 (Analysis/41 section 3): MaskGeo-Net on a MambaVision-Tiny encoder (hybrid Mamba-transformer, ImageNet-1k, 32M parameters), seed 2026. Needs Internet (weights from NVIDIA's Hugging Face page). Judged by the pass rule of Analysis/41 section 3. Launch from main.",
+    "pip_nodeps": [
+      "mambavision==1.2.0"
+    ]
+  },
+  "S10_swinb": {
+    "step": "69",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net new encoders, Analysis/41)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "m0:swin_base_patch4_window12_384.ms_in22k_ft_in1k",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 470,
+    "estimate_note": "as A3_swinb",
+    "about": "Stage 2 only (Analysis/41 section 3): the plain U-Net on the same Swin-Base encoder, the fairness control. Launch only if A3_swinb passes stage 1."
+  },
+  "S10_mambavision": {
+    "step": "69",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "einops"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net new encoders, Analysis/41)",
+    "fracatlas": false,
+    "args": [
+      "--net",
+      "m0:mambavision_t",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--extra-tests",
+      "deletion",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 320,
+    "estimate_note": "as A3_mambavision",
+    "about": "Stage 2 only (Analysis/41 section 3): the plain U-Net on the same MambaVision-Tiny encoder, the fairness control. Launch only if A3_mambavision passes stage 1.",
+    "pip_nodeps": [
+      "mambavision==1.2.0"
+    ]
   }
 }
