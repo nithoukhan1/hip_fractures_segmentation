@@ -89,6 +89,10 @@ The documents call every model, run and analysis by its full name. The folders a
 | `A3_medsam` | MaskGeo-Net seed 2026 (filed weights) with self-prompted MedSAM refinement (`--trained-weights auto:A3_geometry --medsam`) | `Analysis/35` section 4, `Analysis/36` |
 | `A3_lossmc` | MaskGeo-Net trained with the mask-consistent margin loss (`--lossmc`), seed 2026 | `Analysis/38` section 5, `Analysis/39` |
 | `S10_lossmc` | The backbone (ConvNeXt U-Net) trained with the same mask-consistent margin loss, the fairness control | `Analysis/38` section 5, `Analysis/39` |
+| `A3_swinb` | MaskGeo-Net on a Swin-Base encoder (larger transformer, ImageNet-22k), seed 2026 | `Analysis/41` |
+| `A3_mambavision` | MaskGeo-Net on a MambaVision-Tiny encoder (hybrid Mamba-transformer), seed 2026 | `Analysis/41` |
+| `S10_swinb` | The plain U-Net on the same Swin-Base encoder, the fairness control (stage 2 only) | `Analysis/41` section 3 |
+| `S10_mambavision` | The plain U-Net on the same MambaVision-Tiny encoder, the fairness control (stage 2 only) | `Analysis/41` section 3 |
 | `Analysis/35` | Can SAM help beat the backbone, and what to do now (Step 63) | SAM family in plain words, perfect-outline limit, one SAM design with pass rule, honest paper claims |
 | `Analysis/34` | Results of MaskGeo-Net on SegFormer-B2 (Step 62) | Stage 1 fails; why; MaskGeo-Net beats its backbone on FracAtlas and the deletion test |
 | `P_segformer_trunk_stage1` | Statistics of the SegFormer-trunk runs | `results/analysis/`: paired tests against both SegFormer baselines and the ConvNeXt models (`Analysis/34`) |

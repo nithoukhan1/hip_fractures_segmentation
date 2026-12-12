@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-12 · Step 69: MaskGeo-Net on two new encoders (Swin-Base, MambaVision) built; pass rule fixed
+
+**Done (you)**
+- Chose to try a new architecture (Mamba or larger transformers) before a completely new idea (16:38).
+
+**Done (me)**
+- Picked one encoder per family: **Swin-Base** (larger transformer, ImageNet-22k, 88 million parameters) and **MambaVision-Tiny** (hybrid Mamba-transformer, NVIDIA CVPR 2025, 32 million). Not MambaOut (it has no Mamba inside), not Swin-Large (beyond 12 hours), not MaxViT (window sizes do not fit 768 × 512).
+- **Pass rule fixed before any run** (`Analysis/41` section 3): stage 1 per encoder = macro-F1 ≥ .850, better than the ConvNeXt backbone with p < .05 after Holm across the 2 encoders, ≥ +.010 over MaskGeo-Net on ConvNeXt (.838), accuracy ≥ 88.4% and Dice ≥ .767. Stage 2 only if one passes: ≥ +.010 over the plain U-Net on the same encoder, then 2 more seeds.
+- Built `src/femurseg/encoders.py` (both encoders in the same U-Net decoder and MaskGeo-Net heads; Mamba's selective scan in plain PyTorch, float32, so no compiled extension is needed). Launcher field `pip_nodeps` (MambaVision installed without its old pinned requirements). Four launcher entries.
+- Checks: 7 new unit tests pass with the related older ones; CPU end-to-end run of all four entries passes; ConvNeXt MaskGeo-Net and ConvNeXt U-Net predictions byte-identical to the code before.
+
+**Next**
+- You: merge PR 50, launch `A3_swinb` (about 8 h) and `A3_mambavision` (about 5.5 h) from `main`, Internet on; zips to `results\_inbox\`.
+- Me: file and judge them by `Analysis/41` section 3. If neither passes, the architecture direction closes and we go to a completely new idea.
+
+---
+
 ## 2026-12-12 · Step 68: the loss run filed; it fails the pass rule; options checked
 
 **Done (you)**
