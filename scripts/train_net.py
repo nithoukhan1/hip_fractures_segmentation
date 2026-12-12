@@ -35,6 +35,8 @@ Protocol (the rules of S01/S02, Analysis/04 §3.4):
   * last round (Analysis/30), off by default: --selfpretrain-epochs N first trains the U-Net for N epochs to redraw
     hidden patches of the fold's training x-rays, without labels (src/femurseg/selfpretrain.py); --elr adds
     early-learning regularisation to the class loss (src/femurseg/elr.py).
+    --lossmc replaces the class cross-entropy by the mask-consistent margin loss (LDAM-DRW + mask-class consistency,
+    src/femurseg/lossmc.py; Analysis/38 section 5).
 
 Before the folds start, the controller (1) reads every femur once into a resized cache on local disk, and (2) runs a
 pre-flight on the first GPU: it downloads the ImageNet weights, finds the largest micro-batch that fits in memory
@@ -95,6 +97,7 @@ from femurseg.runner import argv_without, file_md5, git_commit, run_folds  # noq
 from femurseg.slg import VARIANTS, priors_from_counts  # noqa: E402
 from femurseg import selfpretrain as SP  # noqa: E402
 from femurseg import elr as ELR  # noqa: E402
+from femurseg import lossmc as LMC  # noqa: E402
 from femurseg import wstnet as WN  # noqa: E402
 from femurseg import zoomnet as ZN  # noqa: E402
 from femurseg.intensity import AUG_PROB  # noqa: E402
@@ -194,6 +197,9 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--elr", action="store_true",
                     help="last round (Analysis/30): early-learning regularisation of the class output "
                          "(src/femurseg/elr.py, Liu et al. NeurIPS 2020; beta 0.7, lambda 3)")
+    ap.add_argument("--lossmc", action="store_true",
+                    help="loss run (Analysis/38 section 5, Analysis/39): mask-consistent margin loss = LDAM-DRW "
+                         "class loss + mask-class consistency 0.1 (src/femurseg/lossmc.py)")
     ap.add_argument("--clip", type=float, default=1.0, help="gradient-norm clipping")
     ap.add_argument("--topk", type=int, default=TOPK, help="segmenters: pixels averaged for the fracture score")
     ap.add_argument("--no-pretrained", action="store_true", help="random initialisation (tests only)")
@@ -437,8 +443,18 @@ def run_fold(args) -> None:
         opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, total - warm))))
     amp = dev.type == "cuda" and not args.no_amp
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
+    margin = None
+    if args.lossmc:  # loss run (Analysis/38 section 5): LDAM-DRW class loss + mask-class consistency
+        if spec.kind not in ("m0", "slg") or (spec.kind == "slg" and VARIANTS[spec.variant]["hier"]):
+            raise ValueError("--lossmc is built for the ConvNeXt U-Net (m0) and flat MaskGeo-Net variants")
+        if args.elr:
+            raise ValueError("--lossmc and --elr are separate runs")
+        margin = LMC.MarginLoss(np.bincount([r.cls6 for r in train], minlength=6), args.epochs)
     loss_fn = make_loss(spec, args.seg_weight, priors=priors, la_tau=args.la_tau, joint_weight=args.joint_weight,
-                        ref_margin=rcfg.get("margin", 0.0))
+                        ref_margin=rcfg.get("margin", 0.0), cls_loss=margin)
+    if margin is not None:
+        loss_fn = LMC.wrap_consistency(loss_fn, margin)
+        print(f"[fold {k}] mask-consistent margin loss: {margin.describe()}", flush=True)
     elr_state = None
     if args.elr:  # last round (Analysis/30): early-learning regularisation of the class output
         if spec.kind not in ("m0", "slg") or (spec.kind == "slg" and VARIANTS[spec.variant]["hier"]):
@@ -464,6 +480,8 @@ def run_fold(args) -> None:
         model.train()
         if sd_state is not None:
             sd_state.set_epoch(epoch)
+        if margin is not None:
+            margin.set_epoch(epoch)
         te, sums, n = time.time(), defaultdict(float), 0
         opt.zero_grad(set_to_none=True)
         for i, batch in enumerate(dl):
@@ -611,6 +629,8 @@ def run_fold(args) -> None:
                     "selfpretrain_last_loss": sp_info["curve"][-1]["mim_loss"]}
     if elr_state is not None:
         slg_meta = {**slg_meta, "elr": {"beta": elr_state.beta, "lambda": elr_state.lam}}
+    if margin is not None:
+        slg_meta = {**slg_meta, "lossmc": margin.describe()}
     if trained_info is not None:
         slg_meta = {**slg_meta, "trained_weights": trained_info}
     if medsam_info is not None:

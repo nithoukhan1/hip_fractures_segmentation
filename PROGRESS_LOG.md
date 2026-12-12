@@ -4,6 +4,22 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-12 · Step 67: the loss run built (mask-consistent margin loss)
+
+**Done (you)**
+- Chose "One loss run first" (13:43).
+
+**Done (me)**
+- New option `--lossmc` (off by default), `src/femurseg/lossmc.py`: label-distribution-aware margins on the class output (largest margin 0.5, for the rarest class) with class-balanced weights (β 0.999) from epoch 46 of 60, plus a two-way mask-class consistency term (weight 0.1). Network, mask loss and predictions unchanged.
+- Runs in `kaggle/runs.json`: `A3_lossmc` (MaskGeo-Net) and `S10_lossmc` (backbone with the same loss, the fairness control), seed 2026.
+- Checks: 50 unit tests pass (5 new); CPU end-to-end run of both passes; with the option off, every prediction file of MaskGeo-Net and the backbone is byte-identical to the code before.
+- `Analysis/39`: plain-words description, the real margins and weights, the pass rule of `Analysis/38` section 5 unchanged, launch steps.
+
+**Next**
+- You: merge PR 49, launch both runs (about 150 min each, can run together), put the two zips and notebooks in `results\_inbox\`.
+
+---
+
 ## 2026-12-12 · Step 66: can a new loss function beat the backbone? (analysis only, nothing built)
 
 **Done (you)**
