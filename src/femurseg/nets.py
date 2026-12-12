@@ -213,10 +213,12 @@ def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, sl
 
 
 def make_loss(spec: NetSpec, seg_weight: float = 1.0, priors: dict | None = None, la_tau: float = 1.0,
-              joint_weight: float = 0.5, ref_margin: float = 0.0):
+              joint_weight: float = 0.5, ref_margin: float = 0.0, cls_loss=None):
     """Loss function (outputs, mask (B, H, W) long, cls6 (B,) long) -> (total, {part: value}). SLG-Net: see
     slg.make_slg_loss (``priors`` = training-fold log-priors for logit adjustment, A6 only). RefFrac: M0's loss plus
-    ref_margin x the margin loss (refnet.make_ref_loss)."""
+    ref_margin x the margin loss (refnet.make_ref_loss). ``cls_loss`` (logits, y) -> scalar replaces the 6-class
+    cross-entropy of M0 and the flat SLG-Net variants (the mask-consistent margin loss, lossmc.MarginLoss); None keeps
+    the plain cross-entropy."""
     import torch.nn.functional as F
     from segmentation_models_pytorch.losses import DiceLoss
 
@@ -248,7 +250,7 @@ def make_loss(spec: NetSpec, seg_weight: float = 1.0, priors: dict | None = None
         from .slg import make_slg_loss
 
         return make_slg_loss(spec.variant, seg_weight=seg_weight, joint_weight=joint_weight, priors=priors,
-                             la_tau=la_tau)
+                             la_tau=la_tau, cls_loss=cls_loss)
 
     dice_multi = DiceLoss(mode="multiclass", classes=[1, 2, 3, 4, 5], from_logits=True)
     dice_bin = DiceLoss(mode="binary", from_logits=True)
@@ -256,7 +258,7 @@ def make_loss(spec: NetSpec, seg_weight: float = 1.0, priors: dict | None = None
     def loss(out: dict, mask, y):
         parts = {}
         if "cls" in out:
-            parts["ce"] = F.cross_entropy(out["cls"].float(), y)
+            parts["ce"] = (cls_loss or F.cross_entropy)(out["cls"].float(), y)
         if spec.kind == "seg":
             seg = out["seg"].float()
             parts["seg_ce"] = F.cross_entropy(seg, mask)

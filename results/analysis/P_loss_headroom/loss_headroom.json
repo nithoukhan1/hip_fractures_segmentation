@@ -1,0 +1,166 @@
+{
+  "seeds": {
+    "2026": {
+      "MaskGeo-Net": {
+        "run": "A3_geometry",
+        "plain": 0.8375775177039073,
+        "logit_adjusted_tau1": 0.838314871468257,
+        "nested_offsets": 0.8236352478489369,
+        "garden12_recall_plain": 0.6842105263157895,
+        "garden12_recall_nested": 0.6491228070175439,
+        "accuracy_plain": 0.8887823585810163,
+        "accuracy_nested": 0.8830297219558965,
+        "anatomy": {
+          "macro_f1_if_mask_disagreements_fixed": 0.8385326535999987,
+          "errors": 116,
+          "detection": 23,
+          "location": 33,
+          "grade_within_family": 60,
+          "grade_neck": 19,
+          "grade_pertrochanteric": 41,
+          "errors_disagreeing_with_own_mask": 1,
+          "all_femurs_disagreeing_with_own_mask": 13
+        }
+      },
+      "Backbone": {
+        "run": "S10_m0_convnext_unet",
+        "plain": 0.8254300915278794,
+        "logit_adjusted_tau1": 0.822489014823183,
+        "nested_offsets": 0.81488178275168,
+        "garden12_recall_plain": 0.543859649122807,
+        "garden12_recall_nested": 0.543859649122807,
+        "accuracy_plain": 0.8839884947267498,
+        "accuracy_nested": 0.8763183125599233,
+        "anatomy": {
+          "macro_f1_if_mask_disagreements_fixed": 0.833473223810966,
+          "errors": 121,
+          "detection": 22,
+          "location": 34,
+          "grade_within_family": 65,
+          "grade_neck": 23,
+          "grade_pertrochanteric": 42,
+          "errors_disagreeing_with_own_mask": 4,
+          "all_femurs_disagreeing_with_own_mask": 9
+        }
+      },
+      "tests": {
+        "maskgeo_adjusted_vs_backbone_plain": {
+          "diff": -0.0017948436789424482,
+          "p": 0.8908218356328734
+        },
+        "maskgeo_adjusted_vs_backbone_adjusted": {
+          "diff": 0.00875346509725694,
+          "p": 0.5168966206758648
+        }
+      }
+    },
+    "3026": {
+      "MaskGeo-Net": {
+        "run": "A3_geometry_s3026",
+        "plain": 0.8213552417032237,
+        "logit_adjusted_tau1": 0.8165062266759965,
+        "nested_offsets": 0.8190005590615347,
+        "garden12_recall_plain": 0.6491228070175439,
+        "garden12_recall_nested": 0.6842105263157895,
+        "accuracy_plain": 0.8772770853307766,
+        "accuracy_nested": 0.8744007670182167,
+        "anatomy": {
+          "macro_f1_if_mask_disagreements_fixed": 0.8213552417032237,
+          "errors": 128,
+          "detection": 21,
+          "location": 39,
+          "grade_within_family": 68,
+          "grade_neck": 23,
+          "grade_pertrochanteric": 45,
+          "errors_disagreeing_with_own_mask": 0,
+          "all_femurs_disagreeing_with_own_mask": 8
+        }
+      },
+      "Backbone": {
+        "run": "S10_m0_convnext_unet_s3026",
+        "plain": 0.8220597533731165,
+        "logit_adjusted_tau1": 0.822667378121372,
+        "nested_offsets": 0.8134457088559687,
+        "garden12_recall_plain": 0.5964912280701754,
+        "garden12_recall_nested": 0.6140350877192983,
+        "accuracy_plain": 0.8801534036433365,
+        "accuracy_nested": 0.8744007670182167,
+        "anatomy": {
+          "macro_f1_if_mask_disagreements_fixed": 0.8376808647541459,
+          "errors": 125,
+          "detection": 25,
+          "location": 40,
+          "grade_within_family": 60,
+          "grade_neck": 15,
+          "grade_pertrochanteric": 45,
+          "errors_disagreeing_with_own_mask": 9,
+          "all_femurs_disagreeing_with_own_mask": 27
+        }
+      },
+      "tests": {
+        "maskgeo_adjusted_vs_backbone_plain": {
+          "diff": -0.0030591943115818587,
+          "p": 0.792241551689662
+        },
+        "maskgeo_adjusted_vs_backbone_adjusted": {
+          "diff": 0.005554850205566009,
+          "p": 0.6424715056988602
+        }
+      }
+    },
+    "4026": {
+      "MaskGeo-Net": {
+        "run": "A3_geometry_s4026",
+        "plain": 0.826921821786098,
+        "logit_adjusted_tau1": 0.8247723468026263,
+        "nested_offsets": 0.8051619897253367,
+        "garden12_recall_plain": 0.5789473684210527,
+        "garden12_recall_nested": 0.5964912280701754,
+        "accuracy_plain": 0.8849472674976031,
+        "accuracy_nested": 0.8715244487056567,
+        "anatomy": {
+          "macro_f1_if_mask_disagreements_fixed": 0.8447250457741139,
+          "errors": 120,
+          "detection": 26,
+          "location": 37,
+          "grade_within_family": 57,
+          "grade_neck": 17,
+          "grade_pertrochanteric": 40,
+          "errors_disagreeing_with_own_mask": 13,
+          "all_femurs_disagreeing_with_own_mask": 29
+        }
+      },
+      "Backbone": {
+        "run": "S10_m0_convnext_unet_s4026",
+        "plain": 0.8196101299279496,
+        "logit_adjusted_tau1": 0.8155311557706854,
+        "nested_offsets": 0.8114956141301014,
+        "garden12_recall_plain": 0.6140350877192983,
+        "garden12_recall_nested": 0.6140350877192983,
+        "accuracy_plain": 0.8811121764141898,
+        "accuracy_nested": 0.8744007670182167,
+        "anatomy": {
+          "macro_f1_if_mask_disagreements_fixed": 0.8245760894728315,
+          "errors": 124,
+          "detection": 23,
+          "location": 43,
+          "grade_within_family": 58,
+          "grade_neck": 19,
+          "grade_pertrochanteric": 39,
+          "errors_disagreeing_with_own_mask": 4,
+          "all_femurs_disagreeing_with_own_mask": 12
+        }
+      },
+      "tests": {
+        "maskgeo_adjusted_vs_backbone_plain": {
+          "diff": -0.014448140202612869,
+          "p": 0.23815236952609478
+        },
+        "maskgeo_adjusted_vs_backbone_adjusted": {
+          "diff": -0.006333624404764704,
+          "p": 0.6164767046590682
+        }
+      }
+    }
+  }
+}

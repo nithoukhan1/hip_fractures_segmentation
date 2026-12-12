@@ -387,14 +387,15 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
 
 
 def make_slg_loss(variant: str, seg_weight: float = 1.0, joint_weight: float = 0.5, priors: dict | None = None,
-                  la_tau: float = 1.0):
+                  la_tau: float = 1.0, cls_loss=None):
     """Loss (outputs, mask (B, H, W) long, cls6 (B,) long) -> (total, {part: value}).
 
     Mask: binary cross-entropy + Dice on every femur (as M0). Flat variants (A2, A3, A3G): cross-entropy of the 6 classes.
     Hierarchical variants (A4-A6): fracture BCE (all femurs) + location cross-entropy (fractured femurs) + grade BCE
     (neck and pertrochanteric fractures, at their own location) + joint_weight x the negative log-likelihood of the
     chain-rule 6-class probability (all femurs). A6 adds la_tau x the training-fold log-priors to the location and
-    grade logits in these losses only (logit adjustment); predictions use the plain logits."""
+    grade logits in these losses only (logit adjustment); predictions use the plain logits. ``cls_loss`` (logits, y)
+    -> scalar replaces the cross-entropy of the flat variants (lossmc.MarginLoss); None keeps it."""
     import torch
     import torch.nn.functional as F
     from segmentation_models_pytorch.losses import DiceLoss
@@ -415,7 +416,7 @@ def make_slg_loss(variant: str, seg_weight: float = 1.0, joint_weight: float = 0
         parts["seg_bce"] = F.binary_cross_entropy_with_logits(seg, target)
         parts["seg_dice"] = dice_bin(seg, target)
         if not cfg["hier"]:
-            parts["ce"] = F.cross_entropy(out["cls"].float(), y)
+            parts["ce"] = (cls_loss or F.cross_entropy)(out["cls"].float(), y)
             total = parts["ce"] + seg_weight * (parts["seg_bce"] + parts["seg_dice"])
             return total, {k: float(v.detach()) for k, v in parts.items()}
         z_f, z_loc, z_sev = out["z_f"].float(), out["z_loc"].float(), out["z_sev"].float()

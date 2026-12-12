@@ -1,0 +1,30 @@
+[fold 1] slg:convnext_tiny.fb_in22k_ft_in1k:A3: 834 training femurs, 209 held out, 210 test; device cuda:0
+/usr/local/lib/python3.13/dist-packages/segmentation_models_pytorch/encoders/__init__.py:86: UserWarning: For 'tu-' (timm universal) encoders, `encoder_weights` should be set to True to download pretrained weights or None for random initialization. The pretrained variant is defined in the encoder name i.e 'tu-<model_name>.<pretrained_tag>'. Got encoder_weights='imagenet'.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[fold 1] loaded the trained weights /kaggle/input/datasets/utopianstar/hipfx-geometry/FracAtlas_kaggle_geometry/weights/A3_geometry/fold1.pt (md5 d53d388b8a7b7c87272d41f573aef6b0); no training
+
+Loading weights:   0%|          | 0/315 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 315/315 [00:00<00:00, 10919.51it/s]
+[fold 1] MedSAM decoder epoch 1/20 loss 0.27327
+[fold 1] MedSAM decoder epoch 2/20 loss 0.21055
+[fold 1] MedSAM decoder epoch 3/20 loss 0.20031
+[fold 1] MedSAM decoder epoch 4/20 loss 0.18792
+[fold 1] MedSAM decoder epoch 5/20 loss 0.1846
+[fold 1] MedSAM decoder epoch 6/20 loss 0.17667
+[fold 1] MedSAM decoder epoch 7/20 loss 0.17196
+[fold 1] MedSAM decoder epoch 8/20 loss 0.16954
+[fold 1] MedSAM decoder epoch 9/20 loss 0.16122
+[fold 1] MedSAM decoder epoch 10/20 loss 0.15647
+[fold 1] MedSAM decoder epoch 11/20 loss 0.15071
+[fold 1] MedSAM decoder epoch 12/20 loss 0.14897
+[fold 1] MedSAM decoder epoch 13/20 loss 0.14073
+[fold 1] MedSAM decoder epoch 14/20 loss 0.13711
+[fold 1] MedSAM decoder epoch 15/20 loss 0.1344
+[fold 1] MedSAM decoder epoch 16/20 loss 0.13001
+[fold 1] MedSAM decoder epoch 17/20 loss 0.12957
+[fold 1] MedSAM decoder epoch 18/20 loss 0.12372
+[fold 1] MedSAM decoder epoch 19/20 loss 0.12347
+[fold 1] MedSAM decoder epoch 20/20 loss 0.12256
+[fold 1] MedSAM (wanglab/medsam-vit-base) decoder fine-tuned on 544 training femurs in 270 s
+[fold 1] done in 9.58 min

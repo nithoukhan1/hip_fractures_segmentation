@@ -4,6 +4,56 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-12 · Step 67: the loss run built (mask-consistent margin loss)
+
+**Done (you)**
+- Chose "One loss run first" (13:43).
+
+**Done (me)**
+- New option `--lossmc` (off by default), `src/femurseg/lossmc.py`: label-distribution-aware margins on the class output (largest margin 0.5, for the rarest class) with class-balanced weights (β 0.999) from epoch 46 of 60, plus a two-way mask-class consistency term (weight 0.1). Network, mask loss and predictions unchanged.
+- Runs in `kaggle/runs.json`: `A3_lossmc` (MaskGeo-Net) and `S10_lossmc` (backbone with the same loss, the fairness control), seed 2026.
+- Checks: 50 unit tests pass (5 new); CPU end-to-end run of both passes; with the option off, every prediction file of MaskGeo-Net and the backbone is byte-identical to the code before.
+- `Analysis/39`: plain-words description, the real margins and weights, the pass rule of `Analysis/38` section 5 unchanged, launch steps.
+
+**Next**
+- You: merge PR 49, launch both runs (about 150 min each, can run together), put the two zips and notebooks in `results\_inbox\`.
+
+---
+
+## 2026-12-12 · Step 66: can a new loss function beat the backbone? (analysis only, nothing built)
+
+**Done (you)**
+- Asked whether loss-function changes were tried, and whether a new loss could beat the backbone and be a contribution.
+
+**Done (me)**
+- Listed the nine loss-side runs already made (logit-adjusted hierarchy, label smoothing, self-distillation, outline weights, early-learning regularisation, boundary and distance losses, peer distillation, mask-loss weighting, margin loss): none beat the backbone; three were significantly worse.
+- New `scripts/loss_headroom_check.py` (no training, filed predictions of three seeds of each model) → `results/analysis/P_loss_headroom/`:
+  - best class offsets and threshold, fitted by nested cross-validation (optimistic stand-in for class-balanced, focal, LDAM and logit-adjusted losses): MaskGeo-Net .824 / .819 / .805 against .838 / .821 / .827 as trained (lower in every seed);
+  - grade errors inside a family are about half of all errors, but every family has only two grades, so an ordinal loss equals binary cross-entropy;
+  - errors that disagree with the model's own mask: MaskGeo-Net 1 / 0 / 13, backbone 4 / 9 / 4; fixing all of them gives MaskGeo-Net .839 / .821 / .845 (below the line in every seed) and helps the backbone more.
+- `Analysis/38`: no loss family has measured room; recommended writing the paper. One optional design (mask-consistent margin loss, two runs including the backbone with the same loss) with a pass rule fixed first; odds about 1 in 25.
+
+**Next**
+- Your choice: write the paper (recommended), or the one loss run of `Analysis/38` section 5.
+
+---
+
+## 2026-12-11 · Step 65: the SAM run filed; it fails the pass rule
+
+**Done (you)**
+- Ran `A3_medsam` on Kaggle (29 min) and sent the zip.
+
+**Done (me)**
+- Filed it (register line 80; notes filled). The filed MaskGeo-Net weights were reproduced exactly (same class for all 1,043 femurs).
+- **Fails the rule of `Analysis/35` section 4 on three of four criteria:** macro-F1 .837 (needed .850); +.011 over the backbone (p = .35); −.001 against MaskGeo-Net; Dice .766. Only accuracy (88.7%) is met.
+- Why: MedSAM changed the class of only 15 femurs; its outlines were slightly better on detected fractures (Dice .798 against .792), but the scores became more extreme and 27 fractures fell below the new threshold (13 before). As the perfect-outline test predicted.
+- `Analysis/37`; statistics `results/analysis/P_medsam_run/`; all-runs table 56 five-fold runs.
+
+**Next**
+- Recommended: start the paper (journal shortlist, figures run, manuscript).
+
+---
+
 ## 2026-12-11 · Step 64: the SAM run built and checked (MaskGeo-Net with self-prompted MedSAM refinement)
 
 **Done (you)**
