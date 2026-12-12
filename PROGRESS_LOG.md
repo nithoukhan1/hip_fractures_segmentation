@@ -4,6 +4,24 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-12 · Step 66: can a new loss function beat the backbone? (analysis only, nothing built)
+
+**Done (you)**
+- Asked whether loss-function changes were tried, and whether a new loss could beat the backbone and be a contribution.
+
+**Done (me)**
+- Listed the nine loss-side runs already made (logit-adjusted hierarchy, label smoothing, self-distillation, outline weights, early-learning regularisation, boundary and distance losses, peer distillation, mask-loss weighting, margin loss): none beat the backbone; three were significantly worse.
+- New `scripts/loss_headroom_check.py` (no training, filed predictions of three seeds of each model) → `results/analysis/P_loss_headroom/`:
+  - best class offsets and threshold, fitted by nested cross-validation (optimistic stand-in for class-balanced, focal, LDAM and logit-adjusted losses): MaskGeo-Net .824 / .819 / .805 against .838 / .821 / .827 as trained (lower in every seed);
+  - grade errors inside a family are about half of all errors, but every family has only two grades, so an ordinal loss equals binary cross-entropy;
+  - errors that disagree with the model's own mask: MaskGeo-Net 1 / 0 / 13, backbone 4 / 9 / 4; fixing all of them gives MaskGeo-Net .839 / .821 / .845 (below the line in every seed) and helps the backbone more.
+- `Analysis/38`: no loss family has measured room; recommended writing the paper. One optional design (mask-consistent margin loss, two runs including the backbone with the same loss) with a pass rule fixed first; odds about 1 in 25.
+
+**Next**
+- Your choice: write the paper (recommended), or the one loss run of `Analysis/38` section 5.
+
+---
+
 ## 2026-12-11 · Step 65: the SAM run filed; it fails the pass rule
 
 **Done (you)**

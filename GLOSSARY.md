@@ -83,6 +83,7 @@ The documents call every model, run and analysis by its full name. The folders a
 | `Analysis/33` | Backbone against SegFormer-B2, and MaskGeo-Net built on SegFormer-B2 (Step 61) | Three-seed comparison, modules in plain words, what it can prove, pass rule, checks, launch |
 | `Analysis/37` | Results of the SAM run (Step 65) | Fails the pass rule; why; where the project stands |
 | `P_medsam_run` | Statistics of the SAM run | `results/analysis/`: against the backbone and MaskGeo-Net, seed 2026 (`Analysis/37`) |
+| `P_loss_headroom` | What loss-function changes could reach, measured on saved predictions (no training) | `results/analysis/`: class offsets by nested cross-validation, error types, mask-class disagreements, three seeds of MaskGeo-Net and the backbone (`Analysis/38`) |
 | `Analysis/36` | The SAM run built and checked, and how to launch it (Step 64) | Modules in plain words, pass rule, launch |
 | `A3_medsam` | MaskGeo-Net seed 2026 (filed weights) with self-prompted MedSAM refinement (`--trained-weights auto:A3_geometry --medsam`) | `Analysis/35` section 4, `Analysis/36` |
 | `Analysis/35` | Can SAM help beat the backbone, and what to do now (Step 63) | SAM family in plain words, perfect-outline limit, one SAM design with pass rule, honest paper claims |
