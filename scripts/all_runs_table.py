@@ -69,6 +69,8 @@ RUNS = [  # (folder, full name, group)
     ("A3_medsam", "MaskGeo-Net + self-prompted MedSAM refinement", "SAM run (Step 64)"),
     ("A3_lossmc", "MaskGeo-Net + mask-consistent margin loss", "Loss run (Step 67)"),
     ("S10_lossmc", "ConvNeXt U-Net + mask-consistent margin loss", "Loss run (Step 67)"),
+    ("A3_swinb", "MaskGeo-Net on a Swin-Base encoder", "New encoder (Step 69)"),
+    ("A3_mambavision", "MaskGeo-Net on a MambaVision-Tiny encoder", "New encoder (Step 69)"),
 ]
 
 

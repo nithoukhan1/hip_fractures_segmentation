@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-13 · Step 70: the new encoders filed; both fail; completely new ideas checked
+
+**Done (you)**
+- Ran `A3_swinb` (406 min) and `A3_mambavision` (182 min) on Kaggle and sent the zips (13:42).
+
+**Done (me)**
+- Filed both (register lines 83-84; notes filled). All-runs table: 60 five-fold runs.
+- **Both fail the rule of `Analysis/41` section 3.** MaskGeo-Net on Swin-Base .808 (−.017 against the backbone, p = .21; accuracy 87.3%). MaskGeo-Net on MambaVision-Tiny .786, significantly worse than the backbone (p = .015) and than MaskGeo-Net on ConvNeXt (p < .001); Dice .756. Stage 2 not needed. Architecture direction closed; MaskGeo-Net on ConvNeXt stays first of 60.
+- Why: grade errors within the family rose (60 → 69 and 72); only 5 and 4 of the 62 hardest femurs right; class loss still near zero (labels memorised).
+- Completely new ideas checked (`Analysis/42` section 4): selective prediction pre-checked on saved predictions, no room (40 of the 62 hardest femurs are among the most certain 80%; `scripts/selective_check.py`); no open hip x-ray fracture dataset besides FracAtlas; 2026 literature: fine-grained fracture classification bounded by expert disagreement.
+- Recommended: Option A, a data-centric benchmark paper with MaskGeo-Net as the best model; plus Option B (a clinician re-reads the 148 disputed femurs, about 2 hours) if possible. Decision card posted.
+
+**Next**
+- Your choice on the card.
+
+---
+
 ## 2026-12-12 · Step 69: MaskGeo-Net on two new encoders (Swin-Base, MambaVision) built; pass rule fixed
 
 **Done (you)**

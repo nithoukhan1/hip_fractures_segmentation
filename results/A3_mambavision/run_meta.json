@@ -1,0 +1,9 @@
+{
+  "run": "A3_mambavision",
+  "step": "69",
+  "git_commit": "a013222caa8740db79464be0c52f4945349174a0",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net slg:mambavision_t:A3 --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --slg-scales 32 --extra-tests oracle,deletion --seed 2026 --out /kaggle/working/results/A3_mambavision",
+  "started_utc": "2026-12-12T21:49:25Z",
+  "runtime_minutes": 181.9,
+  "exit_code": 0
+}
