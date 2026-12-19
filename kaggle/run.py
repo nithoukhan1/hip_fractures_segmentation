@@ -113,6 +113,39 @@ def fracatlas_after(run: str, spec: dict, out: Path, extra: str) -> tuple[int, f
     return rc, round((time.time() - t0) / 60, 2)
 
 
+HF_HELP = """MedSigLIP (google/medsiglip-448) is gated on Hugging Face. Once, by you:
+  1. On huggingface.co, signed in, open google/medsiglip-448 and accept the Health AI Developer Foundations terms.
+  2. Settings > Access Tokens > create a token with "Read" access.
+  3. In the Kaggle notebook: Add-ons > Secrets > Add secret, label HF_TOKEN, value = the token; tick it for this
+     notebook. Then save a new version again."""
+
+
+def hf_token_problem(spec: dict) -> str:
+    """Runs with "hf_token": true (Step 71, MedSigLIP) need the Kaggle secret HF_TOKEN of an account that has accepted
+    the model's terms. Sets os.environ["HF_TOKEN"] for the training script; '' when everything is in place."""
+    if not spec.get("hf_token"):
+        return ""
+    token = os.environ.get("HF_TOKEN")
+    if not token:
+        try:
+            from kaggle_secrets import UserSecretsClient
+
+            token = UserSecretsClient().get_secret("HF_TOKEN")
+        except Exception as e:  # not on Kaggle, or the secret is not attached to the notebook
+            return f"no Hugging Face token: the Kaggle secret HF_TOKEN is not available ({type(e).__name__})"
+    if not token:
+        return "no Hugging Face token: the Kaggle secret HF_TOKEN is empty"
+    os.environ["HF_TOKEN"] = token
+    repo = spec.get("hf_repo", "google/medsiglip-448")
+    try:
+        from huggingface_hub import hf_hub_download
+
+        hf_hub_download(repo, "config.json", token=token)
+    except Exception as e:
+        return f"no Hugging Face access to {repo} with this token ({type(e).__name__}: {str(e)[:200]})"
+    return ""
+
+
 def no_data_banner(problem: str, help_text: str = ATTACH_HELP) -> str:
     line = "=" * 100
     return "\n".join([line, "NO DATASET FOUND: nothing was trained.", problem, help_text, line])
@@ -195,15 +228,23 @@ def main() -> None:
     out = Path(args.results) / args.run
     out.mkdir(parents=True, exist_ok=True)
     problem = data_problem(spec, args.extra) or fracatlas_problem(spec)
-    if problem:
+    hf_problem = "" if problem else hf_token_problem(spec)
+    if problem or hf_problem:
         meta = {"run": args.run, "step": spec.get("step"), "git_commit": git_commit(),
                 "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "runtime_minutes": 0.0,
-                "exit_code": NO_DATA_EXIT, "error": f"no dataset found: {problem}"}
+                "exit_code": NO_DATA_EXIT, "error": f"no dataset found: {problem}" if problem else hf_problem}
         if args.group:
             meta["group"] = args.group
         (out / "run_meta.json").write_text(json.dumps(meta, indent=2))
-        print(no_data_banner(problem, FRACATLAS_HELP if problem.startswith("no FracAtlas") else ATTACH_HELP), flush=True)
+        if hf_problem:
+            line = "=" * 100
+            print("\n".join([line, "NO MODEL ACCESS: nothing was trained.", hf_problem, HF_HELP, line]), flush=True)
+        else:
+            print(no_data_banner(problem, FRACATLAS_HELP if problem.startswith("no FracAtlas") else ATTACH_HELP),
+                  flush=True)
         sys.exit(NO_DATA_EXIT)
+    if spec.get("hf_token"):
+        print(f"Hugging Face access ok: {spec.get('hf_repo', 'google/medsiglip-448')}", flush=True)
 
     if spec.get("pip") and not args.no_pip:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", *spec["pip"]], check=True)

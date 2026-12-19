@@ -2594,5 +2594,71 @@
     "pip_nodeps": [
       "mambavision==1.2.0"
     ]
+  },
+  "A3_text": {
+    "step": "71",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net language-guided, Analysis/43)",
+    "fracatlas": false,
+    "hf_token": true,
+    "hf_repo": "google/medsiglip-448",
+    "args": [
+      "--net",
+      "slg:convnext_tiny.fb_in22k_ft_in1k:A3T",
+      "--size",
+      "768x512",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--slg-scales",
+      "32",
+      "--extra-tests",
+      "oracle,deletion",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 155,
+    "estimate_note": "as A3_lossmc (148 min) plus one MedSigLIP text encoding at the start (cached for the folds)",
+    "about": "Stage 1 (Analysis/43 section 3): MaskGeo-Net with a class-definition text head (MedSigLIP text embeddings of written Garden / Evans definitions), seed 2026. Needs the Kaggle secret HF_TOKEN (MedSigLIP is gated) and Internet. Launch from main."
+  },
+  "S12_medsiglip": {
+    "step": "71",
+    "script": "scripts/train_net.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0"
+    ],
+    "gpu": "T4 x2 (two folds at a time)",
+    "track": "Paper (MaskGeo-Net language-guided, Analysis/43)",
+    "fracatlas": false,
+    "hf_token": true,
+    "hf_repo": "google/medsiglip-448",
+    "args": [
+      "--net",
+      "cls:medsiglip_448",
+      "--size",
+      "448x448",
+      "--epochs",
+      "60",
+      "--batch",
+      "16",
+      "--folds",
+      "0,1,2,3,4",
+      "--gpus",
+      "0,1",
+      "--seed",
+      "2026"
+    ],
+    "expected_minutes": 330,
+    "estimate_note": "one CPU training step is about 3.2 times the ConvNeXt classifier's (S06_convnext_tiny, about 100 min): last 2 of 27 MedSigLIP blocks trained, the rest frozen; the time guard stops starting folds after 11 h",
+    "about": "Baseline (Analysis/43 section 3): the plain MedSigLIP image classifier (vision encoder, its attention-pooling head and a linear layer; last 2 blocks fine-tuned), 448 x 448, seed 2026. Needs the Kaggle secret HF_TOKEN and Internet. Launch from main."
   }
 }

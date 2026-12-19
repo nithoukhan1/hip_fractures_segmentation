@@ -4,6 +4,23 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-19 · Step 71: the language-guided run (MedSigLIP) built and tested; pass rule fixed; remaining options listed
+
+**Done (you)**
+- Chose the language-guided model run on the decision card and asked what other options remain (15:13).
+
+**Done (me)**
+- **Pass rule fixed before any run** (`Analysis/43` section 3): MaskGeo-Net with the text head must reach macro-F1 ≥ .850, beat the ConvNeXt backbone with p < .05, gain ≥ +.010 over MaskGeo-Net (.838), keep accuracy ≥ 88.4% and Dice ≥ .767, and beat the plain MedSigLIP classifier. Stage 2 only if it passes: the backbone with the same text head, then 2 more seeds.
+- Built `src/femurseg/textguide.py`: written Garden and Evans class definitions, MedSigLIP text embeddings (computed once, cached), a text-matching class head for MaskGeo-Net, and a partly frozen MedSigLIP image classifier. Launcher: a Hugging Face access check that stops with "NO MODEL ACCESS" and the three steps if the token is missing. Two launcher entries: `A3_text`, `S12_medsiglip`.
+- Checks: 9 new unit tests and the related older ones pass (66); CPU end-to-end run of both entries passes, also with transformers 4.57; ConvNeXt MaskGeo-Net and U-Net outputs byte-identical (34 of 34 files).
+- Remaining options listed with odds (`Analysis/43` section 7), with the December 2026 literature (ensembles and test-time augmentation gave no consistent gain in a new hip study; labels remain the limit).
+
+**Next**
+- You: accept the MedSigLIP terms on Hugging Face, create a Read token, add it to Kaggle as the secret `HF_TOKEN`; merge PR 51; launch `A3_text` (about 2.5 h) and `S12_medsiglip` (about 5.5 h) from `main`, Internet on; zips to `results\_inbox\`.
+- Me: file and judge them by `Analysis/43` section 3.
+
+---
+
 ## 2026-12-13 · Step 70: the new encoders filed; both fail; completely new ideas checked
 
 **Done (you)**

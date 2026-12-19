@@ -15,6 +15,8 @@ protocol in Analysis/06):
   A3S push candidate (Step 54, Analysis/26): A3 + mask shape encoder: a small CNN reads the predicted map itself
         (1/4 size, with coordinate channels) and gives 64 learned shape numbers beside the 8 measured ones
   A3 itself is unchanged: the new parts exist only in A3A and A3S and are created after every A3 module.
+  A3T language-guided candidate (Step 71, Analysis/43): A3 with its linear class layer replaced by a text head: the
+      features are matched by cosine similarity to MedSigLIP embeddings of written class definitions (textguide.py).
 
 Transformer trunk (Step 61, Analysis/33): with ``arch`` = mit_b0 .. mit_b5 the trunk is smp.Segformer (the SegFormer
 encoder, its all-MLP decoder and a binary mask head) instead of smp.Unet with a timm encoder. The heads are the same;
@@ -59,6 +61,7 @@ VARIANTS: dict[str, dict[str, bool]] = {
     "A3S": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "shape": True},
     "A3D": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "dysample": True},
     "A3F": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "dual": True},
+    "A3T": {"region": True, "geometry": True, "hier": False, "shared": False, "la": False, "text": True},
     "A4": {"region": True, "geometry": True, "hier": True, "shared": False, "la": False},
     "A5": {"region": True, "geometry": True, "hier": True, "shared": True, "la": False},
     "A6": {"region": True, "geometry": True, "hier": True, "shared": True, "la": True},
@@ -321,6 +324,10 @@ def build_slg(arch: str, variant: str, pretrained: bool = True, drop_rate: float
                 self.extra_dim += SHAPE_DIM
             if self.extra_dim:
                 self.fc = nn.Linear(d_c + d_r + d_g + self.extra_dim, 6)
+            if cfg.get("text"):  # A3T (Step 71): class-definition text head (textguide.py), created after A3's modules
+                from . import textguide as TG
+
+                self.fc = TG.text_head(d_c + d_r + d_g + self.extra_dim, pretrained)
             if cfg.get("dysample"):  # A3D: DySample in every 2x upsampling step of the decoder
                 dec_in = [chans[-1]] + [b.conv2[0].out_channels for b in self.unet.decoder.blocks][:-1]
                 self.dys = nn.ModuleList([build_dysample(c) for c in dec_in])

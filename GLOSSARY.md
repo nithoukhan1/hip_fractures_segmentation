@@ -95,6 +95,8 @@ The documents call every model, run and analysis by its full name. The folders a
 | `A3_mambavision` | MaskGeo-Net on a MambaVision-Tiny encoder (hybrid Mamba-transformer), seed 2026 | `Analysis/41` |
 | `S10_swinb` | The plain U-Net on the same Swin-Base encoder, the fairness control (stage 2 only) | `Analysis/41` section 3 |
 | `S10_mambavision` | The plain U-Net on the same MambaVision-Tiny encoder, the fairness control (stage 2 only) | `Analysis/41` section 3 |
+| `A3_text` | MaskGeo-Net with a text-matching class head (network variant `A3T`): class scores are similarities to MedSigLIP embeddings of written class definitions, seed 2026 | `Analysis/43` |
+| `S12_medsiglip` | The plain MedSigLIP image classifier (last 2 of 27 blocks trained), 448 × 448, the baseline for the language-guided run | `Analysis/43` section 3 |
 | `Analysis/35` | Can SAM help beat the backbone, and what to do now (Step 63) | SAM family in plain words, perfect-outline limit, one SAM design with pass rule, honest paper claims |
 | `Analysis/34` | Results of MaskGeo-Net on SegFormer-B2 (Step 62) | Stage 1 fails; why; MaskGeo-Net beats its backbone on FracAtlas and the deletion test |
 | `P_segformer_trunk_stage1` | Statistics of the SegFormer-trunk runs | `results/analysis/`: paired tests against both SegFormer baselines and the ConvNeXt models (`Analysis/34`) |
