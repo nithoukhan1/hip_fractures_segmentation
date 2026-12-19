@@ -127,7 +127,7 @@ def parse_net(text: str) -> NetSpec:
                              f"{', '.join(SDO_VARIANTS)}")
         return NetSpec("sdo", parts[1], "", parts[2])
     raise ValueError(f"--net '{text}': expected cls:<timm model>, m0:<timm model>, seg:<smp arch>:<encoder>, "
-                     "slg:<timm model or mit_b0..b5>:<A1..A6|A3G|A3A|A3S|A3D|A3F>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> wst:<timm model>:<variant>, vit:<rad-dino|tiny>, pdn:<timm model>:<mit_b0..b3> or sdo:<timm model>:<full|sd|ow>")
+                     "slg:<timm model or mit_b0..b5>:<A1..A6|A3G|A3A|A3S|A3D|A3F|A3T>, ref:<timm model>:<R1..R7>, zoom:<timm model>, bgc:<timm model>:<variant> wst:<timm model>:<variant>, vit:<rad-dino|tiny>, pdn:<timm model>:<mit_b0..b3> or sdo:<timm model>:<full|sd|ow>")
 
 
 def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, slg_scales=(16, 32),
@@ -190,6 +190,10 @@ def build_net(spec: NetSpec, pretrained: bool = True, drop_rate: float = 0.2, sl
             return {"seg": seg, "cls": cls}
 
     if spec.kind == "cls":
+        from . import textguide as TG
+
+        if TG.is_medsiglip(spec.arch):  # Step 71: plain MedSigLIP image classifier (partly frozen)
+            return TG.build_classifier(spec.arch, pretrained=pretrained, drop_rate=drop_rate)
         import timm
 
         return Net(timm.create_model(spec.arch, pretrained=pretrained, num_classes=6, drop_rate=drop_rate), "cls")

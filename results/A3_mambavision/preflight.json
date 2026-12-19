@@ -1,0 +1,24 @@
+{
+  "net": "slg:mambavision_t:A3",
+  "ok": true,
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "pretrained": true,
+  "build_seconds": 6.9,
+  "params_m": 34.78,
+  "tried": [
+    {
+      "micro_batch": 16,
+      "s_per_step": 1.0405,
+      "peak_gb": 11.54
+    }
+  ],
+  "micro_batch": 16,
+  "accumulation": 1,
+  "s_per_micro_step": 1.0405,
+  "peak_gb": 11.54,
+  "gpu_total_gb": 15.6,
+  "s_per_image_inference": 0.0218,
+  "est_fold_min": 62.5,
+  "log_tail": []
+}

@@ -85,6 +85,8 @@ The documents call every model, run and analysis by its full name. The folders a
 | `P_medsam_run` | Statistics of the SAM run | `results/analysis/`: against the backbone and MaskGeo-Net, seed 2026 (`Analysis/37`) |
 | `P_loss_headroom` | What loss-function changes could reach, measured on saved predictions (no training) | `results/analysis/`: class offsets by nested cross-validation, error types, mask-class disagreements, three seeds of MaskGeo-Net and the backbone (`Analysis/38`) |
 | `P_loss_run` | Statistics and error types of the loss run | `results/analysis/`: MaskGeo-Net with the new loss against the backbone, MaskGeo-Net and the backbone with the same loss, seed 2026 (`Analysis/40`) |
+| `P_new_encoders` | Statistics and error types of MaskGeo-Net on Swin-Base and on MambaVision-Tiny | `results/analysis/`: against the backbone and MaskGeo-Net on ConvNeXt, seed 2026, Holm across the 4 pairs (`Analysis/42`) |
+| `P_selective_check` | Selective prediction pre-check | `results/analysis/`: confidence scores against errors on saved predictions (`Analysis/42` section 4.1) |
 | `Analysis/36` | The SAM run built and checked, and how to launch it (Step 64) | Modules in plain words, pass rule, launch |
 | `A3_medsam` | MaskGeo-Net seed 2026 (filed weights) with self-prompted MedSAM refinement (`--trained-weights auto:A3_geometry --medsam`) | `Analysis/35` section 4, `Analysis/36` |
 | `A3_lossmc` | MaskGeo-Net trained with the mask-consistent margin loss (`--lossmc`), seed 2026 | `Analysis/38` section 5, `Analysis/39` |
@@ -93,6 +95,8 @@ The documents call every model, run and analysis by its full name. The folders a
 | `A3_mambavision` | MaskGeo-Net on a MambaVision-Tiny encoder (hybrid Mamba-transformer), seed 2026 | `Analysis/41` |
 | `S10_swinb` | The plain U-Net on the same Swin-Base encoder, the fairness control (stage 2 only) | `Analysis/41` section 3 |
 | `S10_mambavision` | The plain U-Net on the same MambaVision-Tiny encoder, the fairness control (stage 2 only) | `Analysis/41` section 3 |
+| `A3_text` | MaskGeo-Net with a text-matching class head (network variant `A3T`): class scores are similarities to MedSigLIP embeddings of written class definitions, seed 2026 | `Analysis/43` |
+| `S12_medsiglip` | The plain MedSigLIP image classifier (last 2 of 27 blocks trained), 448 × 448, the baseline for the language-guided run | `Analysis/43` section 3 |
 | `Analysis/35` | Can SAM help beat the backbone, and what to do now (Step 63) | SAM family in plain words, perfect-outline limit, one SAM design with pass rule, honest paper claims |
 | `Analysis/34` | Results of MaskGeo-Net on SegFormer-B2 (Step 62) | Stage 1 fails; why; MaskGeo-Net beats its backbone on FracAtlas and the deletion test |
 | `P_segformer_trunk_stage1` | Statistics of the SegFormer-trunk runs | `results/analysis/`: paired tests against both SegFormer baselines and the ConvNeXt models (`Analysis/34`) |

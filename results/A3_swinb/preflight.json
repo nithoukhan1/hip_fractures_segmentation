@@ -1,0 +1,32 @@
+{
+  "net": "slg:swin_base_patch4_window12_384.ms_in22k_ft_in1k:A3",
+  "ok": true,
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "pretrained": true,
+  "build_seconds": 10.6,
+  "params_m": 91.98,
+  "tried": [
+    {
+      "micro_batch": 16,
+      "oom": true
+    },
+    {
+      "micro_batch": 8,
+      "oom": true
+    },
+    {
+      "micro_batch": 4,
+      "s_per_step": 0.6208,
+      "peak_gb": 8.95
+    }
+  ],
+  "micro_batch": 4,
+  "accumulation": 4,
+  "s_per_micro_step": 0.6208,
+  "peak_gb": 8.95,
+  "gpu_total_gb": 15.6,
+  "s_per_image_inference": 0.0571,
+  "est_fold_min": 146.0,
+  "log_tail": []
+}

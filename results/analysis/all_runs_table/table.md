@@ -63,3 +63,5 @@ Out of fold: 1,043 femurs (701 x-rays) of the released training set, 5 folds gro
 | MaskGeo-Net + self-prompted MedSAM refinement | SAM run (Step 64) | 0.995 | 88.7% | 0.837 | 0.766 | 0.798 | **0.998** | 86.1% | 0.742 | **0.999** | **86.7%** | 0.773 | 0.753 |
 | MaskGeo-Net + mask-consistent margin loss | Loss run (Step 67) | 0.996 | 88.7% | 0.836 | 0.770 | 0.798 | **0.996** | **86.7%** | 0.747 | **0.999** | 86.2% | 0.788 | 0.762 |
 | ConvNeXt U-Net + mask-consistent margin loss | Loss run (Step 67) | 0.995 | 88.0% | 0.825 | 0.784 | 0.796 | **0.999** | 85.5% | 0.742 | **0.999** | 86.2% | 0.785 | 0.751 |
+| MaskGeo-Net on a Swin-Base encoder | New encoder (Step 69) | 0.997 | 87.3% | 0.808 | 0.778 | 0.793 | **0.996** | 85.0% | 0.735 | **0.999** | **87.1%** | 0.815 | 0.738 |
+| MaskGeo-Net on a MambaVision-Tiny encoder | New encoder (Step 69) | 0.991 | 85.4% | 0.786 | 0.756 | 0.788 | **0.997** | 85.0% | 0.733 | **0.999** | 84.8% | 0.790 | 0.744 |
