@@ -1,0 +1,24 @@
+{
+  "net": "cls:medsiglip_448",
+  "ok": true,
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "pretrained": true,
+  "build_seconds": 38.9,
+  "params_m": 428.57,
+  "tried": [
+    {
+      "micro_batch": 16,
+      "s_per_step": 1.169,
+      "peak_gb": 4.17
+    }
+  ],
+  "micro_batch": 16,
+  "accumulation": 1,
+  "s_per_micro_step": 1.169,
+  "peak_gb": 4.17,
+  "gpu_total_gb": 15.6,
+  "s_per_image_inference": 0.0617,
+  "est_fold_min": 68.3,
+  "log_tail": []
+}

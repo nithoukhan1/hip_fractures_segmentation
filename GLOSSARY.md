@@ -87,6 +87,7 @@ The documents call every model, run and analysis by its full name. The folders a
 | `P_loss_run` | Statistics and error types of the loss run | `results/analysis/`: MaskGeo-Net with the new loss against the backbone, MaskGeo-Net and the backbone with the same loss, seed 2026 (`Analysis/40`) |
 | `P_new_encoders` | Statistics and error types of MaskGeo-Net on Swin-Base and on MambaVision-Tiny | `results/analysis/`: against the backbone and MaskGeo-Net on ConvNeXt, seed 2026, Holm across the 4 pairs (`Analysis/42`) |
 | `P_selective_check` | Selective prediction pre-check | `results/analysis/`: confidence scores against errors on saved predictions (`Analysis/42` section 4.1) |
+| `P_language_guided` | Statistics and error types of the language-guided run | `results/analysis/`: MaskGeo-Net with the text head against the backbone, MaskGeo-Net and the plain MedSigLIP classifier, seed 2026 (`Analysis/44`) |
 | `Analysis/36` | The SAM run built and checked, and how to launch it (Step 64) | Modules in plain words, pass rule, launch |
 | `A3_medsam` | MaskGeo-Net seed 2026 (filed weights) with self-prompted MedSAM refinement (`--trained-weights auto:A3_geometry --medsam`) | `Analysis/35` section 4, `Analysis/36` |
 | `A3_lossmc` | MaskGeo-Net trained with the mask-consistent margin loss (`--lossmc`), seed 2026 | `Analysis/38` section 5, `Analysis/39` |

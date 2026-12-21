@@ -1,0 +1,9 @@
+{
+  "run": "A3_text",
+  "step": "71",
+  "git_commit": "3f10bdd639ed9fd9c674e4e9fc162d58030a139c",
+  "command": "/usr/bin/python3 /tmp/code/scripts/train_net.py --net slg:convnext_tiny.fb_in22k_ft_in1k:A3T --size 768x512 --epochs 60 --batch 16 --folds 0,1,2,3,4 --gpus 0,1 --slg-scales 32 --extra-tests oracle,deletion --seed 2026 --out /kaggle/working/results/A3_text",
+  "started_utc": "2026-12-20T02:35:04Z",
+  "runtime_minutes": 153.99,
+  "exit_code": 0
+}
