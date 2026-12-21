@@ -71,6 +71,8 @@ RUNS = [  # (folder, full name, group)
     ("S10_lossmc", "ConvNeXt U-Net + mask-consistent margin loss", "Loss run (Step 67)"),
     ("A3_swinb", "MaskGeo-Net on a Swin-Base encoder", "New encoder (Step 69)"),
     ("A3_mambavision", "MaskGeo-Net on a MambaVision-Tiny encoder", "New encoder (Step 69)"),
+    ("A3_text", "MaskGeo-Net with a class-definition text head (MedSigLIP)", "Language-guided (Step 71)"),
+    ("S12_medsiglip", "Plain MedSigLIP image classifier", "Language-guided (Step 71)"),
 ]
 
 

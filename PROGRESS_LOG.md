@@ -4,6 +4,22 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-21 · Step 72: the language-guided run filed; it fails the pass rule
+
+**Done (you)**
+- Added the Hugging Face token to Kaggle, ran `A3_text` (154 min) and `S12_medsiglip` (212 min), and sent the zips (10:02).
+
+**Done (me)**
+- Filed both (register lines 85-86; notes filled). All-runs table: 62 five-fold runs.
+- **Fails the rule of `Analysis/43` section 3.** MaskGeo-Net with the text head .805: −.021 against the backbone (p = .11), −.033 against MaskGeo-Net (significantly worse, p = .009), accuracy 87.6%; only criterion 5 holds (+.118 over the plain MedSigLIP classifier). Plain MedSigLIP classifier .686, last of 62.
+- Why: the text head stops memorisation (last-epoch class loss .178 against .0007) but fixes 18 femurs and breaks 31, mostly Garden I-II (10 lost, none gained), whose written definition is close to the displaced neck fracture's. 1 of the 62 hardest femurs right. New script `scripts/language_guided_check.py`.
+- Language-guided idea closed. Recommended again: paper A, with B if a clinician can help. Decision card posted.
+
+**Next**
+- Your choice on the card.
+
+---
+
 ## 2026-12-19 · Step 71: the language-guided run (MedSigLIP) built and tested; pass rule fixed; remaining options listed
 
 **Done (you)**
