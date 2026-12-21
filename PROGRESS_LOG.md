@@ -4,6 +4,22 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-21 · Step 73: a new Q1, method-based idea proposed
+
+**Done (you)**
+- Asked to change the research idea completely: one SCI JCR Q1, method-based paper is a PhD requirement (10:19).
+
+**Done (me)**
+- Wrote `Analysis/45_A_New_Q1_Method_Idea_Protocol_Aware_Fracture_Learning.md`: the Q1 checklist, why a hip-only method cannot pass it (labels and outline style set the ceiling, measured over 72 steps), the 2024-2026 literature, four ideas ranked with odds, and the recommended one in full.
+- **Recommended: Protocol-Aware Fracture Network.** One model learns from several public fracture X-ray datasets that annotate fractures differently (HUSJA-UA region outlines, FracAtlas tight polygons, GRAZPEDWRI-DX boxes). It separates the fracture evidence from each dataset's drawing style through small per-dataset annotation renderers, and fits a new dataset's style from 5 to 20 images. Gain claimed on FracAtlas and in cross-dataset use; non-inferiority on hips.
+- **Pilot first, pass rule fixed before any code** (section 6.2): on FracAtlas fold 0, Dice at least +.03 over a FracAtlas-only model and +.02 over naive pooling, AUC not more than .01 lower; on hip fold 0, macro-F1 at least .807 and Dice at least .745. About 11 GPU-hours. If rule 1 fails, the idea stops.
+- Odds stated plainly: about 1 in 2 for the pilot, about 1 in 4 overall for a Q1 paper.
+
+**Next**
+- Your choice on the card. If approved: I build the loaders, renderers and tests (2-3 days); you upload the FracAtlas folder (335 MB) as a private Kaggle dataset.
+
+---
+
 ## 2026-12-21 · Step 72: the language-guided run filed; it fails the pass rule
 
 **Done (you)**
