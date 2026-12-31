@@ -4,6 +4,21 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2026-12-31 · Step 74: the architecture-level Q1 plan, project review and full framework
+
+**Asked (person, 2026-12-31):** architectural novelty (known techniques combined or modified) at SCI JCR Q1 level that outperforms the state of the art using our dataset; deep literature check; review of the whole project with lessons; full plan from framework to submission.
+
+**Done**
+1. Measured a new gap on saved predictions (`results/S10_m0_convnext_unet/per_case_*.csv`): out of fold, predicted outlines are the right size (median predicted/true area 0.96), but on the committee-reviewed test set neck outlines are 1.64 (Garden III-IV) to 1.93 (Garden I-II) times too large; neck test Dice .69-.70 against .77 out of fold. This is an annotation-protocol shift inside HUSJA-UA, and the reason no model reaches the article's test Dice .77.
+2. Literature re-checked (Hermes CVPR 2024, Chen CVPR 2024, D-Persona CVPR 2024, smooth morphological layers 2022, Chung 2025, PelFANet 2026, FracDet-v11 2026 and others; 20 DOIs verified, none retracted). No fracture work models annotation extent across datasets.
+3. Wrote `Analysis/46`: project review (10 lessons, 7 workflow rules), the Q1 checklist, headroom map, 7 candidate architectures with odds, the Protocol-Aware Evidence Network (evidence decoder, protocol-conditioned FiLM, nested morphological renderers, box and label adapters, evidence-pooled MaskGeo-Net heads, few-shot protocol fitting), code plan, eight experiments (headroom pre-check, pilot, main runs, ablations, protocol adaptation, external hips, explainability, efficiency), baselines, figures, manuscript plan and 10-week timeline.
+4. New headroom pre-check fixed before any run: post-hoc renderer on the filed ConvNeXt U-Net, k = 10 test femurs, 20 draws; keep the committee-protocol claim only if mean test Dice gain is at least +.02. Pilot rule of Step 73 unchanged.
+
+**Next**
+- Person's decision on the card. If approved: headroom pre-check script and build (about 3 days), then the pilot.
+
+---
+
 ## 2026-12-21 · Step 73: a new Q1, method-based idea proposed
 
 **Done (you)**
