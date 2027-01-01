@@ -4,6 +4,21 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-01 · Step 77: literature on the PENGWIN dataset
+
+**Asked (person, 2027-01-01):** every article that used the dataset, the SCI journals, gaps, solutions, models, training, results and the state of the art.
+
+**Done**
+1. Searched Consensus (90 records), PubMed, arXiv, Springer, IEEE, grand-challenge and GitHub. OpenAlex and Semantic Scholar citation lists are blocked from the session.
+2. X-ray task: only three works (the TMI challenge summary, the LME team's BVM 2025 paper, a Bologna master's thesis). State of the art: SMILE two-stage nnU-Net, fragment IoU .7736 on the hidden test. Five team methods tabulated with failure modes (overlap, small fragments, false fragments).
+3. CT task: seven works listed separately (two SCIE journals; several merge fragments into bones).
+4. Correction: overlapping multi-label output is not new (MedIG already has 10 overlapping channels per bone). Candidate ideas: query-based per-bone fragment decoder, occlusion-aware decoding with CT-derived ordering, anatomy-conditioned queries; all need a novelty check. Wrote `Analysis/48`.
+
+**Next**
+- The Kaggle copy check (Step 76), then the headroom run with four numbers (overlap IoU, small-fragment IoU, false fragments, SMILE baseline on our split).
+
+---
+
 ## 2027-01-01 · Step 76: check of a Kaggle copy of the PENGWIN X-ray training set
 
 **Asked (person, 2027-01-01):** verify the Kaggle dataset `anaklusm0s/xray-pengwin` (path `/kaggle/input/datasets/anaklusm0s/xray-pengwin`).
