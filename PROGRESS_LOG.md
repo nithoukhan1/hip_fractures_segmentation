@@ -4,6 +4,110 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-01 · Step 78: PENGWIN X-ray novelty check and headroom run (built, not launched)
+
+**Asked (coordinator, on the person's behalf, 2027-01-01):** go on with the cheap steps that can be undone: the novelty check of the three designs and the headroom run. The full study waits for the person's dataset confirmation.
+
+**Done**
+1. Step 76 finished: the person ran the check on Kaggle and the copy is VERIFIED (100,000 of 100,000 names and sizes match the official zip, 0 of 2,000 CRC differences).
+2. Novelty check (`Analysis/49` section 3): no query-based set decoder for fracture fragments in X-ray was found, so it is the main candidate. Depth-aware decoding needs re-simulation (the X-ray release has no geometry), so it is kept as a later add-on. Anatomy-conditioned queries become a part of the main candidate.
+3. Headroom run built: `scripts/pengwin_headroom.py`, `src/pengwin/`, `splits/pengwin_folds_v1.csv`, Kaggle run `P1_pengwin_headroom`. It has a representation ceiling check (true labels through the primary + secondary encoding of the best entries) and a ConvNeXt U-Net of that family. `tests/test_pengwin.py` 4 of 4 pass; the smoke run on fake data writes all outputs.
+4. Decision rule fixed before the run (`Analysis/49` section 5).
+
+**Next**
+- The person confirms PENGWIN X-ray, then launches `P1_pengwin_headroom` (about 2 hours on 2 x T4).
+
+---
+
+## 2027-01-01 · Step 77: literature on the PENGWIN dataset
+
+**Asked (person, 2027-01-01):** every article that used the dataset, the SCI journals, gaps, solutions, models, training, results and the state of the art.
+
+**Done**
+1. Searched Consensus (90 records), PubMed, arXiv, Springer, IEEE, grand-challenge and GitHub. OpenAlex and Semantic Scholar citation lists are blocked from the session.
+2. X-ray task: only three works (the TMI challenge summary, the LME team's BVM 2025 paper, a Bologna master's thesis). State of the art: SMILE two-stage nnU-Net, fragment IoU .7736 on the hidden test. Five team methods tabulated with failure modes (overlap, small fragments, false fragments).
+3. CT task: seven works listed separately (two SCIE journals; several merge fragments into bones).
+4. Correction: overlapping multi-label output is not new (MedIG already has 10 overlapping channels per bone). Candidate ideas: query-based per-bone fragment decoder, occlusion-aware decoding with CT-derived ordering, anatomy-conditioned queries; all need a novelty check. Wrote `Analysis/48`.
+
+**Next**
+- The Kaggle copy check (Step 76), then the headroom run with four numbers (overlap IoU, small-fragment IoU, false fragments, SMILE baseline on our split).
+
+---
+
+## 2027-01-01 · Step 76: check of a Kaggle copy of the PENGWIN X-ray training set
+
+**Asked (person, 2027-01-01):** verify the Kaggle dataset `anaklusm0s/xray-pengwin` (path `/kaggle/input/datasets/anaklusm0s/xray-pengwin`).
+
+**Done**
+1. Kaggle metadata (public API): version 1, uploaded 2024-08-11, 81.10 GB, no description or source, licence shown as Apache 2.0. The official Zenodo release (record 10913196, v1.0.0, 2024-04-03) is CC BY 4.0, 35 GB zipped, 100 CTs x 500 views, uint32 multi-label masks.
+2. Size check: 100,000 files (50,000 images + 50,000 labels) at 802,950 bytes each = 80.30 GB; the remaining 0.81 GB fits about 1,000 more files, matching the extra "Single example" folder. So the size is consistent with the complete training set, but the content is not yet proven.
+3. Wrote `scripts/check_pengwin_kaggle_copy.py`: counts, pairing, 100 CTs x 500 views, pixel format, label bits, overlap share, and a comparison with the official train.zip read from Zenodo by range requests (names, byte sizes, CRC-32 of 2,000 files; pixel comparison when bytes differ). Tested on fake data: it catches a one-byte change.
+
+**Next**
+- Person runs the check on Kaggle (CPU, Internet on) and returns `pengwin_copy_check.json`.
+
+---
+
+## 2027-01-01 · Step 75: open fracture segmentation datasets for a Q1 segmentation paper
+
+**Asked (person, 2027-01-01):** chose "discuss another direction" on the Step 74 card; aim is a segmentation paper for the PhD; open to switching to another open bone fracture segmentation dataset.
+
+**Done**
+1. Searched for every open fracture dataset with real fracture masks: HUSJA-UA, FracAtlas, PENGWIN X-ray (synthetic, 50,000 training images, overlapping fragment masks, CC BY 4.0), PENGWIN CT (150 scans), RibFrac (660 CT); GRAZPEDWRI-DX SAM3 masks announced but not released.
+2. Wrote `Analysis/47`: comparison table, what each option means, odds. Recommended PENGWIN X-ray pelvic fragment segmentation (best fragment IoU .774, overlap named as the open problem) with three stop-rule checks first (novelty, data move, fold-0 headroom by overlap); hip work kept as a second paper.
+
+**Next**
+- Person's choice on the card.
+
+---
+
+## 2026-12-31 · Step 74: the architecture-level Q1 plan, project review and full framework
+
+**Asked (person, 2026-12-31):** architectural novelty (known techniques combined or modified) at SCI JCR Q1 level that outperforms the state of the art using our dataset; deep literature check; review of the whole project with lessons; full plan from framework to submission.
+
+**Done**
+1. Measured a new gap on saved predictions (`results/S10_m0_convnext_unet/per_case_*.csv`): out of fold, predicted outlines are the right size (median predicted/true area 0.96), but on the committee-reviewed test set neck outlines are 1.64 (Garden III-IV) to 1.93 (Garden I-II) times too large; neck test Dice .69-.70 against .77 out of fold. This is an annotation-protocol shift inside HUSJA-UA, and the reason no model reaches the article's test Dice .77.
+2. Literature re-checked (Hermes CVPR 2024, Chen CVPR 2024, D-Persona CVPR 2024, smooth morphological layers 2022, Chung 2025, PelFANet 2026, FracDet-v11 2026 and others; 20 DOIs verified, none retracted). No fracture work models annotation extent across datasets.
+3. Wrote `Analysis/46`: project review (10 lessons, 7 workflow rules), the Q1 checklist, headroom map, 7 candidate architectures with odds, the Protocol-Aware Evidence Network (evidence decoder, protocol-conditioned FiLM, nested morphological renderers, box and label adapters, evidence-pooled MaskGeo-Net heads, few-shot protocol fitting), code plan, eight experiments (headroom pre-check, pilot, main runs, ablations, protocol adaptation, external hips, explainability, efficiency), baselines, figures, manuscript plan and 10-week timeline.
+4. New headroom pre-check fixed before any run: post-hoc renderer on the filed ConvNeXt U-Net, k = 10 test femurs, 20 draws; keep the committee-protocol claim only if mean test Dice gain is at least +.02. Pilot rule of Step 73 unchanged.
+
+**Next**
+- Person's decision on the card. If approved: headroom pre-check script and build (about 3 days), then the pilot.
+
+---
+
+## 2026-12-21 · Step 73: a new Q1, method-based idea proposed
+
+**Done (you)**
+- Asked to change the research idea completely: one SCI JCR Q1, method-based paper is a PhD requirement (10:19).
+
+**Done (me)**
+- Wrote `Analysis/45_A_New_Q1_Method_Idea_Protocol_Aware_Fracture_Learning.md`: the Q1 checklist, why a hip-only method cannot pass it (labels and outline style set the ceiling, measured over 72 steps), the 2024-2026 literature, four ideas ranked with odds, and the recommended one in full.
+- **Recommended: Protocol-Aware Fracture Network.** One model learns from several public fracture X-ray datasets that annotate fractures differently (HUSJA-UA region outlines, FracAtlas tight polygons, GRAZPEDWRI-DX boxes). It separates the fracture evidence from each dataset's drawing style through small per-dataset annotation renderers, and fits a new dataset's style from 5 to 20 images. Gain claimed on FracAtlas and in cross-dataset use; non-inferiority on hips.
+- **Pilot first, pass rule fixed before any code** (section 6.2): on FracAtlas fold 0, Dice at least +.03 over a FracAtlas-only model and +.02 over naive pooling, AUC not more than .01 lower; on hip fold 0, macro-F1 at least .807 and Dice at least .745. About 11 GPU-hours. If rule 1 fails, the idea stops.
+- Odds stated plainly: about 1 in 2 for the pilot, about 1 in 4 overall for a Q1 paper.
+
+**Next**
+- Your choice on the card. If approved: I build the loaders, renderers and tests (2-3 days); you upload the FracAtlas folder (335 MB) as a private Kaggle dataset.
+
+---
+
+## 2026-12-21 · Step 72: the language-guided run filed; it fails the pass rule
+
+**Done (you)**
+- Added the Hugging Face token to Kaggle, ran `A3_text` (154 min) and `S12_medsiglip` (212 min), and sent the zips (10:02).
+
+**Done (me)**
+- Filed both (register lines 85-86; notes filled). All-runs table: 62 five-fold runs.
+- **Fails the rule of `Analysis/43` section 3.** MaskGeo-Net with the text head .805: −.021 against the backbone (p = .11), −.033 against MaskGeo-Net (significantly worse, p = .009), accuracy 87.6%; only criterion 5 holds (+.118 over the plain MedSigLIP classifier). Plain MedSigLIP classifier .686, last of 62.
+- Why: the text head stops memorisation (last-epoch class loss .178 against .0007) but fixes 18 femurs and breaks 31, mostly Garden I-II (10 lost, none gained), whose written definition is close to the displaced neck fracture's. 1 of the 62 hardest femurs right. New script `scripts/language_guided_check.py`.
+- Language-guided idea closed. Recommended again: paper A, with B if a clinician can help. Decision card posted.
+
+**Next**
+- Your choice on the card.
+
+---
+
 ## 2026-12-19 · Step 71: the language-guided run (MedSigLIP) built and tested; pass rule fixed; remaining options listed
 
 **Done (you)**
