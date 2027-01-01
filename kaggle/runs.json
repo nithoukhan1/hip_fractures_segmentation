@@ -2722,5 +2722,41 @@
     "expected_minutes": 260,
     "estimate_note": "12 full passes over the 40,000 training views of the 80 training CTs (480,000 images, as many as 120 x 4,000). P1_pengwin_headroom trained at 36 images per second, so about 18.5 min per pass, about 225 min of training with some slack for deterministic cuDNN kernels; plus the ceiling check and scoring",
     "about": "Baseline fix, attempt 1 of 2 (Analysis/50 section 4; rule of Analysis/49 section 5.1): the same ConvNeXt-Tiny U-Net of the primary + secondary family, fold 0, 12 epochs in which every training view is used exactly once, in a seeded order. Repeatable: order, augmentation and weight start are all fixed by the seed. Also reports smallest-kept-fragment sizes 30 and 300 px. Needs the Kaggle dataset anaklusm0s/xray-pengwin attached and Internet on."
+  },
+  "P3_pengwin_baseline_100": {
+    "step": "79",
+    "script": "scripts/pengwin_headroom.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "tifffile"
+    ],
+    "gpu": "T4 x2 (one model, both GPUs)",
+    "track": "Q1 segmentation paper on PENGWIN X-ray (Analysis/49)",
+    "fracatlas": false,
+    "args": [
+      "--data-root",
+      "/kaggle/input/datasets/anaklusm0s/xray-pengwin",
+      "--fold",
+      "0",
+      "--epochs",
+      "100",
+      "--epoch-images",
+      "0",
+      "--batch",
+      "16",
+      "--workers",
+      "4",
+      "--gpus",
+      "0,1",
+      "--also-min-areas",
+      "30,300",
+      "--resume",
+      "auto",
+      "--time-limit-min",
+      "660"
+    ],
+    "expected_minutes": 660,
+    "estimate_note": "100 full passes of 40,000 views at about 18.5 min each = about 31 hours of training, so 3 Kaggle sessions of up to 11 hours; each session stops after 660 min, saves a checkpoint and the next one resumes from it. About 32 GPU hours in all (check the weekly Kaggle GPU quota first)",
+    "about": "Optional long baseline (only if P2_pengwin_baseline_long stays below the .70 bar, Analysis/50 section 4): the same ConvNeXt-Tiny U-Net for 100 full epochs, as many optimiser steps as nnU-Net's default 1,000 x 250 (about 250,000). Runs over several Kaggle sessions: each stops at 660 min with a checkpoint; to continue, attach the previous version's output (Add Input -> Notebook Output) and Save Version again with the same RUN. Resume gives byte-identical results to an uninterrupted run on CPU."
   }
 }

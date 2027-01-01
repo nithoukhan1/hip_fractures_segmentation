@@ -60,6 +60,12 @@ def parse(argv=None):
     ap.add_argument("--max-cts", type=int, default=0, help="smoke tests only: use this many CTs")
     ap.add_argument("--skip-train", action="store_true", help="ceiling check only")
     ap.add_argument("--work", default="")
+    ap.add_argument("--resume", default="", help="checkpoint to continue from; 'auto' looks for <run>_checkpoint.pt "
+                    "under --resume-root (the output of an earlier Kaggle version, attached as input)")
+    ap.add_argument("--resume-root", default="/kaggle/input")
+    ap.add_argument("--time-limit-min", type=float, default=0,
+                    help="stop starting epochs when the next one would end after this many minutes of the session "
+                         "(checkpoint saved, run paused); 0 = no limit")
     ap.add_argument("--out", required=True)
     return ap.parse_args(argv)
 
@@ -106,21 +112,22 @@ def build_model(encoder: str, pretrained: bool):
                     in_channels=3, classes=6)
 
 
-def gpu_augment(x, t):
+def gpu_augment(x, t, gen=None):
     """Random flip (left and right hip channels swapped), rotation +-10 deg, scale 0.9-1.1, shift +-5%."""
     import torch
     import torch.nn.functional as F
 
     n = x.shape[0]
     dev = x.device
-    flip = torch.rand(n, device=dev) < 0.5
+    flip = torch.rand(n, device=dev, generator=gen) < 0.5
     if flip.any():
         x[flip] = x[flip].flip(-1)
         tf = t[flip].flip(-1)
         t[flip] = tf[:, [0, 1, 4, 5, 2, 3]]
-    ang = (torch.rand(n, device=dev) * 20 - 10) * math.pi / 180
-    sc = torch.rand(n, device=dev) * 0.2 + 0.9
-    tx, ty = (torch.rand(n, device=dev) * 0.1 - 0.05), (torch.rand(n, device=dev) * 0.1 - 0.05)
+    ang = (torch.rand(n, device=dev, generator=gen) * 20 - 10) * math.pi / 180
+    sc = torch.rand(n, device=dev, generator=gen) * 0.2 + 0.9
+    tx = torch.rand(n, device=dev, generator=gen) * 0.1 - 0.05
+    ty = torch.rand(n, device=dev, generator=gen) * 0.1 - 0.05
     theta = torch.zeros(n, 2, 3, device=dev)
     theta[:, 0, 0], theta[:, 0, 1] = torch.cos(ang) / sc, -torch.sin(ang) / sc
     theta[:, 1, 0], theta[:, 1, 1] = torch.sin(ang) / sc, torch.cos(ang) / sc
@@ -159,6 +166,23 @@ def collate(batch):
     return x, t, [b[2] for b in batch]
 
 
+CKPT_KEYS = ("encoder", "fold", "epochs", "epoch_images", "batch", "lr", "weight_decay", "seed", "pretrained")
+
+
+def find_checkpoint(a, run: str) -> Path | None:
+    """The checkpoint of this run with the most finished epochs below --resume-root (or the file --resume names)."""
+    if a.resume and a.resume != "auto":
+        return Path(a.resume)
+    best, best_ep = None, -1
+    for d, dirs, files in os.walk(a.resume_root):
+        dirs[:] = [x for x in dirs if x not in ("images", "input", "output")]  # skip the 100,000 dataset files
+        if f"{run}_checkpoint.json" in files and f"{run}_checkpoint.pt" in files:
+            ep = json.loads((Path(d) / f"{run}_checkpoint.json").read_text()).get("epochs_done", -1)
+            if ep > best_ep:
+                best, best_ep = Path(d) / f"{run}_checkpoint.pt", ep
+    return best
+
+
 def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
     import torch
     from torch.utils.data import DataLoader
@@ -189,14 +213,43 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, steps - warm))))
     scaler = torch.amp.GradScaler("cuda", enabled=dev.type == "cuda")
-    log = []
+    log, start = [], 0
+    run = out.name
+    work.mkdir(parents=True, exist_ok=True)
+    ck = find_checkpoint(a, run) if a.resume else None
+    if a.resume and ck is None:
+        print(f"RESUME: no {run}_checkpoint.pt found under {a.resume_root}; starting from epoch 1", flush=True)
+    if ck is not None:
+        c = torch.load(ck, map_location="cpu", weights_only=False)
+        diff = {k: (c["config"].get(k), getattr(a, k)) for k in CKPT_KEYS if c["config"].get(k) != getattr(a, k)}
+        if diff:
+            raise SystemExit(f"RESUME REFUSED: {ck} was trained with other settings {diff}")
+        (model.module if hasattr(model, "module") else model).load_state_dict(c["model"])
+        opt.load_state_dict(c["opt"])
+        sched.load_state_dict(c["sched"])
+        scaler.load_state_dict(c["scaler"])
+        torch.set_rng_state(c["rng_cpu"])
+        if dev.type == "cuda" and c.get("rng_cuda"):
+            torch.cuda.set_rng_state_all(c["rng_cuda"][: torch.cuda.device_count()])
+        start, log = c["epochs_done"], c["log"]
+        sampler.epoch = start
+        print(f"RESUMED from {ck}: {start} of {a.epochs} epochs done", flush=True)
+    done_before = log[-1]["minutes"] if log else 0.0
     t0 = time.time()
-    for ep in range(a.epochs):
+    paused = False
+    for ep in range(start, a.epochs):
+        if a.time_limit_min and ep > start:
+            per_ep = (time.time() - t0) / (ep - start)
+            if (time.time() - a.t_start + 1.1 * per_ep) / 60 > a.time_limit_min:
+                paused = True
+                break
         model.train()
         tot, nb, te = 0.0, 0, time.time()
+        gen = torch.Generator(device=dev)
+        gen.manual_seed(a.seed * 1_000_003 + ep)  # GPU augmentation fixed by (seed, epoch), also after a resume
         for x, t, _ in dl:
             x, t = x.to(dev, non_blocking=True), t.to(dev, non_blocking=True).float()
-            x, t = gpu_augment(x, t)
+            x, t = gpu_augment(x, t, gen)
             with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
                 loss = seg_loss(model(to_input(x)).float(), t)
             opt.zero_grad(set_to_none=True)
@@ -209,15 +262,25 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
             tot, nb = tot + loss.item(), nb + 1
         ips = nb * a.batch / (time.time() - te)
         log.append({"epoch": ep + 1, "loss": tot / max(nb, 1), "images_per_s": round(ips, 1),
-                    "minutes": round((time.time() - t0) / 60, 2)})
-        eta = (time.time() - t0) / (ep + 1) * (a.epochs - ep - 1) / 60
+                    "minutes": round(done_before + (time.time() - t0) / 60, 2)})
+        eta = (time.time() - t0) / (ep + 1 - start) * (a.epochs - ep - 1) / 60
+        if a.resume or a.time_limit_min:  # keep a checkpoint after every epoch, so a stop loses at most one epoch
+            torch.save({"config": {k: getattr(a, k) for k in CKPT_KEYS}, "epochs_done": ep + 1, "log": log,
+                        "model": (model.module if hasattr(model, "module") else model).state_dict(),
+                        "opt": opt.state_dict(), "sched": sched.state_dict(), "scaler": scaler.state_dict(),
+                        "rng_cpu": torch.get_rng_state(),
+                        "rng_cuda": torch.cuda.get_rng_state_all() if dev.type == "cuda" else None},
+                       work / f"{run}_checkpoint.pt.tmp")
+            os.replace(work / f"{run}_checkpoint.pt.tmp", work / f"{run}_checkpoint.pt")
+            (work / f"{run}_checkpoint.json").write_text(json.dumps({"epochs_done": ep + 1, "of": a.epochs}))
         print(f"epoch {ep + 1}/{a.epochs} loss {tot / max(nb, 1):.4f} {ips:.1f} img/s, about {eta:.0f} min left",
               flush=True)
     with open(out / "train_log.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(log[0]))
         w.writeheader()
         w.writerows(log)
-    work.mkdir(parents=True, exist_ok=True)
+    if paused:
+        return None, log
     state = model.module.state_dict() if hasattr(model, "module") else model.state_dict()
     torch.save(state, work / f"fold{a.fold}.pt")
 
@@ -246,6 +309,7 @@ def _score_one(item):
 
 def main(argv=None) -> int:
     a = parse(argv)
+    a.t_start = time.time()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     work = Path(a.work) if a.work else out.parent.parent / "work" / out.name
@@ -278,6 +342,16 @@ def main(argv=None) -> int:
     if not a.skip_train:
         val_keys = D.pick_views(val_all, a.val_views)
         probs, log = train_and_predict(a, pairs, train_keys, val_keys, out, work)
+        if probs is None:
+            done = log[-1]["epoch"]
+            res["paused"] = {"epochs_done": done, "of": a.epochs, "checkpoint": str(work / f"{out.name}_checkpoint.pt")}
+            (out / "metrics.json").write_text(json.dumps(res, indent=2))
+            msg = (f"PAUSED after epoch {done} of {a.epochs} (time limit {a.time_limit_min:.0f} min). The checkpoint is "
+                   f"in this version's output. To continue: attach this version's output as input (Add Input -> "
+                   f"Notebook Output) and Save Version again with the same RUN.")
+            (out / "summary.md").write_text(f"# {out.name}: paused\n\n{msg}\n")
+            print("=" * 100 + "\n" + msg + "\n" + "=" * 100, flush=True)
+            return 0
         items = [(k, pairs[k][1], probs[k], a.min_area) for k in val_keys]
         with Pool(max(1, a.workers)) as pool:
             scored = pool.map(_score_one, items, chunksize=4)
