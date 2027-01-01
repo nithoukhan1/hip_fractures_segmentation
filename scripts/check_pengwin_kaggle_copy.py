@@ -44,22 +44,27 @@ def find_tifs(root):
     return out
 
 
-def side_of(path):
-    parts = path.replace("\\", "/").split("/")
-    if "input" in parts:
-        return "input"
-    if "output" in parts:
-        return "output"
+def _parts(path, root=None):
+    # Only look below the dataset root: on Kaggle the root itself is under /kaggle/input/,
+    # so the word "input" in the root must not decide the side (bug fixed 2027-01-01).
+    if root:
+        path = os.path.relpath(path, root)
+    return path.replace("\\", "/").split("/")
+
+
+def side_of(path, root=None):
+    parts = _parts(path, root)
+    # the LAST input/output folder in the path decides the side
+    for p in reversed(parts[:-1]):
+        if p in ("input", "output"):
+            return p
     return "other"
 
 
-def rel_key(path):
-    """'input/images/x-ray/001_0000.tif' style key, independent of the outer folders."""
-    parts = path.replace("\\", "/").split("/")
-    for i, p in enumerate(parts):
-        if p in ("input", "output"):
-            return "/".join(parts[i:])
-    return parts[-1]
+def rel_key(path, root=None):
+    """'input/001_0000.tif' style key: side + file name, so extra or missing subfolders
+    (for example 'images/x-ray/') between the copies do not matter."""
+    return side_of(path, root) + "/" + os.path.basename(path)
 
 
 def crc32_file(path, chunk=1 << 20):
@@ -94,17 +99,19 @@ def main():
     tops = collections.Counter(os.path.relpath(p, a.root).split(os.sep)[0] for p in tifs)
     say("INFO", f"{len(tifs)} .tif files; by top folder: {dict(tops)}")
 
-    train = [p for p in tifs if "/train/" in p.replace("\\", "/")]
+    train = [p for p in tifs if "train" in _parts(p, a.root)[:-1]]
     by_side = collections.defaultdict(dict)
-    bad_names = []
+    bad_names, dups = [], []
     for p in train:
-        s = side_of(p)
+        s = side_of(p, a.root)
         name = os.path.basename(p)
         if not NAME_RE.match(name):
             bad_names.append(p)
         if name in by_side[s]:
-            say("FAIL", f"duplicate name {name} on {s} side")
+            dups.append(name)
         by_side[s][name] = p
+    if dups:
+        say("FAIL", f"{len(dups)} duplicate file names on one side", examples=dups[:5])
     n_in, n_out = len(by_side["input"]), len(by_side["output"])
     say("PASS" if (n_in, n_out) == (50000, 50000) else "FAIL",
         f"train inputs {n_in}, labels {n_out} (expected 50,000 each)")
@@ -134,9 +141,11 @@ def main():
     except ImportError:
         say("FAIL", "tifffile not installed: run  pip install tifffile")
         tifffile = None
-    if tifffile and by_side["input"]:
-        names = random.sample(sorted(set(by_side["input"]) & set(by_side["output"])),
-                              min(a.sample, n_in))
+    paired = sorted(set(by_side["input"]) & set(by_side["output"]))
+    if tifffile and not paired:
+        say("FAIL", "no input/label pairs found, pixel checks skipped")
+    if tifffile and paired:
+        names = random.sample(paired, min(a.sample, len(paired)))
         shapes_in, dt_in, shapes_out, dt_out = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
         high_bits, bits_used = 0, np.zeros(32, dtype=np.int64)
         bone_px = overlap_px = 0
@@ -188,7 +197,7 @@ def main():
                 kag = {}
                 for s in ("input", "output"):
                     for name, p in by_side[s].items():
-                        kag[rel_key(p)] = p
+                        kag[rel_key(p, a.root)] = p
                 only_off = sorted(set(off) - set(kag))
                 only_kag = sorted(set(kag) - set(off))
                 say("PASS" if not only_off and not only_kag else "FAIL",
