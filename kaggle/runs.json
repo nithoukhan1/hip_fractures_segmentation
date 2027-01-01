@@ -2690,5 +2690,111 @@
     "expected_minutes": 120,
     "estimate_note": "160,000 training images at 448 x 448 (40 epochs of 4,000) on a ConvNeXt-Tiny U-Net with both T4s; plus the ceiling check on 2,000 held-out labels (CPU, a few minutes) and 500 held-out views for the model",
     "about": "Headroom run (Analysis/49): fold 0 of splits/pengwin_folds_v1.csv (20 CTs held out). Part 1, no training: the ground truth put through the primary + secondary encoding that the two best challenge entries use, scored against the true fragments (how much any such network must lose). Part 2: a ConvNeXt-Tiny U-Net of that family, scored by fragment IoU, recall inside and outside overlapping pixels, IoU by fragment size, false and fused fragments. Needs the Kaggle dataset anaklusm0s/xray-pengwin attached."
+  },
+  "P2_pengwin_baseline_long": {
+    "step": "79",
+    "script": "scripts/pengwin_headroom.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "tifffile"
+    ],
+    "gpu": "T4 x2 (one model, both GPUs)",
+    "track": "Q1 segmentation paper on PENGWIN X-ray (Analysis/49)",
+    "fracatlas": false,
+    "args": [
+      "--data-root",
+      "/kaggle/input/datasets/anaklusm0s/xray-pengwin",
+      "--fold",
+      "0",
+      "--epochs",
+      "12",
+      "--epoch-images",
+      "0",
+      "--batch",
+      "16",
+      "--workers",
+      "4",
+      "--gpus",
+      "0,1",
+      "--also-min-areas",
+      "30,300"
+    ],
+    "expected_minutes": 260,
+    "estimate_note": "12 full passes over the 40,000 training views of the 80 training CTs (480,000 images, as many as 120 x 4,000). P1_pengwin_headroom trained at 36 images per second, so about 18.5 min per pass, about 225 min of training with some slack for deterministic cuDNN kernels; plus the ceiling check and scoring",
+    "about": "Baseline fix, attempt 1 of 2 (Analysis/50 section 4; rule of Analysis/49 section 5.1): the same ConvNeXt-Tiny U-Net of the primary + secondary family, fold 0, 12 epochs in which every training view is used exactly once, in a seeded order. Repeatable: order, augmentation and weight start are all fixed by the seed. Also reports smallest-kept-fragment sizes 30 and 300 px. Needs the Kaggle dataset anaklusm0s/xray-pengwin attached and Internet on."
+  },
+  "P3_pengwin_baseline_100": {
+    "step": "79",
+    "script": "scripts/pengwin_headroom.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "tifffile"
+    ],
+    "gpu": "T4 x2 (one model, both GPUs)",
+    "track": "Q1 segmentation paper on PENGWIN X-ray (Analysis/49)",
+    "fracatlas": false,
+    "args": [
+      "--data-root",
+      "/kaggle/input/datasets/anaklusm0s/xray-pengwin",
+      "--fold",
+      "0",
+      "--epochs",
+      "100",
+      "--epoch-images",
+      "0",
+      "--batch",
+      "16",
+      "--workers",
+      "4",
+      "--gpus",
+      "0,1",
+      "--also-min-areas",
+      "30,300",
+      "--resume",
+      "auto",
+      "--time-limit-min",
+      "660"
+    ],
+    "expected_minutes": 660,
+    "estimate_note": "100 full passes of 40,000 views at about 18.5 min each = about 31 hours of training, so 3 Kaggle sessions of up to 11 hours; each session stops after 660 min, saves a checkpoint and the next one resumes from it. About 32 GPU hours in all (check the weekly Kaggle GPU quota first)",
+    "about": "Optional long baseline (only if P2_pengwin_baseline_long stays below the .70 bar, Analysis/50 section 4): the same ConvNeXt-Tiny U-Net for 100 full epochs, as many optimiser steps as nnU-Net's default 1,000 x 250 (about 250,000). Runs over several Kaggle sessions: each stops at 660 min with a checkpoint; to continue, attach the previous version's output (Add Input -> Notebook Output) and Save Version again with the same RUN. Resume gives byte-identical results to an uninterrupted run on CPU."
+  },
+  "Q1_pengwin_querynet": {
+    "step": "80",
+    "script": "scripts/pengwin_headroom.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "tifffile"
+    ],
+    "gpu": "T4 x2 (one model, both GPUs)",
+    "track": "Q1 segmentation paper on PENGWIN X-ray (Analysis/51)",
+    "fracatlas": false,
+    "args": [
+      "--model",
+      "querynet",
+      "--data-root",
+      "/kaggle/input/datasets/anaklusm0s/xray-pengwin",
+      "--fold",
+      "0",
+      "--epochs",
+      "12",
+      "--epoch-images",
+      "0",
+      "--batch",
+      "16",
+      "--workers",
+      "4",
+      "--gpus",
+      "0,1",
+      "--also-min-areas",
+      "30,300",
+      "--resume",
+      "auto",
+      "--time-limit-min",
+      "660"
+    ],
+    "expected_minutes": 330,
+    "estimate_note": "Same 12 full epochs (480,000 images) as P2_pengwin_baseline_long. The slot decoder, full-resolution slot masks and per-batch matching are estimated to slow training from 36 to about 25 to 30 images per second (estimate, not measured on a GPU), so about 4.5 to 5.5 hours. If one session is not enough it stops at 660 min with a checkpoint and resumes in the next",
+    "about": "Proposed method, pilot (Analysis/51): Fragment Query Network = ConvNeXt-Tiny U-Net pixel decoder + 3 bones x 10 learned slots, anatomy-conditioned and anatomy-masked attention, Hungarian set matching, fracture-line head; fold 0, seed 2027, same data, split, schedule and scoring as the baseline. Judged by the pilot rule of Analysis/51 section 5 against P2_pengwin_baseline_long. Needs the Kaggle dataset anaklusm0s/xray-pengwin attached and Internet on."
   }
 }

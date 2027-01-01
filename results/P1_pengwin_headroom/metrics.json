@@ -1,0 +1,77 @@
+{
+  "run": "P1_pengwin_headroom",
+  "fold": 0,
+  "encoder": "convnext_tiny",
+  "epochs": 40,
+  "epoch_images": 4000,
+  "representation_ceiling": {
+    "images": 2000,
+    "gt_fragments": 10331,
+    "fragment_iou_image_mean": 0.9371312421785454,
+    "fragment_iou_pooled": 0.9218359834020117,
+    "anatomy_iou": 0.9942202977244988,
+    "false_fragments_per_image": 0.2255,
+    "fused_fragments_per_image": 0.2675,
+    "recall_in_overlap": 0.9717555792306476,
+    "recall_outside_overlap": 0.9903943698551004,
+    "share_of_fragment_pixels_in_overlap": 0.3565622145155903,
+    "fragment_iou_by_size": {
+      "small (<1,500 px)": {
+        "n": 676,
+        "iou": 0.7109317942112288
+      },
+      "medium (1,500-10,000 px)": {
+        "n": 3222,
+        "iou": 0.8618283188926837
+      },
+      "large (>10,000 px)": {
+        "n": 6433,
+        "iou": 0.9740535999016267
+      }
+    }
+  },
+  "label_stats": {
+    "images": 2000,
+    "fragments_per_image": {
+      "mean": 5.1655,
+      "median": 5.0,
+      "max": 8
+    },
+    "fragments_per_bone_mean": {
+      "SA": 1.518,
+      "LI": 2.1235,
+      "RI": 1.524
+    },
+    "images_with_secondary_fragments": 1.0,
+    "largest_fragment_has_id_1": 0.9543207772285666,
+    "overlap_share_of_bone_pixels": 0.21059111036214764
+  },
+  "model": {
+    "images": 500,
+    "gt_fragments": 2558,
+    "fragment_iou_image_mean": 0.6853319517760271,
+    "fragment_iou_pooled": 0.6663532119903054,
+    "anatomy_iou": 0.8890644590551415,
+    "false_fragments_per_image": 0.404,
+    "fused_fragments_per_image": 0.76,
+    "recall_in_overlap": 0.8058660075623405,
+    "recall_outside_overlap": 0.9337117405276174,
+    "share_of_fragment_pixels_in_overlap": 0.36042242104092803,
+    "fragment_iou_by_size": {
+      "small (<1,500 px)": {
+        "n": 179,
+        "iou": 0.13108716553561495
+      },
+      "medium (1,500-10,000 px)": {
+        "n": 784,
+        "iou": 0.5088507165422463
+      },
+      "large (>10,000 px)": {
+        "n": 1595,
+        "iou": 0.8038419760947995
+      }
+    },
+    "training_minutes": 73.27,
+    "images_per_s": 35.9
+  }
+}

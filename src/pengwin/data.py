@@ -138,23 +138,37 @@ def preprocess(img: np.ndarray, lo: float = 0.01, hi: float = 0.99, invert: bool
     return x.astype(np.float32)
 
 
+def fragment_stack(seg: np.ndarray) -> np.ndarray:
+    """(3, 10, H, W) uint8: [bone, fragment number - 1] = that fragment's mask (zeros where absent)."""
+    out = np.zeros((len(BONES), N_FRAG, *seg.shape), np.uint8)
+    for b, bone in enumerate(BONES):
+        for f in range(1, N_FRAG + 1):
+            out[b, f - 1] = (seg >> np.uint32(bit(CATEGORY_ID[bone], f))) & 1
+    return out
+
+
 class PengwinDataset:
     """Returns (image (1, H, W) float32, targets (6, H, W) uint8, key). Intensity augmentation here; the geometric
-    augmentation runs on the GPU in the training loop."""
+    augmentation runs on the GPU in the training loop.
 
-    def __init__(self, pairs: dict, keys: list[str], train: bool, seed: int = 0):
-        self.pairs, self.keys, self.train = pairs, list(keys), train
-        self.rng = np.random.default_rng(seed)
+    Repeatable: the augmentation of a view depends only on (seed, epoch, view), never on the worker or the clock.
+    The sampler passes index = epoch * len(dataset) + view (see EpochSampler)."""
+
+    def __init__(self, pairs: dict, keys: list[str], train: bool, seed: int = 0, target: str = "six"):
+        """target "six": primary + secondary per bone (6, H, W); "fragments": one mask per bone and fragment
+        number (3, 10, H, W), for the Fragment Query Network."""
+        self.pairs, self.keys, self.train, self.seed, self.target = pairs, list(keys), train, int(seed), target
 
     def __len__(self):
         return len(self.keys)
 
     def __getitem__(self, i):
-        k = self.keys[i]
+        epoch, j = divmod(int(i), len(self.keys))
+        k = self.keys[j]
         ip, lp = self.pairs[k]
         img, seg = read_tif(ip), read_tif(lp)
         if self.train:
-            rng = np.random.default_rng()  # fresh per call: safe with several data-loader workers
+            rng = np.random.default_rng([self.seed, epoch, j])
             x = preprocess(img, lo=rng.uniform(0, 0.05), hi=rng.uniform(0.95, 1.0), invert=rng.random() < 0.5)
             if rng.random() < 0.5:
                 x = np.clip(x ** rng.uniform(0.7, 1.5), 0, 1)
@@ -162,5 +176,25 @@ class PengwinDataset:
                 x = np.clip(x + rng.normal(0, rng.uniform(0.01, 0.04), x.shape), 0, 1).astype(np.float32)
         else:
             x = preprocess(img)
-        t = targets_from_label(decode_label(seg), seg.shape)
+        t = fragment_stack(seg) if self.target == "fragments" else targets_from_label(decode_label(seg), seg.shape)
         return x[None].astype(np.float32), t, k
+
+
+class EpochSampler:
+    """Seeded order of training views, one epoch per pass of the data loader.
+
+    per_epoch = 0: every training view exactly once per epoch, in a new seeded order each epoch.
+    per_epoch > 0: that many views per epoch, drawn with replacement (the Step 78 setting), seeded.
+    Yields epoch * n + view, so the dataset can seed each view's augmentation by (seed, epoch, view)."""
+
+    def __init__(self, n: int, per_epoch: int, seed: int):
+        self.n, self.per_epoch, self.seed, self.epoch = n, int(per_epoch), int(seed), 0
+
+    def __len__(self):
+        return self.per_epoch or self.n
+
+    def __iter__(self):
+        rng = np.random.default_rng([self.seed, 7919, self.epoch])
+        idx = rng.permutation(self.n) if self.per_epoch == 0 else rng.integers(0, self.n, self.per_epoch)
+        base, self.epoch = self.epoch * self.n, self.epoch + 1
+        return iter((base + idx).tolist())

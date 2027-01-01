@@ -4,6 +4,35 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-01 · Step 80: Fragment Query Network built (the proposed method), pilot rule fixed
+
+**Asked (person, 2027-01-01):** full epochs and repeatable runs for the longer baseline; resume for runs over Kaggle's 12 hours; then "yes" to writing the code of the proposed slot model (go-ahead card: "Yes, PENGWIN + query decoder").
+
+**Done**
+1. Longer baseline `P2_pengwin_baseline_long`: 12 full epochs of the 40,000 training views, seeded order and augmentation, deterministic cuDNN. Two CPU runs were byte-identical.
+2. Checkpoint after every epoch, time limit and `--resume auto` (from an attached earlier output). A paused and resumed CPU run is byte-identical to an uninterrupted one. Optional run `P3_pengwin_baseline_100` (100 full epochs over 3 sessions).
+3. Fragment Query Network (`src/pengwin/querynet.py`, `--model querynet`): ConvNeXt-Tiny U-Net pixel decoder, 3 x 10 anatomy-conditioned slots, anatomy-masked attention, Hungarian matching per bone, fracture-line head. 6 new unit tests pass (11 PENGWIN tests in all). It learned two touching fragments separately in a CPU check; the smoke run works. Run `Q1_pengwin_querynet`.
+4. Pilot rule fixed (`Analysis/51` section 5).
+
+**Next**
+- The person runs `P2_pengwin_baseline_long`, then `Q1_pengwin_querynet`.
+
+---
+
+## 2027-01-01 · Step 79: PENGWIN X-ray headroom results
+
+**Asked (person, 2027-01-01):** ran `P1_pengwin_headroom` on Kaggle and filed the zip and notebook in `results\_inbox\filed\`.
+
+**Done**
+1. Filed the run (register line 87, 75 minutes, exit code 0).
+2. Judged it against the rule of `Analysis/49` section 5 (`Analysis/50`): the ceiling of the best entries' encoding is fragment IoU .937, with .27 fused fragments per image even on true labels. All four headroom criteria hold, so it is a GO for the query-based fragment decoder. The baseline scored .685, which is below the .70 credibility bar, so it gets fixed first.
+3. Added run `P2_pengwin_baseline_long` (the same baseline trained 3 times longer, about 4 hours) and the option to report other smallest-fragment sizes.
+
+**Next**
+- The person confirms PENGWIN X-ray, then launches `P2_pengwin_baseline_long`. In parallel: build and smoke-test the query-based fragment decoder.
+
+---
+
 ## 2027-01-01 · Step 78: PENGWIN X-ray novelty check and headroom run (built, not launched)
 
 **Asked (coordinator, on the person's behalf, 2027-01-01):** go on with the cheap steps that can be undone: the novelty check of the three designs and the headroom run. The full study waits for the person's dataset confirmation.

@@ -1,0 +1,16 @@
+{
+  "images": 2000,
+  "fragments_per_image": {
+    "mean": 5.1655,
+    "median": 5.0,
+    "max": 8
+  },
+  "fragments_per_bone_mean": {
+    "SA": 1.518,
+    "LI": 2.1235,
+    "RI": 1.524
+  },
+  "images_with_secondary_fragments": 1.0,
+  "largest_fragment_has_id_1": 0.9543207772285666,
+  "overlap_share_of_bone_pixels": 0.21059111036214764
+}
