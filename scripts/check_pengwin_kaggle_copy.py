@@ -12,7 +12,8 @@ What it checks (each line ends PASS, FAIL or INFO):
      (100 CTs x 500 views), every input has a label with the same name.
   2. Per CT: 500 views each, views 0000-0499.
   3. Pixel format on a sample: inputs 448x448 raw intensities, labels 448x448 uint32,
-     only bits 0-29 used (10 bits per bone: sacrum, left hip, right hip).
+     only bits 1-30 used (bits 1-10 sacrum, 11-20 left hip, 21-30 right hip;
+     confirmed on the Kaggle copy 2027-01-01: bit 0 is never set).
   4. Overlap: share of bone pixels that carry two or more fragment bits
      (the reason the task is hard), on the same sample.
   5. Official comparison: reads only the file list of the official train.zip from
@@ -162,7 +163,7 @@ def main():
                                  axis=-1, bitorder="little").reshape(-1, 32)
             used = bits.any(axis=0)
             bits_used += used
-            if used[30:].any():
+            if used[0] or used[31]:
                 high_bits += 1
             frag_counts.append(int(used.sum()))
             pc = bits.sum(axis=1)
@@ -174,9 +175,9 @@ def main():
             f"label shapes {dict(shapes_out)}, dtypes {dict(dt_out)}")
         say("INFO", f"input raw intensity range on sample: {vmin:.4g} to {vmax:.4g}")
         say("PASS" if high_bits == 0 else "FAIL",
-            f"labels using bits 30-31 (should be none): {high_bits}")
+            f"labels using bit 0 or bit 31 (should be none; fragments use bits 1-10 sacrum, 11-20 left hip, 21-30 right hip): {high_bits}")
         say("INFO", "label bits used (count of sampled images per bit, bit 0 first): "
-            + ", ".join(str(int(v)) for v in bits_used[:30]))
+            + ", ".join(str(int(v)) for v in bits_used))
         say("INFO", f"fragments per image: median {np.median(frag_counts):.0f}, max {max(frag_counts)}")
         share = overlap_px / max(bone_px, 1)
         say("INFO", f"bone pixels with two or more fragment bits (overlap): {share:.1%}",
