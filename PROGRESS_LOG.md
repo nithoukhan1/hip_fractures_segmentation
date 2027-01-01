@@ -4,6 +4,21 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-01 · Step 80: Fragment Query Network built (the proposed method), pilot rule fixed
+
+**Asked (person, 2027-01-01):** full epochs and repeatable runs for the longer baseline; resume for runs over Kaggle's 12 hours; then "yes" to writing the code of the proposed slot model (go-ahead card: "Yes, PENGWIN + query decoder").
+
+**Done**
+1. Longer baseline `P2_pengwin_baseline_long`: 12 full epochs of the 40,000 training views, seeded order and augmentation, deterministic cuDNN. Two CPU runs were byte-identical.
+2. Checkpoint after every epoch, time limit and `--resume auto` (from an attached earlier output). A paused and resumed CPU run is byte-identical to an uninterrupted one. Optional run `P3_pengwin_baseline_100` (100 full epochs over 3 sessions).
+3. Fragment Query Network (`src/pengwin/querynet.py`, `--model querynet`): ConvNeXt-Tiny U-Net pixel decoder, 3 x 10 anatomy-conditioned slots, anatomy-masked attention, Hungarian matching per bone, fracture-line head. 6 new unit tests pass (11 PENGWIN tests in all). It learned two touching fragments separately in a CPU check; the smoke run works. Run `Q1_pengwin_querynet`.
+4. Pilot rule fixed (`Analysis/51` section 5).
+
+**Next**
+- The person runs `P2_pengwin_baseline_long`, then `Q1_pengwin_querynet`.
+
+---
+
 ## 2027-01-01 · Step 79: PENGWIN X-ray headroom results
 
 **Asked (person, 2027-01-01):** ran `P1_pengwin_headroom` on Kaggle and filed the zip and notebook in `results\_inbox\filed\`.

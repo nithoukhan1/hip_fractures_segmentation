@@ -41,6 +41,12 @@ def parse(argv=None):
     ap.add_argument("--folds", default=str(D.DEFAULT_FOLDS))
     ap.add_argument("--fold", type=int, default=0)
     ap.add_argument("--encoder", default="convnext_tiny")
+    ap.add_argument("--model", default="unet6", choices=["unet6", "querynet"],
+                    help="unet6: primary + secondary U-Net (the baseline family); querynet: Fragment Query Network")
+    ap.add_argument("--anatomy-mask", type=int, default=1, help="querynet: slots look only inside their bone")
+    ap.add_argument("--anatomy-queries", type=int, default=1, help="querynet: slots carry their bone's embedding")
+    ap.add_argument("--line-head", type=int, default=1, help="querynet: train the fracture-line map")
+    ap.add_argument("--score-thr", type=float, default=0.5, help="querynet: keep slots with this score or more")
     ap.add_argument("--pretrained", type=int, default=1)
     ap.add_argument("--epochs", type=int, default=40)
     ap.add_argument("--epoch-images", type=int, default=4000,
@@ -105,8 +111,14 @@ def ceiling(pairs, keys, min_area, workers):
 
 
 # ---------------------------------------------------------------- part 2: model
-def build_model(encoder: str, pretrained: bool):
+def build_model(encoder: str, pretrained: bool, a=None):
     import segmentation_models_pytorch as smp
+
+    if a is not None and a.model == "querynet":
+        from pengwin.querynet import FragmentQueryNet
+
+        return FragmentQueryNet(encoder, pretrained, anatomy_mask=bool(a.anatomy_mask),
+                                anatomy_queries=bool(a.anatomy_queries))
 
     return smp.Unet(encoder_name=f"tu-{encoder}", encoder_weights="imagenet" if pretrained else None,
                     in_channels=3, classes=6)
@@ -119,11 +131,15 @@ def gpu_augment(x, t, gen=None):
 
     n = x.shape[0]
     dev = x.device
+    shape5 = t.shape if t.dim() == 5 else None  # (N, 3 bones, 10 fragments, H, W) for the Fragment Query Network
+    if shape5 is not None:
+        t = t.flatten(1, 2)
+    perm = [0, 1, 4, 5, 2, 3] if shape5 is None else [*range(10), *range(20, 30), *range(10, 20)]
     flip = torch.rand(n, device=dev, generator=gen) < 0.5
     if flip.any():
         x[flip] = x[flip].flip(-1)
         tf = t[flip].flip(-1)
-        t[flip] = tf[:, [0, 1, 4, 5, 2, 3]]
+        t[flip] = tf[:, perm]
     ang = (torch.rand(n, device=dev, generator=gen) * 20 - 10) * math.pi / 180
     sc = torch.rand(n, device=dev, generator=gen) * 0.2 + 0.9
     tx = torch.rand(n, device=dev, generator=gen) * 0.1 - 0.05
@@ -135,7 +151,7 @@ def gpu_augment(x, t, gen=None):
     grid = F.affine_grid(theta, list(x.shape), align_corners=False)
     x = F.grid_sample(x, grid, mode="bilinear", padding_mode="zeros", align_corners=False)
     t = F.grid_sample(t, grid, mode="nearest", padding_mode="zeros", align_corners=False)
-    return x, t
+    return x, (t if shape5 is None else t.view(shape5))
 
 
 def to_input(x):
@@ -166,7 +182,8 @@ def collate(batch):
     return x, t, [b[2] for b in batch]
 
 
-CKPT_KEYS = ("encoder", "fold", "epochs", "epoch_images", "batch", "lr", "weight_decay", "seed", "pretrained")
+CKPT_KEYS = ("encoder", "fold", "epochs", "epoch_images", "batch", "lr", "weight_decay", "seed", "pretrained", "model",
+             "anatomy_mask", "anatomy_queries", "line_head")
 
 
 def find_checkpoint(a, run: str) -> Path | None:
@@ -195,10 +212,13 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = build_model(a.encoder, bool(a.pretrained)).to(dev)
+    model = build_model(a.encoder, bool(a.pretrained), a).to(dev)
+    query = a.model == "querynet"
+    if query:
+        from pengwin.querynet import query_loss
     if dev.type == "cuda" and torch.cuda.device_count() > 1:
         model = torch.nn.DataParallel(model)
-    ds = D.PengwinDataset(pairs, train_keys, train=True, seed=a.seed)
+    ds = D.PengwinDataset(pairs, train_keys, train=True, seed=a.seed, target="fragments" if query else "six")
     sampler = D.EpochSampler(len(ds), a.epoch_images, a.seed)  # the same order and augmentation on every run
     dl = DataLoader(ds, batch_size=a.batch, sampler=sampler, num_workers=a.workers, collate_fn=collate,
                     pin_memory=dev.type == "cuda", drop_last=True, persistent_workers=a.workers > 0)
@@ -251,7 +271,10 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
             x, t = x.to(dev, non_blocking=True), t.to(dev, non_blocking=True).float()
             x, t = gpu_augment(x, t, gen)
             with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
-                loss = seg_loss(model(to_input(x)).float(), t)
+                if query:
+                    loss, _ = query_loss(model(to_input(x)), t, line_head=bool(a.line_head))
+                else:
+                    loss = seg_loss(model(to_input(x)).float(), t)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
@@ -293,7 +316,14 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
         for x, _, keys in vdl:
             x = x.to(dev)
             with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
-                p = model(to_input(x)).float().sigmoid().cpu().numpy()
+                o = model(to_input(x))
+                if query:
+                    from pengwin.querynet import candidates
+                    for k, mk, sk in zip(keys, o["masks"].float().sigmoid().cpu().numpy(),
+                                         o["scores"].float().sigmoid().cpu().numpy()):
+                        probs[k] = candidates(mk, sk, a.score_thr)
+                    continue
+                p = o.float().sigmoid().cpu().numpy()
             for k, pk in zip(keys, p):
                 probs[k] = (pk * 255).round().astype(np.uint8)
     return probs, log
@@ -303,7 +333,11 @@ def _score_one(item):
     key, lp, prob, min_area = item
     seg = D.read_tif(lp)
     gt = D.decode_label(seg)
-    pr = PM.fragments_from_channels(prob.astype(np.float32) / 255.0, thr=0.5, min_area=min_area)
+    if isinstance(prob, dict):  # Fragment Query Network: kept slots
+        from pengwin.querynet import fragments_from_candidates
+        pr = fragments_from_candidates(prob, seg.shape, min_area=min_area)
+    else:
+        pr = PM.fragments_from_channels(prob.astype(np.float32) / 255.0, thr=0.5, min_area=min_area)
     return key, PM.image_metrics(gt, pr, D.overlap_map(seg))
 
 
@@ -337,7 +371,7 @@ def main(argv=None) -> int:
     print(f"ceiling check on {len(ceil_keys)} views: fragment IoU {ceil['fragment_iou_image_mean']:.4f}, fused "
           f"{ceil['fused_fragments_per_image']:.3f} per image ({(time.time() - t0) / 60:.1f} min)", flush=True)
 
-    res = {"run": out.name, "fold": a.fold, "encoder": a.encoder, "epochs": a.epochs, "epoch_images": a.epoch_images,
+    res = {"run": out.name, "fold": a.fold, "encoder": a.encoder, "network": a.model, "epochs": a.epochs, "epoch_images": a.epoch_images,
            "representation_ceiling": ceil, "label_stats": lab}
     if not a.skip_train:
         val_keys = D.pick_views(val_all, a.val_views)
@@ -384,7 +418,7 @@ def _f(v, d=3):
 
 def write_summary(out: Path, res: dict) -> None:
     c, lab, m = res["representation_ceiling"], res["label_stats"], res.get("model")
-    lines = [f"# PENGWIN X-ray headroom run, fold {res['fold']}", "",
+    lines = [f"# PENGWIN X-ray run {res['run']}, fold {res['fold']}", "",
              "## Labels of the held-out CTs", "",
              f"- Fragments per image: mean {lab['fragments_per_image']['mean']:.2f}, "
              f"median {lab['fragments_per_image']['median']:.0f}, max {lab['fragments_per_image']['max']}",
@@ -393,7 +427,8 @@ def write_summary(out: Path, res: dict) -> None:
              f"- Bone pixels in overlap (two or more fragments): {lab['overlap_share_of_bone_pixels']:.1%}", "",
              "## Results", "",
              "| Measure | Representation ceiling (ground truth through primary + secondary encoding) | "
-             "ConvNeXt U-Net, primary + secondary |", "|---|---|---|"]
+             f"{'Fragment Query Network' if res.get('network') == 'querynet' else 'ConvNeXt U-Net, primary + secondary'} |",
+             "|---|---|---|"]
     rows = [("Fragment IoU (image mean)", "fragment_iou_image_mean"), ("Fragment IoU (all fragments pooled)",
             "fragment_iou_pooled"), ("Anatomy IoU", "anatomy_iou"),
             ("False fragments per image", "false_fragments_per_image"),
