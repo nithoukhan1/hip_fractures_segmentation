@@ -4,6 +4,21 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-01 · Step 78: PENGWIN X-ray novelty check and headroom run (built, not launched)
+
+**Asked (coordinator, on the person's behalf, 2027-01-01):** go on with the cheap steps that can be undone: the novelty check of the three designs and the headroom run. The full study waits for the person's dataset confirmation.
+
+**Done**
+1. Step 76 finished: the person ran the check on Kaggle and the copy is VERIFIED (100,000 of 100,000 names and sizes match the official zip, 0 of 2,000 CRC differences).
+2. Novelty check (`Analysis/49` section 3): no query-based set decoder for fracture fragments in X-ray was found, so it is the main candidate. Depth-aware decoding needs re-simulation (the X-ray release has no geometry), so it is kept as a later add-on. Anatomy-conditioned queries become a part of the main candidate.
+3. Headroom run built: `scripts/pengwin_headroom.py`, `src/pengwin/`, `splits/pengwin_folds_v1.csv`, Kaggle run `P1_pengwin_headroom`. It has a representation ceiling check (true labels through the primary + secondary encoding of the best entries) and a ConvNeXt U-Net of that family. `tests/test_pengwin.py` 4 of 4 pass; the smoke run on fake data writes all outputs.
+4. Decision rule fixed before the run (`Analysis/49` section 5).
+
+**Next**
+- The person confirms PENGWIN X-ray, then launches `P1_pengwin_headroom` (about 2 hours on 2 x T4).
+
+---
+
 ## 2027-01-01 · Step 77: literature on the PENGWIN dataset
 
 **Asked (person, 2027-01-01):** every article that used the dataset, the SCI journals, gaps, solutions, models, training, results and the state of the art.
