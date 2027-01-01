@@ -59,3 +59,12 @@ def test_targets_primary_is_largest():
     seg = label([(disc(64, 64, 10), 3, 1), (disc(64, 64, 30), 3, 2)])
     t = D.targets_from_label(D.decode_label(seg), seg.shape)
     assert t[4].sum() == disc(64, 64, 30).sum()  # right hip primary channel holds fragment 2, the largest
+
+
+def test_epoch_sampler_full_pass_and_repeatable():
+    s1, s2 = D.EpochSampler(10, 0, 5), D.EpochSampler(10, 0, 5)
+    e1a, e1b = list(s1), list(s1)
+    assert sorted(i % 10 for i in e1a) == list(range(10))  # every view once
+    assert all(i // 10 == 1 for i in e1b) and [i % 10 for i in e1a] != [i % 10 for i in e1b]  # new order each epoch
+    assert list(s2) == e1a and list(s2) == e1b  # same seed, same order
+    assert len(list(D.EpochSampler(10, 4, 5))) == 4

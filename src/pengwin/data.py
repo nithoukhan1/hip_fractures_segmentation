@@ -140,21 +140,24 @@ def preprocess(img: np.ndarray, lo: float = 0.01, hi: float = 0.99, invert: bool
 
 class PengwinDataset:
     """Returns (image (1, H, W) float32, targets (6, H, W) uint8, key). Intensity augmentation here; the geometric
-    augmentation runs on the GPU in the training loop."""
+    augmentation runs on the GPU in the training loop.
+
+    Repeatable: the augmentation of a view depends only on (seed, epoch, view), never on the worker or the clock.
+    The sampler passes index = epoch * len(dataset) + view (see EpochSampler)."""
 
     def __init__(self, pairs: dict, keys: list[str], train: bool, seed: int = 0):
-        self.pairs, self.keys, self.train = pairs, list(keys), train
-        self.rng = np.random.default_rng(seed)
+        self.pairs, self.keys, self.train, self.seed = pairs, list(keys), train, int(seed)
 
     def __len__(self):
         return len(self.keys)
 
     def __getitem__(self, i):
-        k = self.keys[i]
+        epoch, j = divmod(int(i), len(self.keys))
+        k = self.keys[j]
         ip, lp = self.pairs[k]
         img, seg = read_tif(ip), read_tif(lp)
         if self.train:
-            rng = np.random.default_rng()  # fresh per call: safe with several data-loader workers
+            rng = np.random.default_rng([self.seed, epoch, j])
             x = preprocess(img, lo=rng.uniform(0, 0.05), hi=rng.uniform(0.95, 1.0), invert=rng.random() < 0.5)
             if rng.random() < 0.5:
                 x = np.clip(x ** rng.uniform(0.7, 1.5), 0, 1)
@@ -164,3 +167,23 @@ class PengwinDataset:
             x = preprocess(img)
         t = targets_from_label(decode_label(seg), seg.shape)
         return x[None].astype(np.float32), t, k
+
+
+class EpochSampler:
+    """Seeded order of training views, one epoch per pass of the data loader.
+
+    per_epoch = 0: every training view exactly once per epoch, in a new seeded order each epoch.
+    per_epoch > 0: that many views per epoch, drawn with replacement (the Step 78 setting), seeded.
+    Yields epoch * n + view, so the dataset can seed each view's augmentation by (seed, epoch, view)."""
+
+    def __init__(self, n: int, per_epoch: int, seed: int):
+        self.n, self.per_epoch, self.seed, self.epoch = n, int(per_epoch), int(seed), 0
+
+    def __len__(self):
+        return self.per_epoch or self.n
+
+    def __iter__(self):
+        rng = np.random.default_rng([self.seed, 7919, self.epoch])
+        idx = rng.permutation(self.n) if self.per_epoch == 0 else rng.integers(0, self.n, self.per_epoch)
+        base, self.epoch = self.epoch * self.n, self.epoch + 1
+        return iter((base + idx).tolist())

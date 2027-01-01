@@ -43,7 +43,9 @@ def parse(argv=None):
     ap.add_argument("--encoder", default="convnext_tiny")
     ap.add_argument("--pretrained", type=int, default=1)
     ap.add_argument("--epochs", type=int, default=40)
-    ap.add_argument("--epoch-images", type=int, default=4000, help="random training images per epoch")
+    ap.add_argument("--epoch-images", type=int, default=4000,
+                    help="training views per epoch, drawn at random (seeded); 0 = every training view once per epoch")
+    ap.add_argument("--deterministic", type=int, default=1, help="deterministic cuDNN kernels (repeatable runs)")
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--weight-decay", type=float, default=0.05)
@@ -159,24 +161,30 @@ def collate(batch):
 
 def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
     import torch
-    from torch.utils.data import DataLoader, RandomSampler
+    from torch.utils.data import DataLoader
 
     if a.gpus:
         os.environ.setdefault("CUDA_VISIBLE_DEVICES", a.gpus)
     torch.manual_seed(a.seed)
+    torch.cuda.manual_seed_all(a.seed)
+    if a.deterministic:
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = build_model(a.encoder, bool(a.pretrained)).to(dev)
     if dev.type == "cuda" and torch.cuda.device_count() > 1:
         model = torch.nn.DataParallel(model)
     ds = D.PengwinDataset(pairs, train_keys, train=True, seed=a.seed)
-    sampler = RandomSampler(ds, replacement=True, num_samples=a.epoch_images)
+    sampler = D.EpochSampler(len(ds), a.epoch_images, a.seed)  # the same order and augmentation on every run
     dl = DataLoader(ds, batch_size=a.batch, sampler=sampler, num_workers=a.workers, collate_fn=collate,
                     pin_memory=dev.type == "cuda", drop_last=True, persistent_workers=a.workers > 0)
     decay = [p for n, p in model.named_parameters() if p.ndim > 1]
     no_decay = [p for n, p in model.named_parameters() if p.ndim <= 1]
     opt = torch.optim.AdamW([{"params": decay, "weight_decay": a.weight_decay},
                              {"params": no_decay, "weight_decay": 0.0}], lr=a.lr)
-    steps = a.epochs * (a.epoch_images // a.batch)
+    per_epoch = len(sampler)
+    steps = a.epochs * (per_epoch // a.batch)
+    print(f"{per_epoch} training views per epoch, {a.epochs} epochs, {steps} optimiser steps", flush=True)
     warm = max(1, steps // a.epochs)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, steps - warm))))

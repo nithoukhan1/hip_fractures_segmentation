@@ -2707,9 +2707,9 @@
       "--fold",
       "0",
       "--epochs",
-      "120",
+      "12",
       "--epoch-images",
-      "4000",
+      "0",
       "--batch",
       "16",
       "--workers",
@@ -2719,8 +2719,8 @@
       "--also-min-areas",
       "30,300"
     ],
-    "expected_minutes": 240,
-    "estimate_note": "P1_pengwin_headroom took 75 min (73 min training at 36 images per second for 160,000 images); 3 times the training is about 220 min, plus the ceiling check and scoring",
-    "about": "Baseline fix, attempt 1 of 2 (Analysis/50 section 4; rule of Analysis/49 section 5.1): the same ConvNeXt-Tiny U-Net of the primary + secondary family, 3 times longer (120 epochs of 4,000 views), fold 0. Also reports smallest-kept-fragment sizes 30 and 300 px. Needs the Kaggle dataset anaklusm0s/xray-pengwin attached and Internet on."
+    "expected_minutes": 260,
+    "estimate_note": "12 full passes over the 40,000 training views of the 80 training CTs (480,000 images, as many as 120 x 4,000). P1_pengwin_headroom trained at 36 images per second, so about 18.5 min per pass, about 225 min of training with some slack for deterministic cuDNN kernels; plus the ceiling check and scoring",
+    "about": "Baseline fix, attempt 1 of 2 (Analysis/50 section 4; rule of Analysis/49 section 5.1): the same ConvNeXt-Tiny U-Net of the primary + secondary family, fold 0, 12 epochs in which every training view is used exactly once, in a seeded order. Repeatable: order, augmentation and weight start are all fixed by the seed. Also reports smallest-kept-fragment sizes 30 and 300 px. Needs the Kaggle dataset anaklusm0s/xray-pengwin attached and Internet on."
   }
 }
