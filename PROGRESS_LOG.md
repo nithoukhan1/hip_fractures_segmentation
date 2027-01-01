@@ -4,6 +4,20 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-01 · Step 76: check of a Kaggle copy of the PENGWIN X-ray training set
+
+**Asked (person, 2027-01-01):** verify the Kaggle dataset `anaklusm0s/xray-pengwin` (path `/kaggle/input/datasets/anaklusm0s/xray-pengwin`).
+
+**Done**
+1. Kaggle metadata (public API): version 1, uploaded 2024-08-11, 81.10 GB, no description or source, licence shown as Apache 2.0. The official Zenodo release (record 10913196, v1.0.0, 2024-04-03) is CC BY 4.0, 35 GB zipped, 100 CTs x 500 views, uint32 multi-label masks.
+2. Size check: 100,000 files (50,000 images + 50,000 labels) at 802,950 bytes each = 80.30 GB; the remaining 0.81 GB fits about 1,000 more files, matching the extra "Single example" folder. So the size is consistent with the complete training set, but the content is not yet proven.
+3. Wrote `scripts/check_pengwin_kaggle_copy.py`: counts, pairing, 100 CTs x 500 views, pixel format, label bits, overlap share, and a comparison with the official train.zip read from Zenodo by range requests (names, byte sizes, CRC-32 of 2,000 files; pixel comparison when bytes differ). Tested on fake data: it catches a one-byte change.
+
+**Next**
+- Person runs the check on Kaggle (CPU, Internet on) and returns `pengwin_copy_check.json`.
+
+---
+
 ## 2027-01-01 · Step 75: open fracture segmentation datasets for a Q1 segmentation paper
 
 **Asked (person, 2027-01-01):** chose "discuss another direction" on the Step 74 card; aim is a segmentation paper for the PhD; open to switching to another open bone fracture segmentation dataset.
