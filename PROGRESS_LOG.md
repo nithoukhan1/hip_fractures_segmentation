@@ -4,6 +4,19 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-01 · Step 75: open fracture segmentation datasets for a Q1 segmentation paper
+
+**Asked (person, 2027-01-01):** chose "discuss another direction" on the Step 74 card; aim is a segmentation paper for the PhD; open to switching to another open bone fracture segmentation dataset.
+
+**Done**
+1. Searched for every open fracture dataset with real fracture masks: HUSJA-UA, FracAtlas, PENGWIN X-ray (synthetic, 50,000 training images, overlapping fragment masks, CC BY 4.0), PENGWIN CT (150 scans), RibFrac (660 CT); GRAZPEDWRI-DX SAM3 masks announced but not released.
+2. Wrote `Analysis/47`: comparison table, what each option means, odds. Recommended PENGWIN X-ray pelvic fragment segmentation (best fragment IoU .774, overlap named as the open problem) with three stop-rule checks first (novelty, data move, fold-0 headroom by overlap); hip work kept as a second paper.
+
+**Next**
+- Person's choice on the card.
+
+---
+
 ## 2026-12-31 · Step 74: the architecture-level Q1 plan, project review and full framework
 
 **Asked (person, 2026-12-31):** architectural novelty (known techniques combined or modified) at SCI JCR Q1 level that outperforms the state of the art using our dataset; deep literature check; review of the whole project with lessons; full plan from framework to submission.
