@@ -4,6 +4,20 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-01 · Step 79: PENGWIN X-ray headroom results
+
+**Asked (person, 2027-01-01):** ran `P1_pengwin_headroom` on Kaggle and filed the zip and notebook in `results\_inbox\filed\`.
+
+**Done**
+1. Filed the run (register line 87, 75 minutes, exit code 0).
+2. Judged it against the rule of `Analysis/49` section 5 (`Analysis/50`): the ceiling of the best entries' encoding is fragment IoU .937, with .27 fused fragments per image even on true labels. All four headroom criteria hold, so it is a GO for the query-based fragment decoder. The baseline scored .685, which is below the .70 credibility bar, so it gets fixed first.
+3. Added run `P2_pengwin_baseline_long` (the same baseline trained 3 times longer, about 4 hours) and the option to report other smallest-fragment sizes.
+
+**Next**
+- The person confirms PENGWIN X-ray, then launches `P2_pengwin_baseline_long`. In parallel: build and smoke-test the query-based fragment decoder.
+
+---
+
 ## 2027-01-01 · Step 78: PENGWIN X-ray novelty check and headroom run (built, not launched)
 
 **Asked (coordinator, on the person's behalf, 2027-01-01):** go on with the cheap steps that can be undone: the novelty check of the three designs and the headroom run. The full study waits for the person's dataset confirmation.

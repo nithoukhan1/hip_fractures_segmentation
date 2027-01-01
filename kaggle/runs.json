@@ -2690,5 +2690,37 @@
     "expected_minutes": 120,
     "estimate_note": "160,000 training images at 448 x 448 (40 epochs of 4,000) on a ConvNeXt-Tiny U-Net with both T4s; plus the ceiling check on 2,000 held-out labels (CPU, a few minutes) and 500 held-out views for the model",
     "about": "Headroom run (Analysis/49): fold 0 of splits/pengwin_folds_v1.csv (20 CTs held out). Part 1, no training: the ground truth put through the primary + secondary encoding that the two best challenge entries use, scored against the true fragments (how much any such network must lose). Part 2: a ConvNeXt-Tiny U-Net of that family, scored by fragment IoU, recall inside and outside overlapping pixels, IoU by fragment size, false and fused fragments. Needs the Kaggle dataset anaklusm0s/xray-pengwin attached."
+  },
+  "P2_pengwin_baseline_long": {
+    "step": "79",
+    "script": "scripts/pengwin_headroom.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "tifffile"
+    ],
+    "gpu": "T4 x2 (one model, both GPUs)",
+    "track": "Q1 segmentation paper on PENGWIN X-ray (Analysis/49)",
+    "fracatlas": false,
+    "args": [
+      "--data-root",
+      "/kaggle/input/datasets/anaklusm0s/xray-pengwin",
+      "--fold",
+      "0",
+      "--epochs",
+      "120",
+      "--epoch-images",
+      "4000",
+      "--batch",
+      "16",
+      "--workers",
+      "4",
+      "--gpus",
+      "0,1",
+      "--also-min-areas",
+      "30,300"
+    ],
+    "expected_minutes": 240,
+    "estimate_note": "P1_pengwin_headroom took 75 min (73 min training at 36 images per second for 160,000 images); 3 times the training is about 220 min, plus the ceiling check and scoring",
+    "about": "Baseline fix, attempt 1 of 2 (Analysis/50 section 4; rule of Analysis/49 section 5.1): the same ConvNeXt-Tiny U-Net of the primary + secondary family, 3 times longer (120 epochs of 4,000 views), fold 0. Also reports smallest-kept-fragment sizes 30 and 300 px. Needs the Kaggle dataset anaklusm0s/xray-pengwin attached and Internet on."
   }
 }

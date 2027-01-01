@@ -1,0 +1,9 @@
+{
+  "run": "P1_pengwin_headroom",
+  "step": "78",
+  "git_commit": "e79bc26fef00c67ac7cc002441b69978efe2f51a",
+  "command": "/usr/bin/python3 /tmp/code/scripts/pengwin_headroom.py --data-root /kaggle/input/datasets/anaklusm0s/xray-pengwin --fold 0 --epochs 40 --epoch-images 4000 --batch 16 --workers 4 --gpus 0,1 --out /kaggle/working/results/P1_pengwin_headroom",
+  "started_utc": "2027-01-01T12:23:19Z",
+  "runtime_minutes": 75.28,
+  "exit_code": 0
+}

@@ -50,6 +50,8 @@ def parse(argv=None):
     ap.add_argument("--val-views", type=int, default=25, help="evenly spaced views per held-out CT for the model")
     ap.add_argument("--ceiling-views", type=int, default=100, help="views per held-out CT for the ceiling check")
     ap.add_argument("--min-area", type=int, default=100, help="smallest predicted fragment kept (pixels)")
+    ap.add_argument("--also-min-areas", default="", help="extra smallest-fragment sizes to report, e.g. 30,300 "
+                    "(reported only; the main result keeps --min-area)")
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--gpus", default="")
     ap.add_argument("--seed", type=int, default=2027)
@@ -273,6 +275,13 @@ def main(argv=None) -> int:
             scored = pool.map(_score_one, items, chunksize=4)
         recs = [r for _, r in scored]
         res["model"] = PM.summarise(recs)
+        extra = [int(v) for v in a.also_min_areas.split(",") if v.strip()]
+        if extra:
+            res["model_other_min_areas"] = {}
+            for ma in extra:
+                items = [(k, pairs[k][1], probs[k], ma) for k in val_keys]
+                with Pool(max(1, a.workers)) as pool:
+                    res["model_other_min_areas"][str(ma)] = PM.summarise([r for _, r in pool.map(_score_one, items, chunksize=4)])
         res["model"]["training_minutes"] = log[-1]["minutes"]
         res["model"]["images_per_s"] = log[-1]["images_per_s"]
         with open(out / "per_image.csv", "w", newline="") as fh:
@@ -324,6 +333,10 @@ def write_summary(out: Path, res: dict) -> None:
                   f"- Ceiling of the primary + secondary encoding: fragment IoU {_f(c['fragment_iou_image_mean'])}; "
                   f"every network using this encoding is capped there.",
                   f"- Training: {m['training_minutes']} min, {m['images_per_s']} images per second."]
+        for ma, o in res.get("model_other_min_areas", {}).items():
+            lines.append(f"- Smallest kept fragment {ma} px: fragment IoU {_f(o['fragment_iou_image_mean'])}, false "
+                         f"{_f(o['false_fragments_per_image'])} per image, small-fragment IoU "
+                         f"{_f(o['fragment_iou_by_size']['small (<1,500 px)']['iou'])}")
     (out / "summary.md").write_text("\n".join(lines) + "\n")
 
 
