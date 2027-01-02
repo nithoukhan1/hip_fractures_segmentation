@@ -69,6 +69,8 @@ def parse(argv=None):
     ap.add_argument("--resume", default="", help="checkpoint to continue from; 'auto' looks for <run>_checkpoint.pt "
                     "under --resume-root (the output of an earlier Kaggle version, attached as input)")
     ap.add_argument("--resume-root", default="/kaggle/input")
+    ap.add_argument("--min-free-gb", type=float, default=2.0,
+                    help="pause (checkpoint saved) at the end of an epoch when less RAM than this is free")
     ap.add_argument("--time-limit-min", type=float, default=0,
                     help="stop starting epochs when the next one would end after this many minutes of the session "
                          "(checkpoint saved, run paused); 0 = no limit")
@@ -182,6 +184,48 @@ def collate(batch):
     return x, t, [b[2] for b in batch]
 
 
+def _limit_malloc(_worker_id=None):
+    """Return large freed arrays to the system at once (glibc otherwise raises its mmap threshold and keeps them,
+    so a long run's memory can creep up). Used in the main process and in every data-loader worker."""
+    try:
+        import ctypes
+
+        ctypes.CDLL("libc.so.6").mallopt(-3, 1 << 20)  # M_MMAP_THRESHOLD = 1 MB, fixed
+    except Exception:
+        pass
+
+
+def _trim_malloc():
+    try:
+        import ctypes
+
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
+
+
+def mem_status() -> tuple[str, float]:
+    """('RAM ...' text for the log, free GB). Reads the container limit (cgroup) if there is one, else the host."""
+    def rd(p):
+        try:
+            return open(p).read().strip()
+        except OSError:
+            return ""
+    info = {ln.split(":")[0]: int(ln.split()[1]) * 1024 for ln in rd("/proc/meminfo").splitlines() if ln.split()[1:]}
+    total, free = info.get("MemTotal", 0), info.get("MemAvailable", 0)
+    cur, mx = rd("/sys/fs/cgroup/memory.current"), rd("/sys/fs/cgroup/memory.max")
+    if cur.isdigit() and mx.isdigit():
+        total, free = int(mx), min(free, int(mx) - int(cur))
+    own = 0
+    for pid in os.listdir("/proc"):  # this process and its data-loader workers
+        if pid.isdigit():
+            st = rd(f"/proc/{pid}/stat").rsplit(")", 1)[-1].split()
+            if st and (pid == str(os.getpid()) or st[1] == str(os.getpid())):
+                own += int(rd(f"/proc/{pid}/statm").split()[1] or 0) * os.sysconf("SC_PAGE_SIZE")
+    g = 2 ** 30
+    return f"RAM free {free / g:.1f} of {total / g:.1f} GB, training + workers {own / g:.1f} GB", free / g
+
+
 CKPT_KEYS = ("encoder", "fold", "epochs", "epoch_images", "batch", "lr", "weight_decay", "seed", "pretrained", "model",
              "anatomy_mask", "anatomy_queries", "line_head")
 
@@ -221,7 +265,8 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
     ds = D.PengwinDataset(pairs, train_keys, train=True, seed=a.seed, target="fragments" if query else "six")
     sampler = D.EpochSampler(len(ds), a.epoch_images, a.seed)  # the same order and augmentation on every run
     dl = DataLoader(ds, batch_size=a.batch, sampler=sampler, num_workers=a.workers, collate_fn=collate,
-                    pin_memory=dev.type == "cuda", drop_last=True, persistent_workers=a.workers > 0)
+                    pin_memory=dev.type == "cuda", drop_last=True, persistent_workers=False,
+                    worker_init_fn=_limit_malloc)  # fresh workers every epoch: their memory cannot build up
     decay = [p for n, p in model.named_parameters() if p.ndim > 1]
     no_decay = [p for n, p in model.named_parameters() if p.ndim <= 1]
     opt = torch.optim.AdamW([{"params": decay, "weight_decay": a.weight_decay},
@@ -283,11 +328,13 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
             scaler.update()
             sched.step()
             tot, nb = tot + loss.item(), nb + 1
+            if nb % 500 == 0:
+                print(f"  epoch {ep + 1} batch {nb}: loss {tot / nb:.4f}; {mem_status()[0]}", flush=True)
         ips = nb * a.batch / (time.time() - te)
         log.append({"epoch": ep + 1, "loss": tot / max(nb, 1), "images_per_s": round(ips, 1),
                     "minutes": round(done_before + (time.time() - t0) / 60, 2)})
         eta = (time.time() - t0) / (ep + 1 - start) * (a.epochs - ep - 1) / 60
-        if a.resume or a.time_limit_min:  # keep a checkpoint after every epoch, so a stop loses at most one epoch
+        if True:  # a checkpoint after every epoch, so a stop or a kill loses at most one epoch
             torch.save({"config": {k: getattr(a, k) for k in CKPT_KEYS}, "epochs_done": ep + 1, "log": log,
                         "model": (model.module if hasattr(model, "module") else model).state_dict(),
                         "opt": opt.state_dict(), "sched": sched.state_dict(), "scaler": scaler.state_dict(),
@@ -296,8 +343,14 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
                        work / f"{run}_checkpoint.pt.tmp")
             os.replace(work / f"{run}_checkpoint.pt.tmp", work / f"{run}_checkpoint.pt")
             (work / f"{run}_checkpoint.json").write_text(json.dumps({"epochs_done": ep + 1, "of": a.epochs}))
-        print(f"epoch {ep + 1}/{a.epochs} loss {tot / max(nb, 1):.4f} {ips:.1f} img/s, about {eta:.0f} min left",
+        _trim_malloc()
+        mtxt, mfree = mem_status()
+        print(f"epoch {ep + 1}/{a.epochs} loss {tot / max(nb, 1):.4f} {ips:.1f} img/s, about {eta:.0f} min left; {mtxt}",
               flush=True)
+        if a.min_free_gb and mfree < a.min_free_gb and ep + 1 < a.epochs:
+            print(f"LOW MEMORY ({mfree:.1f} GB free < {a.min_free_gb} GB): pausing with the checkpoint saved", flush=True)
+            paused = True
+            break
     with open(out / "train_log.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(log[0]))
         w.writeheader()
@@ -344,6 +397,7 @@ def _score_one(item):
 def main(argv=None) -> int:
     a = parse(argv)
     a.t_start = time.time()
+    _limit_malloc()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     work = Path(a.work) if a.work else out.parent.parent / "work" / out.name
@@ -380,7 +434,7 @@ def main(argv=None) -> int:
             done = log[-1]["epoch"]
             res["paused"] = {"epochs_done": done, "of": a.epochs, "checkpoint": str(work / f"{out.name}_checkpoint.pt")}
             (out / "metrics.json").write_text(json.dumps(res, indent=2))
-            msg = (f"PAUSED after epoch {done} of {a.epochs} (time limit {a.time_limit_min:.0f} min). The checkpoint is "
+            msg = (f"PAUSED after epoch {done} of {a.epochs} (time or memory limit). The checkpoint is "
                    f"in this version's output. To continue: attach this version's output as input (Add Input -> "
                    f"Notebook Output) and Save Version again with the same RUN.")
             (out / "summary.md").write_text(f"# {out.name}: paused\n\n{msg}\n")

@@ -4,6 +4,26 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-02 · Step 81: the longer baseline run was stopped; fixed and re-run as P2_pengwin_baseline_long_r2
+
+**Asked (person, 2027-01-02):** filed `results_P2_pengwin_baseline_long.zip` and its notebook.
+
+**Found**
+1. The ceiling check repeated exactly (fragment IoU .9371, 0.268 fused per image), so the seeded setup works.
+2. Training ran at 35.7 images per second. After epoch 5 of 12 (128 minutes) the training process was killed (exit code -9). The launcher itself survived and zipped the outputs. That pattern is the usual sign of the system's out-of-memory killer. No checkpoint was kept, because this run had no `--resume` (register line 88).
+
+**Done**
+1. Data-loader workers are now started fresh every epoch, and large freed arrays go back to the system at once (glibc mmap threshold fixed at 1 MB, trim after each epoch). This way memory cannot build up over a long run.
+2. RAM is printed every 500 batches and after every epoch, so a new stop can be diagnosed.
+3. A checkpoint is kept after every epoch in every run. If less than 2 GB of RAM is free at the end of an epoch, the run pauses cleanly. `--resume auto` continues it in the next session.
+4. Re-tested: a paused and resumed CPU run is still byte-identical to an uninterrupted one, and gives the same result as before the change.
+5. New run `P2_pengwin_baseline_long_r2` (same settings plus resume). `Q1_pengwin_querynet` has the same protection.
+
+**Next**
+- The person runs `P2_pengwin_baseline_long_r2`, then `Q1_pengwin_querynet`.
+
+---
+
 ## 2027-01-01 · Step 80: Fragment Query Network built (the proposed method), pilot rule fixed
 
 **Asked (person, 2027-01-01):** full epochs and repeatable runs for the longer baseline; resume for runs over Kaggle's 12 hours; then "yes" to writing the code of the proposed slot model (go-ahead card: "Yes, PENGWIN + query decoder").
