@@ -1,0 +1,9 @@
+{
+  "run": "P2_pengwin_baseline_long",
+  "step": "79",
+  "git_commit": "325bf68e5f0d3876c9d1b8172823cd55e6bd0294",
+  "command": "/usr/bin/python3 /tmp/code/scripts/pengwin_headroom.py --data-root /kaggle/input/datasets/anaklusm0s/xray-pengwin --fold 0 --epochs 12 --epoch-images 0 --batch 16 --workers 4 --gpus 0,1 --also-min-areas 30,300 --out /kaggle/working/results/P2_pengwin_baseline_long",
+  "started_utc": "2027-01-01T14:13:46Z",
+  "runtime_minutes": 127.76,
+  "exit_code": -9
+}

@@ -2796,5 +2796,41 @@
     "expected_minutes": 330,
     "estimate_note": "Same 12 full epochs (480,000 images) as P2_pengwin_baseline_long. The slot decoder, full-resolution slot masks and per-batch matching are estimated to slow training from 36 to about 25 to 30 images per second (estimate, not measured on a GPU), so about 4.5 to 5.5 hours. If one session is not enough it stops at 660 min with a checkpoint and resumes in the next",
     "about": "Proposed method, pilot (Analysis/51): Fragment Query Network = ConvNeXt-Tiny U-Net pixel decoder + 3 bones x 10 learned slots, anatomy-conditioned and anatomy-masked attention, Hungarian set matching, fracture-line head; fold 0, seed 2027, same data, split, schedule and scoring as the baseline. Judged by the pilot rule of Analysis/51 section 5 against P2_pengwin_baseline_long. Needs the Kaggle dataset anaklusm0s/xray-pengwin attached and Internet on."
+  },
+  "P2_pengwin_baseline_long_r2": {
+    "step": "81",
+    "script": "scripts/pengwin_headroom.py",
+    "pip": [
+      "segmentation-models-pytorch==0.6.0",
+      "tifffile"
+    ],
+    "gpu": "T4 x2 (one model, both GPUs)",
+    "track": "Q1 segmentation paper on PENGWIN X-ray (Analysis/49)",
+    "fracatlas": false,
+    "args": [
+      "--data-root",
+      "/kaggle/input/datasets/anaklusm0s/xray-pengwin",
+      "--fold",
+      "0",
+      "--epochs",
+      "12",
+      "--epoch-images",
+      "0",
+      "--batch",
+      "16",
+      "--workers",
+      "4",
+      "--gpus",
+      "0,1",
+      "--also-min-areas",
+      "30,300",
+      "--resume",
+      "auto",
+      "--time-limit-min",
+      "660"
+    ],
+    "expected_minutes": 260,
+    "estimate_note": "P2_pengwin_baseline_long trained at 35.7 images per second (about 19 min per full epoch) before it was killed; 12 epochs about 230 min plus the ceiling check and scoring",
+    "about": "Re-run of P2_pengwin_baseline_long (killed with exit -9 after epoch 5 of 12, most likely out of host memory). Same settings; now with fresh data-loader workers every epoch, large arrays returned to the system, RAM in the log every 500 batches, a checkpoint after every epoch and --resume auto (if it is stopped again: attach this version's output and Save Version again with the same RUN). Needs the Kaggle dataset anaklusm0s/xray-pengwin attached and Internet on."
   }
 }

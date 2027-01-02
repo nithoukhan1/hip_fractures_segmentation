@@ -1,0 +1,26 @@
+{
+  "images": 2000,
+  "gt_fragments": 10331,
+  "fragment_iou_image_mean": 0.9371312421785454,
+  "fragment_iou_pooled": 0.9218359834020117,
+  "anatomy_iou": 0.9942202977244988,
+  "false_fragments_per_image": 0.2255,
+  "fused_fragments_per_image": 0.2675,
+  "recall_in_overlap": 0.9717555792306476,
+  "recall_outside_overlap": 0.9903943698551004,
+  "share_of_fragment_pixels_in_overlap": 0.3565622145155903,
+  "fragment_iou_by_size": {
+    "small (<1,500 px)": {
+      "n": 676,
+      "iou": 0.7109317942112288
+    },
+    "medium (1,500-10,000 px)": {
+      "n": 3222,
+      "iou": 0.8618283188926837
+    },
+    "large (>10,000 px)": {
+      "n": 6433,
+      "iou": 0.9740535999016267
+    }
+  }
+}
