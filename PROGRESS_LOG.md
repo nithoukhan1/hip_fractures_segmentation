@@ -4,6 +4,27 @@ Newest entries at the top. Each entry: what was done, what it produced, what com
 
 ---
 
+## 2027-01-02 · Step 82: both PENGWIN runs paused after epoch 2 (false alarm); training now restarts its process every 3 epochs
+
+**Asked (person, 2027-01-02):** filed `results_Q1_pengwin_querynet.zip` and `results_P2_pengwin_baseline_long_r2.zip` with their notebooks.
+
+**Found**
+1. Both paused cleanly after epoch 2 of 12, with checkpoints saved: "LOW MEMORY". The measure of Step 81 counted the file cache (X-rays already read, which the system frees by itself) as used memory, so the alarm was false.
+2. The log still shows real growth: the training process grows by about 4 GB per epoch (7.4 to 11.6 GB from the end of epoch 1 to the end of epoch 2, with the workers stopped), about 1.7 MB per batch. At that rate the 30 GB machine runs out after about 5 epochs, which matches the first kill (Step 81). The data loading alone does not grow (CPU check).
+3. Speeds: baseline 18 to 25 images per second (35.7 in the first attempt), Fragment Query Network 14.1 (estimated 25 to 30).
+
+**Done**
+1. The memory measure now counts only memory the system cannot take back (anonymous + shared memory of the container), and reports the training process and the workers by PSS.
+2. `--epochs-per-process 3`: the training runs in a fresh child process every 3 epochs, continuing from the checkpoint in the same session. Whatever grows in the training process is released every 3 epochs.
+3. The checkpoint search now skips only the dataset folder.
+4. Tests: an uninterrupted run, a run in 1-epoch processes, and a paused + resumed run all give byte-identical results.
+5. Both runs keep their names, so they continue from their epoch-2 checkpoints.
+
+**Next**
+- The person continues both runs: attach each paused version's output and Save Version with the same RUN.
+
+---
+
 ## 2027-01-02 · Step 81: the longer baseline run was stopped; fixed and re-run as P2_pengwin_baseline_long_r2
 
 **Asked (person, 2027-01-02):** filed `results_P2_pengwin_baseline_long.zip` and its notebook.

@@ -69,6 +69,10 @@ def parse(argv=None):
     ap.add_argument("--resume", default="", help="checkpoint to continue from; 'auto' looks for <run>_checkpoint.pt "
                     "under --resume-root (the output of an earlier Kaggle version, attached as input)")
     ap.add_argument("--resume-root", default="/kaggle/input")
+    ap.add_argument("--epochs-per-process", type=int, default=0,
+                    help="train this many epochs in a fresh child process, then start the next child from the "
+                         "checkpoint (in the same session), so memory cannot build up over a long run; 0 = one process")
+    ap.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--min-free-gb", type=float, default=2.0,
                     help="pause (checkpoint saved) at the end of an epoch when less RAM than this is free")
     ap.add_argument("--time-limit-min", type=float, default=0,
@@ -205,25 +209,41 @@ def _trim_malloc():
 
 
 def mem_status() -> tuple[str, float]:
-    """('RAM ...' text for the log, free GB). Reads the container limit (cgroup) if there is one, else the host."""
+    """('RAM ...' text for the log, free GB that cannot be taken back by the system).
+
+    Step 81 counted the file cache (the X-rays read from disk, which the system frees by itself) as used, so both
+    runs paused for nothing. Now "used" = anonymous + shared memory of the container (cgroup memory.stat), and the
+    training process and its data-loader workers are reported by PSS (shared pages counted once)."""
     def rd(p):
         try:
             return open(p).read().strip()
         except OSError:
             return ""
-    info = {ln.split(":")[0]: int(ln.split()[1]) * 1024 for ln in rd("/proc/meminfo").splitlines() if ln.split()[1:]}
-    total, free = info.get("MemTotal", 0), info.get("MemAvailable", 0)
-    cur, mx = rd("/sys/fs/cgroup/memory.current"), rd("/sys/fs/cgroup/memory.max")
-    if cur.isdigit() and mx.isdigit():
-        total, free = int(mx), min(free, int(mx) - int(cur))
-    own = 0
-    for pid in os.listdir("/proc"):  # this process and its data-loader workers
-        if pid.isdigit():
-            st = rd(f"/proc/{pid}/stat").rsplit(")", 1)[-1].split()
-            if st and (pid == str(os.getpid()) or st[1] == str(os.getpid())):
-                own += int(rd(f"/proc/{pid}/statm").split()[1] or 0) * os.sysconf("SC_PAGE_SIZE")
     g = 2 ** 30
-    return f"RAM free {free / g:.1f} of {total / g:.1f} GB, training + workers {own / g:.1f} GB", free / g
+    info = {ln.split(":")[0]: int(ln.split()[1]) * 1024 for ln in rd("/proc/meminfo").splitlines() if ln.split()[1:]}
+    total = info.get("MemTotal", 0)
+    used = total - info.get("MemAvailable", 0)
+    stat = dict(ln.split() for ln in rd("/sys/fs/cgroup/memory.stat").splitlines() if len(ln.split()) == 2)
+    mx = rd("/sys/fs/cgroup/memory.max")
+    if mx.isdigit() and "anon" in stat:
+        total, used = int(mx), int(stat["anon"]) + int(stat.get("shmem", 0))
+    main_pss = work_pss = 0
+    me = str(os.getpid())
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        st = rd(f"/proc/{pid}/stat").rsplit(")", 1)[-1].split()
+        if not st or not (pid == me or st[1] == me):
+            continue
+        pss = sum(int(ln.split()[1]) * 1024 for ln in rd(f"/proc/{pid}/smaps_rollup").splitlines()
+                  if ln.startswith("Pss:"))
+        if pid == me:
+            main_pss = pss
+        else:
+            work_pss += pss
+    free = total - used
+    return (f"RAM in use {used / g:.1f} of {total / g:.1f} GB (file cache not counted); training process "
+            f"{main_pss / g:.1f} GB, data-loader workers {work_pss / g:.1f} GB"), free / g
 
 
 CKPT_KEYS = ("encoder", "fold", "epochs", "epoch_images", "batch", "lr", "weight_decay", "seed", "pretrained", "model",
@@ -236,7 +256,8 @@ def find_checkpoint(a, run: str) -> Path | None:
         return Path(a.resume)
     best, best_ep = None, -1
     for d, dirs, files in os.walk(a.resume_root):
-        dirs[:] = [x for x in dirs if x not in ("images", "input", "output")]  # skip the 100,000 dataset files
+        skip = os.path.realpath(a.data_root)  # do not walk the 100,000 dataset files
+        dirs[:] = [x for x in dirs if x != "images" and os.path.realpath(os.path.join(d, x)) != skip]
         if f"{run}_checkpoint.json" in files and f"{run}_checkpoint.pt" in files:
             ep = json.loads((Path(d) / f"{run}_checkpoint.json").read_text()).get("epochs_done", -1)
             if ep > best_ep:
@@ -302,9 +323,13 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
     done_before = log[-1]["minutes"] if log else 0.0
     t0 = time.time()
     paused = False
+    chunk_end = False
     for ep in range(start, a.epochs):
-        if a.time_limit_min and ep > start:
-            per_ep = (time.time() - t0) / (ep - start)
+        if a.child and a.epochs_per_process and ep - start >= a.epochs_per_process:
+            chunk_end = True  # this child's share is done; the parent starts the next one from the checkpoint
+            break
+        if a.time_limit_min and log:  # would the next epoch end after the session's limit?
+            per_ep = (log[-1]["minutes"] - (log[-2]["minutes"] if len(log) > 1 else 0)) * 60
             if (time.time() - a.t_start + 1.1 * per_ep) / 60 > a.time_limit_min:
                 paused = True
                 break
@@ -355,6 +380,8 @@ def train_and_predict(a, pairs, train_keys, val_keys, out: Path, work: Path):
         w = csv.DictWriter(fh, fieldnames=list(log[0]))
         w.writeheader()
         w.writerows(log)
+    if chunk_end:
+        return "chunk", log
     if paused:
         return None, log
     state = model.module.state_dict() if hasattr(model, "module") else model.state_dict()
@@ -394,9 +421,29 @@ def _score_one(item):
     return key, PM.image_metrics(gt, pr, D.overlap_map(seg))
 
 
+CHUNK_EXIT = 75
+
+
+def run_children(a, argv, out: Path, work: Path) -> int:
+    """Train in fresh child processes of --epochs-per-process epochs each, all within this session."""
+    import subprocess
+
+    base = list(sys.argv[1:] if argv is None else argv)
+    env = dict(os.environ, PENGWIN_SESSION_START=str(a.t_start))
+    ck = work / f"{out.name}_checkpoint.pt"
+    n = 0
+    while True:
+        n += 1
+        extra = ["--resume", str(ck)] if ck.exists() else []  # own checkpoint of this session, else as asked
+        print(f"---- training process {n} (epochs in steps of {a.epochs_per_process})", flush=True)
+        rc = subprocess.run([sys.executable, str(Path(__file__).resolve()), *base, "--child", *extra], env=env).returncode
+        if rc != CHUNK_EXIT:
+            return rc
+
+
 def main(argv=None) -> int:
     a = parse(argv)
-    a.t_start = time.time()
+    a.t_start = float(os.environ.get("PENGWIN_SESSION_START", time.time()))  # the session's start, also in a child
     _limit_malloc()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -418,18 +465,25 @@ def main(argv=None) -> int:
           flush=True)
 
     t0 = time.time()
-    ceil_keys = D.pick_views(val_all, a.ceiling_views)
-    ceil, lab, _ = ceiling(pairs, ceil_keys, min_area=0, workers=a.workers)
-    (out / "label_stats.json").write_text(json.dumps(lab, indent=2))
-    (out / "ceiling.json").write_text(json.dumps(ceil, indent=2))
-    print(f"ceiling check on {len(ceil_keys)} views: fragment IoU {ceil['fragment_iou_image_mean']:.4f}, fused "
-          f"{ceil['fused_fragments_per_image']:.3f} per image ({(time.time() - t0) / 60:.1f} min)", flush=True)
+    if a.child and (out / "ceiling.json").exists():  # the parent did the ceiling check
+        ceil, lab = json.loads((out / "ceiling.json").read_text()), json.loads((out / "label_stats.json").read_text())
+    else:
+        ceil_keys = D.pick_views(val_all, a.ceiling_views)
+        ceil, lab, _ = ceiling(pairs, ceil_keys, min_area=0, workers=a.workers)
+        (out / "label_stats.json").write_text(json.dumps(lab, indent=2))
+        (out / "ceiling.json").write_text(json.dumps(ceil, indent=2))
+        print(f"ceiling check on {len(ceil_keys)} views: fragment IoU {ceil['fragment_iou_image_mean']:.4f}, fused "
+              f"{ceil['fused_fragments_per_image']:.3f} per image ({(time.time() - t0) / 60:.1f} min)", flush=True)
+    if a.epochs_per_process and not a.child and not a.skip_train:
+        return run_children(a, argv, out, work)
 
     res = {"run": out.name, "fold": a.fold, "encoder": a.encoder, "network": a.model, "epochs": a.epochs, "epoch_images": a.epoch_images,
            "representation_ceiling": ceil, "label_stats": lab}
     if not a.skip_train:
         val_keys = D.pick_views(val_all, a.val_views)
         probs, log = train_and_predict(a, pairs, train_keys, val_keys, out, work)
+        if isinstance(probs, str):
+            return CHUNK_EXIT
         if probs is None:
             done = log[-1]["epoch"]
             res["paused"] = {"epochs_done": done, "of": a.epochs, "checkpoint": str(work / f"{out.name}_checkpoint.pt")}
